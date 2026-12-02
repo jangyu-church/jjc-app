@@ -16,7 +16,7 @@
 /* 화면 모드(자동/라이트/나이트)를 화면이 그려지기 전에 적용 */
 try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
 </script>
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
 
@@ -97,6 +97,7 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
           <button id="btnPhotoPick" class="btn primary" type="button">📷 사진 찍기 · 고르기</button>
           <button id="btnLookup" class="btn" type="button" hidden>📂 교적부에서 불러오기</button>
           <button id="btnCardOpen" class="btn" type="button">카드 보기</button>
+          <button id="btnPhotoUndo" class="btn" type="button" hidden>↩ 이전 사진으로 되돌리기</button>
           <button id="btnPhotoDel" class="btn danger-soft" type="button" hidden>사진 지우기</button>
         </div>
       </div>
@@ -269,8 +270,8 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=13"></script>
+<script src="config.js?v=14"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

@@ -299,6 +299,7 @@
     const ini = (profile.name || '?').trim().charAt(0);
     $('photoThumb').innerHTML = photoHtml(ini);
     $('btnPhotoDel').hidden = !getPhoto();
+    $('btnPhotoUndo').hidden = !store.get('jjc_photo_prev', '');
     $('idcPhoto').innerHTML = photoHtml(ini);
     $('idcName').textContent = profile.name + (profile.mokjang === '교역자' ? ' 님' : ' 성도');
     $('idcMok').textContent = profile.mokjang;
@@ -812,7 +813,7 @@
     });
     $('btnReset').addEventListener('click', () => {
       if (!confirm('이 폰에 저장된 내 정보와 가족 목록을 지울까요? (구글 시트의 출석 기록은 그대로입니다)')) return;
-      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo', 'jjc_remote'].forEach(store.del);
+      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote'].forEach(store.del);
       location.replace(location.pathname);
     });
     $('appForm').addEventListener('submit', e => { e.preventDefault(); saveAppForm(); });
@@ -844,7 +845,11 @@
     $('lkResult').addEventListener('click', e => {
       if (e.target.closest('#lkUse')) {
         const r = getRemote();
-        if (r && r.photo) { store.set('jjc_photo', r.photo); renderCard(); toast('교적부 사진을 카드에 썼어요'); $('lookupModal').hidden = true; }
+        if (r && r.photo) {
+          if (!confirm('카드 사진이 교적부 사진으로 바뀌고, 이미 받은 "교회 확인"이 사라져요.\n(교적부 사진은 작아서 카드에서는 흐릿해 보일 수 있어요)\n\n계속할까요?')) return;
+          const cur = getPhoto(); if (cur) store.set('jjc_photo_prev', cur);      // 되돌릴 수 있게 예전 사진 보관
+          store.set('jjc_photo', r.photo); renderCard(); toast('교적부 사진을 카드에 썼어요'); $('lookupModal').hidden = true;
+        }
       } else if (e.target.closest('#lkClear')) { store.del('jjc_remote'); renderLookup(''); toast('지웠어요'); }
     });
     $('cardClose').addEventListener('click', closeCard);
@@ -853,9 +858,14 @@
     $('photoInput').addEventListener('change', async e => {
       const f = e.target.files && e.target.files[0]; e.target.value = '';
       if (!f) return;
-      try { store.set('jjc_photo', await readPhoto(f)); renderCard(); toast('사진을 저장했어요'); }
+      try { store.set('jjc_photo', await readPhoto(f)); store.del('jjc_photo_prev'); renderCard(); toast('사진을 저장했어요'); }
       catch (x) { toast('사진을 읽지 못했어요. 다른 사진으로 해 주세요'); }
       if (!getPhoto()) toast('사진을 저장하지 못했어요 (저장 공간 부족)');
+    });
+    $('btnPhotoUndo').addEventListener('click', () => {
+      const prev = store.get('jjc_photo_prev', '');
+      if (!prev || !confirm('바꾸기 전 사진으로 되돌릴까요?')) return;
+      store.set('jjc_photo', prev); store.del('jjc_photo_prev'); renderCard(); toast('이전 사진으로 되돌렸어요');
     });
     $('btnPhotoDel').addEventListener('click', () => {
       if (!confirm('내 사진을 지울까요?')) return;
