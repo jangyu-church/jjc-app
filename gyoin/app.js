@@ -90,13 +90,9 @@
       history.replaceState(null, '', location.pathname);   // 주소에서 꼬리표 지우기
     }
 
-    if (!profile) {
-      $('onboard').hidden = false;
-      if (pendingCheckin) $('obPending').hidden = false;
-    } else {
-      showMain();
-    }
+    if (!profile) openOnboard('first'); else showMain();
     bindEvents();
+    if (profile) silentVerify();
     showInstallBar();
     flushQueue();
     refreshSheetApps();
@@ -568,7 +564,7 @@
       if (!snap.exists()) return { ok: false, reason: 'notfound' };
       const d = snap.data() || {};
       const photo = typeof d.photo === 'string' && JPEG_URL.test(d.photo) ? d.photo : '';
-      return { ok: true, name: String(d.name || '').slice(0, 50), photo };
+      return { ok: true, id, name: String(d.name || '').slice(0, 50), photo, mokjang: typeof d.mokjang === 'string' ? d.mokjang.slice(0, 30) : '' };
     } catch (e) {
       return { ok: false, reason: /unavailable/.test(String(e && e.code)) || !navigator.onLine ? 'offline' : 'error' };
     }
@@ -605,6 +601,153 @@
         ? '이름과 번호 뒤 4자리를 다시 확인해 주세요. 계속 안 되면 교회 사무실에 문의해 주세요.'
         : '불러오지 못했어요. 잠시 뒤 다시 해 주세요.', true);
     }
+  }
+
+  /* ---------- 처음 등록 = 교적 확인 (로그인) ----------
+     성명 + 휴대폰 뒤 4자리를 교적부(memberCards)에서 확인합니다. 한 번 확인되면 다음부터는 바로 들어옵니다. */
+  const verifyOn = () => !!(CFG.CARDS_LOOKUP && CFG.FIREBASE_CARDS);
+  const MSG_NOTFOUND = '이름과 휴대폰 번호 뒤 4자리를 다시 확인해 주세요. 계속 안 되면 교회 사무실에 문의해 주세요.';
+  const MSG_OFFLINE = '인터넷 연결을 확인한 뒤 다시 눌러 주세요.';
+  const normTxt = s => String(s || '').trim().normalize('NFC');
+  const normName = s => String(s || '').normalize('NFC').replace(/\s+/g, '');
+  const last4 = s => String(s || '').replace(/\D/g, '').slice(-4);
+  const mokjangIn = m => CFG.MOKJANGS.find(x => normTxt(x) === normTxt(m) && normTxt(m) !== '') || '';
+  function failMsg(r) {
+    if (r.reason === 'notfound') return MSG_NOTFOUND;
+    if (r.reason === 'input') return '이름과 숫자 4자리를 확인해 주세요.';
+    if (r.reason === 'wait') return '잠시 뒤에 다시 해 주세요. (' + r.wait + '초)';
+    return MSG_OFFLINE;                       // offline / error
+  }
+  // 화면 쪽 가벼운 방지: 잇달아 5번 틀리면 30초 쉼
+  async function guardedFind(n, p) {
+    const wait = Math.ceil((lkLockUntil - Date.now()) / 1000);
+    if (wait > 0) return { ok: false, reason: 'wait', wait };
+    const r = await findMyCard(n, p);
+    if (r.ok) lkFails = 0;
+    else if (r.reason === 'notfound' || r.reason === 'error') { if (++lkFails >= 5) { lkFails = 0; lkLockUntil = Date.now() + 30000; } }
+    return r;
+  }
+  let obMode = 'first', obCard = null, pinFails = 0, pinLockUntil = 0;
+  function obMsg(t, err) { const m = $('obMsg'); m.hidden = !t; m.textContent = t || ''; m.className = 'lk-msg' + (err ? ' err' : ''); }
+  function obShow(stage) {
+    $('obForm').hidden = stage !== 1; $('obStep2').hidden = stage !== 2;
+    $('obStaffPin').hidden = stage !== 'pin'; $('obStaffForm').hidden = stage !== 'staff';
+    $('obStaffLink').hidden = stage !== 1 || obMode !== 'first';
+    $('obBack').hidden = stage !== 'pin' && stage !== 'staff';
+    $('obLead').hidden = stage !== 1;
+  }
+  function openOnboard(mode) {
+    obMode = mode; obCard = null;
+    $('main').hidden = true; $('onboard').hidden = false;
+    $('obName').value = mode === 'reverify' && profile ? profile.name : '';
+    $('obPhone').value = mode === 'reverify' && profile ? profile.phone4 : '';
+    $('obLater').hidden = mode !== 'reverify';
+    $('obPending').hidden = !(mode === 'first' && pendingCheckin);
+    obMsg(''); obShow(1);
+  }
+  function saveProfile(p) { profile = p; store.set('jjc_profile', profile); }
+  function startMain() { showMain(); $('installBar').classList.remove('low'); $('verifyBand').hidden = true; }
+  async function obVerify(e) {
+    e.preventDefault();
+    const name = $('obName').value.trim(), ph = $('obPhone').value.trim();
+    if (!name || !/^\d{4}$/.test(ph)) { obMsg('이름과 숫자 4자리를 확인해 주세요.', true); return; }
+    if (!verifyOn()) { obCard = { name, photo: '', mokjang: '', id: '', phone4: ph }; obStage2(); return; }   // 교적 확인을 꺼 둔 경우
+    $('obGo').disabled = true; obMsg('확인하는 중…');
+    const r = await guardedFind(name, ph);
+    $('obGo').disabled = false;
+    if (!r.ok) { obMsg(failMsg(r), true); return; }
+    obCard = { id: r.id, name: r.name || name, photo: r.photo, mokjang: r.mokjang, phone4: last4(ph) };
+    store.set('jjc_remote', { name: obCard.name, photo: obCard.photo });
+    if (obMode === 'reverify') {
+      applyVerified(obCard);
+      $('onboard').hidden = true; $('main').hidden = false; toast('교적 확인이 끝났어요');
+      return;
+    }
+    obStage2();
+  }
+  function obStage2() {
+    const sel = $('obMokjang');
+    sel.innerHTML = '<option value="">목장을 골라 주세요</option>' + CFG.MOKJANGS.map(m => '<option>' + esc(m) + '</option>').join('');
+    const hit = mokjangIn(obCard.mokjang);                     // 교적의 목장이 앱 목록에 있으면 미리 골라 둠
+    sel.value = hit;
+    $('obPhoto').innerHTML = obCard.photo ? '<img src="' + obCard.photo + '" alt="">' : '<span>' + esc((obCard.name || '?').charAt(0)) + '</span>';
+    $('obWelcome').textContent = obCard.name + ' 성도님, 반갑습니다';
+    obMsg(hit ? '' : '소속 목장을 골라 주세요.');
+    obShow(2);
+  }
+  function obFinish(e) {
+    e.preventDefault();
+    const mok = $('obMokjang').value;
+    if (!mok) { obMsg('소속 목장을 골라 주세요.', true); return; }
+    const p = { name: obCard.name, mokjang: mok, phone4: obCard.phone4 };
+    if (obCard.id) { p.verified = obCard.id; p.verifiedAt = new Date().toISOString(); }
+    saveProfile(p); startMain();
+  }
+  // 교적에 확인된 내용을 프로필에 반영 (이름은 교적 이름으로, 목장이 비어 있으면 채움)
+  function applyVerified(card) {
+    const p = Object.assign({}, profile, { name: card.name || profile.name, verified: card.id, verifiedAt: new Date().toISOString() });
+    if (!p.mokjang) p.mokjang = mokjangIn(card.mokjang);
+    saveProfile(p); renderHome(); renderMe(); renderCard();
+    $('verifyBand').hidden = true; store.del('jjc_vcheck'); store.del('jjc_vband');
+  }
+  // 교역자 도움으로 등록 (기존 PIN)
+  async function obStaffPin(e) {
+    e.preventDefault();
+    const wait = Math.ceil((pinLockUntil - Date.now()) / 1000);
+    if (wait > 0) { obMsg('잠시 뒤에 다시 해 주세요. (' + wait + '초)', true); return; }
+    const pin = $('obPin').value.trim();
+    const h = /^\d{4}$/.test(pin) ? await sha('jjc:' + pin) : '';
+    if (h && (h === CFG.STAFF_PIN_SHA256 || h === CFG.PASTOR_PIN_SHA256)) {
+      pinFails = 0; $('obPin').value = '';
+      $('osMokjang').innerHTML = '<option value="">소속을 골라 주세요</option>' + CFG.MOKJANGS.map(m => '<option>' + esc(m) + '</option>').join('');
+      obMsg(''); obShow('staff'); return;
+    }
+    $('obPin').value = '';
+    if (++pinFails >= 5) { pinFails = 0; pinLockUntil = Date.now() + 30000; }
+    obMsg('PIN이 맞지 않습니다.', true);
+  }
+  function obStaffRegister(e) {
+    e.preventDefault();
+    const name = $('osName').value.trim(), mok = $('osMokjang').value, ph = $('osPhone').value.trim();
+    if (!name || !mok || !/^\d{4}$/.test(ph)) { obMsg('성명, 소속, 숫자 4자리를 확인해 주세요.', true); return; }
+    saveProfile({ name, mokjang: mok, phone4: ph, verified: 'staff', verifiedAt: new Date().toISOString() });
+    startMain();
+  }
+  // 이미 쓰고 있는 분(verified 없음): 평소처럼 들어가고, 뒤에서 조용히 한 번 확인
+  async function silentVerify() {
+    if (!verifyOn() || !profile) return;
+    const v = profile.verified;
+    if (v && v !== 'staff') return;
+    const today = kst().date, last = store.get('jjc_vcheck', null);
+    if (last && last.date === today && last.res === 'notfound') return;      // 오늘 이미 못 찾았으면 다시 부르지 않음
+    const r = await findMyCard(profile.name, profile.phone4);
+    if (r.ok) { applyVerified(r); return; }
+    if (r.reason === 'notfound') {
+      store.set('jjc_vcheck', { date: today, res: 'notfound' });
+      if (!v && store.get('jjc_vband', '') !== today) { store.set('jjc_vband', today); $('verifyBand').hidden = false; }   // 띠는 하루 한 번
+    }
+    // offline / error / input 이면 아무것도 하지 않고 다음에 다시 시도
+  }
+  // 내 정보 저장: 이름이나 뒤 4자리를 바꾸면 다시 확인, 목장만 바꾸면 확인 없이
+  async function saveMe(e) {
+    e.preventDefault();
+    const m = $('meMsg'); const say = (t, err) => { m.hidden = !t; m.textContent = t || ''; m.className = 'lk-msg' + (err ? ' err' : ''); };
+    const name = $('meName').value.trim(), ph = $('mePhone').value.trim(), mok = $('meMokjang').value;
+    if (!name || !/^\d{4}$/.test(ph)) { say('이름과 숫자 4자리를 확인해 주세요.', true); return; }
+    const changed = normName(name) !== normName(profile.name) || ph !== profile.phone4;
+    let next;
+    if (changed && verifyOn()) {
+      $('meGo').disabled = true; say('확인하는 중…');
+      const r = await guardedFind(name, ph);
+      $('meGo').disabled = false;
+      if (!r.ok) { say(failMsg(r), true); return; }                 // 확인에 실패하면 저장하지 않음
+      next = { name: r.name || name, mokjang: mok, phone4: ph, verified: r.id, verifiedAt: new Date().toISOString() };
+    } else {
+      next = Object.assign({}, profile, { mokjang: mok });
+      if (changed) next.name = name, next.phone4 = ph;              // 교적 확인을 꺼 둔 경우
+    }
+    saveProfile(next); say(''); renderHome(); renderCard(); toast('저장했어요');
+    document.querySelector('.tabbar [data-tab="home"]').click();
   }
 
   /* ---------- 내 정보 ---------- */
@@ -780,20 +923,16 @@
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 
   function bindEvents() {
-    $('obForm').addEventListener('submit', e => {
-      e.preventDefault();
-      profile = { name: $('obName').value.trim(), mokjang: $('obMokjang').value, phone4: $('obPhone').value.trim() };
-      if (!profile.name || !/^\d{4}$/.test(profile.phone4)) { toast('이름과 숫자 4자리를 확인해 주세요'); return; }
-      store.set('jjc_profile', profile); showMain(); $('installBar').classList.remove('low');
-    });
-    $('meForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const ph = $('mePhone').value.trim();
-      if (!/^\d{4}$/.test(ph)) { toast('뒷자리는 숫자 4자리예요'); return; }
-      profile = { name: $('meName').value.trim(), mokjang: $('meMokjang').value, phone4: ph };
-      store.set('jjc_profile', profile); renderHome(); renderCard(); toast('저장했어요');
-      document.querySelector('.tabbar [data-tab="home"]').click();
-    });
+    $('obForm').addEventListener('submit', obVerify);
+    $('obStep2').addEventListener('submit', obFinish);
+    $('obLater').addEventListener('click', () => { $('onboard').hidden = true; $('main').hidden = false; });
+    $('obStaffLink').addEventListener('click', () => { $('obPin').value = ''; obMsg(''); obShow('pin'); });
+    $('obBack').addEventListener('click', () => { obMsg(''); obShow(1); });
+    $('obStaffPin').addEventListener('submit', obStaffPin);
+    $('obStaffForm').addEventListener('submit', obStaffRegister);
+    $('vbGo').addEventListener('click', () => openOnboard('reverify'));
+    $('vbX').addEventListener('click', () => { $('verifyBand').hidden = true; });
+    $('meForm').addEventListener('submit', saveMe);
     $('famForm').addEventListener('submit', e => {
       e.preventDefault();
       family.push({ name: $('famName').value.trim(), phone4: $('famPhone').value.trim() });
@@ -813,7 +952,7 @@
     });
     $('btnReset').addEventListener('click', () => {
       if (!confirm('이 폰에 저장된 내 정보와 가족 목록을 지울까요? (구글 시트의 출석 기록은 그대로입니다)')) return;
-      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote'].forEach(store.del);
+      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote', 'jjc_vcheck', 'jjc_vband'].forEach(store.del);
       location.replace(location.pathname);
     });
     $('appForm').addEventListener('submit', e => { e.preventDefault(); saveAppForm(); });

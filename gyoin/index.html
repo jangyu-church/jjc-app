@@ -16,7 +16,7 @@
 /* 화면 모드(자동/라이트/나이트)를 화면이 그려지기 전에 적용 */
 try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
 </script>
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=15">
 </head>
 <body>
 
@@ -24,18 +24,43 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
 <section id="onboard" class="screen" hidden>
   <div class="ob-card">
     <img src="icons/icon-192.png" alt="" class="ob-logo">
-    <h1>장유중앙교회에<br>오신 것을 환영합니다</h1>
-    <p class="muted">처음 한 번만 적어 주세요. 교역자는 소속에서 "교역자"를 골라 주세요. 비밀번호는 필요 없고, 이 폰에만 저장됩니다.</p>
+    <h1 id="obTitle">장유중앙교회에<br>오신 것을 환영합니다</h1>
+    <p class="muted" id="obLead">교회에 등록된 <b>성명</b>과 <b>휴대폰 번호 뒤 4자리</b>를 넣어 주세요. 처음 한 번만 확인하면, 다음부터는 바로 들어옵니다.</p>
+
+    <!-- 1단계: 교적 확인 -->
     <form id="obForm" autocomplete="off">
       <label>성명<input id="obName" required maxlength="20" placeholder="예) 홍길동" autocomplete="name"></label>
+      <label>휴대폰 번호 뒤 4자리
+        <input id="obPhone" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="예) 1234">
+      </label>
+      <button id="obGo" class="btn primary big" type="submit">확인</button>
+      <button id="obLater" class="btn link" type="button" hidden>나중에 할게요</button>
+    </form>
+
+    <!-- 2단계: 반가움 + 목장 -->
+    <form id="obStep2" autocomplete="off" hidden>
+      <div class="lk-found"><div class="lk-ph" id="obPhoto"></div><div><b id="obWelcome"></b><div class="muted small">교적에서 확인했어요</div></div></div>
       <label>소속 (목장 · 교역자)
         <select id="obMokjang" required></select>
       </label>
-      <label>휴대폰 뒷자리 4자리
-        <input id="obPhone" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="예) 1234">
-      </label>
       <button class="btn primary big" type="submit">시작하기</button>
     </form>
+
+    <p id="obMsg" class="lk-msg" hidden></p>
+
+    <!-- 교역자 도움으로 등록 (교적에 아직 번호가 없는 분 등) -->
+    <button id="obStaffLink" class="btn link small" type="button">교역자 도움으로 등록</button>
+    <form id="obStaffPin" autocomplete="off" hidden>
+      <label>교역자 PIN 4자리<input id="obPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label>
+      <button class="btn primary big" type="submit">열기</button>
+    </form>
+    <form id="obStaffForm" autocomplete="off" hidden>
+      <label>성명<input id="osName" required maxlength="20"></label>
+      <label>소속 (목장 · 교역자)<select id="osMokjang" required></select></label>
+      <label>휴대폰 번호 뒤 4자리<input id="osPhone" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
+      <button class="btn primary big" type="submit">교역자 확인으로 등록</button>
+    </form>
+    <button id="obBack" class="btn link small" type="button" hidden>← 돌아가기</button>
     <p id="obPending" class="notice" hidden>등록이 끝나면 바로 출석 처리됩니다.</p>
   </div>
 </section>
@@ -50,6 +75,7 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
 
   <!-- 홈 탭 -->
   <section id="tab-home" class="tab">
+    <div id="verifyBand" class="vband" hidden><span>교적 확인이 필요해요</span><button id="vbGo" type="button">확인하기</button><button id="vbX" type="button" aria-label="닫기">✕</button></div>
     <div class="banner">
       <div class="hello"><span id="helloName"></span><span id="helloTitle"> 성도님</span> <span class="hello-mok">(<span id="helloMok"></span>)</span></div>
       <div class="hello-sub" id="helloMsg"></div>
@@ -86,7 +112,8 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
         <label>성명<input id="meName" required maxlength="20"></label>
         <label>소속 (목장 · 교역자)<select id="meMokjang"></select></label>
         <label>휴대폰 뒷자리 4자리<input id="mePhone" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
-        <button class="btn primary" type="submit">저장</button>
+        <button id="meGo" class="btn primary" type="submit">저장</button>
+        <p id="meMsg" class="lk-msg" hidden></p>
       </form>
     </div>
     <div class="card">
@@ -270,8 +297,8 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=14"></script>
+<script src="config.js?v=15"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
