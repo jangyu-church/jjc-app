@@ -537,6 +537,75 @@
     } catch (e) { toast('처리하지 못했어요: ' + e.message); btn.disabled = false; }
   }
 
+  /* ---------- 교적부에서 내 이름·사진 불러오기 ----------
+     읽기 전용: memberCards 문서 "한 건"만 getDoc 합니다. (목록 읽기·쓰기·로그인 없음)
+     입력한 이름·번호는 저장하지 않고, 찾은 이름·사진만 이 폰에 기억합니다. */
+  const FB_V = '10.12.2';
+  let _cardsDb = null, lkFails = 0, lkLockUntil = 0;
+  const JPEG_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+  async function cardsDb() {
+    if (_cardsDb) return _cardsDb;
+    const { initializeApp, getApps } = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-app.js');
+    const { getFirestore } = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-firestore.js');
+    const app = getApps().find(a => a.name === 'gyojeok-cards') || initializeApp(CFG.FIREBASE_CARDS, 'gyojeok-cards');
+    _cardsDb = getFirestore(app);
+    return _cardsDb;
+  }
+  // 문서 ID = SHA-256( NFC 정규화 → 공백 제거한 이름 + "|" + 번호 뒤 4자리 )
+  async function memberCardId(nameInput, phoneInput) {
+    const name = String(nameInput || '').normalize('NFC').replace(/\s+/g, '');
+    const digits = String(phoneInput || '').replace(/\D/g, '');
+    if (!name || digits.length < 4) return null;
+    return sha(name + '|' + digits.slice(-4));
+  }
+  async function findMyCard(nameInput, phoneInput) {
+    const id = await memberCardId(nameInput, phoneInput);
+    if (!id) return { ok: false, reason: 'input' };
+    try {
+      const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-firestore.js');
+      const snap = await getDoc(doc(await cardsDb(), 'memberCards', id));
+      if (!snap.exists()) return { ok: false, reason: 'notfound' };
+      const d = snap.data() || {};
+      const photo = typeof d.photo === 'string' && JPEG_URL.test(d.photo) ? d.photo : '';
+      return { ok: true, name: String(d.name || '').slice(0, 50), photo };
+    } catch (e) {
+      return { ok: false, reason: /unavailable/.test(String(e && e.code)) || !navigator.onLine ? 'offline' : 'error' };
+    }
+  }
+  const getRemote = () => store.get('jjc_remote', null);
+  function renderLookup(msg, isErr) {
+    const m = $('lkMsg'); m.hidden = !msg; m.textContent = msg || ''; m.className = 'lk-msg' + (isErr ? ' err' : '');
+    const r = getRemote();
+    $('lkResult').innerHTML = r
+      ? '<div class="lk-found"><div class="lk-ph">' + (r.photo ? '<img src="' + r.photo + '" alt="">' : '<span>' + esc((r.name || '?').charAt(0)) + '</span>') + '</div>' +
+        '<div><b>' + esc(r.name) + '</b><div class="muted small">교적부에서 찾았어요</div></div></div>' +
+        (r.photo ? '<button type="button" id="lkUse" class="btn primary big">이 사진을 내 카드 사진으로 쓰기</button>' : '<p class="muted small">교적부에 등록된 사진이 없어요.</p>') +
+        '<button type="button" id="lkClear" class="btn link">내 정보 다시 찾기 (지우기)</button>'
+      : '';
+  }
+  function openLookup() { $('lkName').value = ''; $('lkPhone').value = ''; renderLookup(''); $('lookupModal').hidden = false; }
+  async function submitLookup(e) {
+    e.preventDefault();
+    const wait = Math.ceil((lkLockUntil - Date.now()) / 1000);
+    if (wait > 0) { renderLookup('잠시 뒤에 다시 해 주세요. (' + wait + '초)', true); return; }
+    const name = $('lkName').value, phone = $('lkPhone').value;
+    $('lkGo').disabled = true; renderLookup('찾는 중…');
+    const r = await findMyCard(name, phone);
+    $('lkGo').disabled = false; $('lkPhone').value = '';                      // 번호는 바로 지움
+    if (r.ok) {
+      lkFails = 0; store.set('jjc_remote', { name: r.name, photo: r.photo }); renderLookup('');
+    } else if (r.reason === 'input') {
+      renderLookup('이름과 번호 뒤 4자리를 입력해 주세요.', true);
+    } else if (r.reason === 'offline') {
+      renderLookup('인터넷 연결을 확인해 주세요.', true);
+    } else {
+      if (++lkFails >= 5) { lkFails = 0; lkLockUntil = Date.now() + 30000; }
+      renderLookup(r.reason === 'notfound'
+        ? '이름과 번호 뒤 4자리를 다시 확인해 주세요. 계속 안 되면 교회 사무실에 문의해 주세요.'
+        : '불러오지 못했어요. 잠시 뒤 다시 해 주세요.', true);
+    }
+  }
+
   /* ---------- 내 정보 ---------- */
   function renderMe() {
     $('meName').value = profile.name; fillMokjang($('meMokjang'), profile.mokjang); $('mePhone').value = profile.phone4;
@@ -743,7 +812,7 @@
     });
     $('btnReset').addEventListener('click', () => {
       if (!confirm('이 폰에 저장된 내 정보와 가족 목록을 지울까요? (구글 시트의 출석 기록은 그대로입니다)')) return;
-      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo'].forEach(store.del);
+      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo', 'jjc_remote'].forEach(store.del);
       location.replace(location.pathname);
     });
     $('appForm').addEventListener('submit', e => { e.preventDefault(); saveAppForm(); });
@@ -768,6 +837,16 @@
     $('btnScan').addEventListener('click', openScanner);
     $('btnCard').addEventListener('click', openCard);
     $('btnCardOpen').addEventListener('click', openCard);
+    if (CFG.CARDS_LOOKUP && CFG.FIREBASE_CARDS) $('btnLookup').hidden = false;
+    $('btnLookup').addEventListener('click', openLookup);
+    $('lkClose').addEventListener('click', () => { $('lookupModal').hidden = true; });
+    $('lkForm').addEventListener('submit', submitLookup);
+    $('lkResult').addEventListener('click', e => {
+      if (e.target.closest('#lkUse')) {
+        const r = getRemote();
+        if (r && r.photo) { store.set('jjc_photo', r.photo); renderCard(); toast('교적부 사진을 카드에 썼어요'); $('lookupModal').hidden = true; }
+      } else if (e.target.closest('#lkClear')) { store.del('jjc_remote'); renderLookup(''); toast('지웠어요'); }
+    });
     $('cardClose').addEventListener('click', closeCard);
     $('cardAction').addEventListener('click', e => { if (e.target.closest('#btnCardReq')) requestCardCheck(); });
     $('btnPhotoPick').addEventListener('click', () => $('photoInput').click());

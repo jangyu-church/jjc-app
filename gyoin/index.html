@@ -16,7 +16,7 @@
 /* 화면 모드(자동/라이트/나이트)를 화면이 그려지기 전에 적용 */
 try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
 </script>
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body>
 
@@ -95,6 +95,7 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
         <div id="photoThumb" class="photo-thumb"></div>
         <div class="photo-btns">
           <button id="btnPhotoPick" class="btn primary" type="button">📷 사진 찍기 · 고르기</button>
+          <button id="btnLookup" class="btn" type="button" hidden>📂 교적부에서 불러오기</button>
           <button id="btnCardOpen" class="btn" type="button">카드 보기</button>
           <button id="btnPhotoDel" class="btn danger-soft" type="button" hidden>사진 지우기</button>
         </div>
@@ -195,6 +196,21 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
   </div>
 </div>
 
+<!-- 교적부에서 내 정보 찾기 (읽기 전용) -->
+<div id="lookupModal" class="modal" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><strong>교적부에서 내 정보 찾기</strong><button id="lkClose" class="x" type="button" aria-label="닫기">✕</button></div>
+    <p class="muted small" style="margin:0 0 12px">교회에 등록된 이름과 내 휴대폰 번호 <b>뒤 4자리</b>를 넣으면, 교적부에 있는 내 이름과 사진을 불러옵니다. 입력한 번호는 저장하지 않습니다.</p>
+    <form id="lkForm" autocomplete="off">
+      <label>이름<input id="lkName" maxlength="30" autocomplete="off" placeholder="예) 홍길동"></label>
+      <label>휴대폰 번호 뒤 4자리<input id="lkPhone" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="예) 5678"></label>
+      <button id="lkGo" class="btn primary big" type="submit">찾기</button>
+    </form>
+    <p id="lkMsg" class="lk-msg" hidden></p>
+    <div id="lkResult"></div>
+  </div>
+</div>
+
 <!-- 내 교인 카드 -->
 <div id="cardModal" class="modal" hidden>
   <div class="sheet">
@@ -253,8 +269,8 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=11"></script>
+<script src="config.js?v=13"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

@@ -12,6 +12,15 @@ window.JJC_CONFIG = {
   GREETING_SUNDAY: "오늘도 은혜로운 예배 되세요!",      // 주일에 보이는 인사 멘트 (여기만 고치면 바뀝니다)
   GREETING_WEEKDAY: "오늘도 주님 안에서 평안하세요.",   // 평일·토요일에 보이는 인사 멘트
   CARD_VERIFY: true,    // 교인 카드 "교회 확인" 기능. 준비되면 true 로 바꾸고 올리면 켜집니다.
+  CARDS_LOOKUP: true,   // 교적부(memberCards)에서 내 이름·사진 불러오기 (읽기 전용)
+  FIREBASE_CARDS: {     // 웹에 공개되는 값 (교적부와 같은 프로젝트). 보안 규칙은 파이어베이스 콘솔에서 관리합니다.
+    apiKey: "AIzaSyBYm3i5AjPnpjUMOLByKuUCK_yHHCja0-8",
+    authDomain: "pastoral-compass-plan.firebaseapp.com",
+    projectId: "pastoral-compass-plan",
+    storageBucket: "pastoral-compass-plan.firebasestorage.app",
+    messagingSenderId: "842426448257",
+    appId: "1:842426448257:web:f8ed6c0d926ef7770c5080"
+  },
   GAS_URL: "https://script.google.com/macros/s/AKfycbzm9LqE1AGsBaopu6V5p6WCoZ71lAmhI1rv198XVHU11eBP-QzJxHPxM1C9L2hceGYsUA/exec",
   STAFF_PIN_SHA256: "45e1ca72b672acd1138ce84c32385e7795c7fe9610b826f6db9618a7d050c61e",
   PASTOR_PIN_SHA256: "45f7e2974982124d00b1e5f06a2732d1e993e0b2875a7dfda572e35d99783db2",
