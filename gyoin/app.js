@@ -146,11 +146,29 @@
   }
   function isPic(v) { return typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v); }
   function pinNow() { try { return sessionStorage.getItem('jjc_pin') || ''; } catch (e) { return ''; } }
-  async function sheetGet(payload) {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
-    try { return await (await fetch(CFG.GAS_URL + '?' + new URLSearchParams(payload).toString(), { signal: ctl.signal })).json(); }
+  /* ---------- 서버(구글 Apps Script) 부르기 ----------
+     구글 서버가 가끔 수십 초씩 답을 안 할 때가 있어서: 시간 제한을 두고, 읽기는 자동으로 몇 번 더 시도합니다. */
+  const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+  async function gasFetch(url, opts, ms) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+    try { const r = await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); return await r.json(); }
     finally { clearTimeout(t); }
   }
+  async function gasGet(payload, tries) {
+    const n = tries || 3; let err;
+    for (let i = 0; i < n; i++) {
+      try { return await gasFetch(CFG.GAS_URL + '?' + new URLSearchParams(payload).toString(), {}, 12000); }
+      catch (e) { err = e; if (i < n - 1) await sleepMs(1500); }
+    }
+    throw err;
+  }
+  function gasPost(payload, ms) {
+    return gasFetch(CFG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }, ms || 20000);
+  }
+  // 인터넷·서버 지연 때문에 생긴 오류인지 (시간 초과, 연결 실패, 서버가 엉뚱한 답을 줌)
+  const isNetErr = e => !!e && (e.name === 'AbortError' || e instanceof TypeError || e instanceof SyntaxError);
+  const netMsg = e => isNetErr(e) ? '서버가 잠시 느려요. 조금 뒤 다시 불러오기를 눌러 주세요.' : ((e && e.message) || '실패');
+  async function sheetGet(payload) { return gasGet(payload); }
   // 시트에 올라온 앱 줄을 받아 홈에 반영. 실패하거나 예전 Code.gs면 조용히 넘어가고 apps.json(+저장해 둔 목록)만 보여 줍니다.
   async function refreshSheetApps(force) {
     if (!CFG.GAS_URL) return;
@@ -211,7 +229,7 @@
     else { b.className = 'badge off'; b.textContent = '오늘 출석 전'; }
     const pn = $('pendingNote');
     pn.hidden = !queue.length;
-    pn.textContent = queue.length ? '인터넷이 연결되면 출석 ' + queue.length + '건이 자동 전송돼요' : '';
+    pn.textContent = queue.length ? '보관한 출석 ' + queue.length + '건은 자동으로 다시 보냅니다' : '';
     $('sections').innerHTML = APPS.sections.map(sectionHtml).join('');
   }
 
@@ -237,15 +255,14 @@
     if (!CFG.GAS_URL) { box.innerHTML = '<div class="card"><p class="muted">연습 모드입니다. 구글 시트 주소(GAS_URL)를 연결하면 목장별 출석이 여기에 보입니다.</p></div>'; return; }
     try {
       const pin = sessionStorage.getItem('jjc_pin') || '';
-      const r = await fetch(CFG.GAS_URL + '?action=summary&pin=' + encodeURIComponent(pin));
-      const d = await r.json();
+      const d = await gasGet({ action: 'summary', pin });
       if (!d.ok) throw new Error(d.error || '실패');
       const rows = d.groups.map(g => '<tr><td>' + esc(g.mokjang) + '</td><td><b>' + g.count + '</b>명<div class="names">' + esc(g.names.join(', ')) + '</div></td></tr>').join('');
       box.innerHTML = '<div class="card"><div class="sum-head"><h2>' + esc(d.date) + ' 출석 현황</h2><button class="btn" id="sumRefresh" type="button">새로고침</button></div>' +
         '<p class="muted small">합계 ' + d.total + '명 · ' + esc(d.services.join(' / ') || '아직 없음') + '</p>' +
         (rows ? '<table class="tbl"><tr><th>목장</th><th>출석</th></tr>' + rows + '</table>' : '<p class="muted">아직 출석한 분이 없어요.</p>') + '</div>';
     } catch (e) {
-      box.innerHTML = '<div class="card"><p class="err">현황을 불러오지 못했어요. (' + esc(e.message) + ')</p></div>';
+      box.innerHTML = '<div class="card"><p class="err">현황을 불러오지 못했어요. ' + esc(netMsg(e)) + '</p><button class="btn" id="sumRefresh" type="button">다시 불러오기</button></div>';
     }
   }
 
@@ -322,12 +339,7 @@
     $('cardNote').innerHTML = note || NOTE_DEFAULT;
   }
   async function cardCall(method, payload) {
-    if (method === 'GET') {
-      const r = await fetch(CFG.GAS_URL + '?' + new URLSearchParams(payload).toString());
-      return r.json();
-    }
-    const r = await fetch(CFG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-    return r.json();
+    return method === 'GET' ? gasGet(payload) : gasPost(payload);
   }
   function applyCardStatus(st, date) {
     if (st === '확인됨') setCardUi('✔ 교회 확인 완료 · ' + fmtDate(date), 'ok', '', '교회(목회자)가 직접 만나 확인한 카드입니다.<br>확인 후 1년 동안 유효하며, 사진을 바꾸면 다시 확인받아야 합니다.');
@@ -377,7 +389,7 @@
         '<div class="sub-h">확인 대기 ' + d.pending.length + '명</div><ul class="card-list">' + (d.pending.map(x => row(x, 'approve', '승인')).join('') || '<li class="muted small">대기 중인 요청이 없어요</li>') + '</ul>' +
         '<div class="sub-h">확인된 분 ' + d.confirmed.length + '명 <span class="muted small">(유효 ' + d.validDays + '일)</span></div><ul class="card-list">' + (d.confirmed.map(x => row(x, 'revoke', '해제')).join('') || '<li class="muted small">아직 없어요</li>') + '</ul>' +
         '<button type="button" class="btn" id="btnCardAdminRefresh">새로고침</button></div>';
-    } catch (e) { box.innerHTML = '<div class="card"><h2>교인 카드 확인</h2><p class="err">불러오지 못했어요. (' + esc(e.message) + ')</p></div>'; }
+    } catch (e) { box.innerHTML = '<div class="card"><h2>교인 카드 확인</h2><p class="err">불러오지 못했어요. ' + esc(netMsg(e)) + '</p><button type="button" class="btn" id="btnCardAdminRefresh">다시 불러오기</button></div>'; }
   }
   async function cardAdminOp(btn) {
     const op = btn.dataset.cardOp;
@@ -415,8 +427,7 @@
     };
   }
   async function appPost(payload) {
-    const r = await fetch(CFG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ pin: pinNow() }, payload)) });
-    const d = await r.json();
+    const d = await gasPost(Object.assign({ pin: pinNow() }, payload));
     if (!d.ok) throw new Error(d.error || '실패');
     return d;
   }
@@ -430,7 +441,7 @@
       if (!Array.isArray(d.items)) throw new Error('구글 시트 코드(Code.gs)를 새 버전으로 배포해 주세요');
       ADMIN_ROWS = d.items;
       renderAppAdmin();
-    } catch (e) { box.innerHTML = '<div class="card"><h2>앱 관리</h2><p class="err">불러오지 못했어요. (' + esc(e.message) + ')</p><button type="button" class="btn" data-app-op="reload">다시 불러오기</button></div>'; }
+    } catch (e) { box.innerHTML = '<div class="card"><h2>앱 관리</h2><p class="err">불러오지 못했어요. ' + esc(netMsg(e)) + '</p><button type="button" class="btn" data-app-op="reload">다시 불러오기</button></div>'; }
   }
   function renderAppAdmin() {
     const box = $('appAdmin'); if (!box) return;
@@ -783,20 +794,21 @@
   }
   async function send(payload) {
     if (!CFG.GAS_URL) return demoSend(payload);
-    const r = await fetch(CFG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-    const d = await r.json();
+    const d = await gasPost(payload, 15000);
     if (!d.ok) throw new Error(d.error || '서버 오류');
     return d;
   }
   async function doCheckin(people, loc) {
     const payload = buildPayload(people, loc);
+    toast('출석을 보내는 중이에요…');
     try {
       const d = await send(payload);
       afterSaved(d);
     } catch (e) {
-      if (e instanceof TypeError || !navigator.onLine) {      // 인터넷 문제 → 나중에 자동 재전송
+      if (isNetErr(e) || !navigator.onLine) {      // 인터넷이 끊겼거나 서버가 느림 → 보관했다가 자동 재전송
         queue.push(payload); store.set('jjc_queue', queue); renderHome();
-        toast('인터넷이 안 돼서 보관했어요. 연결되면 자동 전송됩니다.');
+        toast(navigator.onLine ? '서버가 느려서 출석을 보관했어요. 자동으로 다시 보냅니다.' : '인터넷이 안 돼서 보관했어요. 연결되면 자동 전송됩니다.');
+        setTimeout(flushQueue, 60000);
         showDone({ date: kst().date, service: serviceOf(), results: [{ name: profile.name, status: 'queued' }].concat(people.map(p => ({ name: p.name, status: 'queued' }))) });
       } else { toast('출석 실패: ' + e.message); }
     }
@@ -808,15 +820,20 @@
     }
     renderHome(); showDone(d);
   }
+  let flushing = false;
   async function flushQueue() {
-    if (!queue.length || !CFG.GAS_URL || !navigator.onLine) return;
+    if (flushing || !queue.length || !CFG.GAS_URL || !navigator.onLine) return;
+    flushing = true;
     const rest = [];
     for (const p of queue) { try { await send(p); } catch (e) { rest.push(p); } }
+    flushing = false;
     const sent = queue.length - rest.length;
     queue = rest; store.set('jjc_queue', queue);
     if (sent && profile) { renderHome(); toast('보관했던 출석 ' + sent + '건을 전송했어요'); }
+    if (rest.length) setTimeout(flushQueue, 60000);                   // 아직 남았으면 1분 뒤 다시
   }
   window.addEventListener('online', flushQueue);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushQueue(); });
 
   function showDone(d) {
     stopScanner(); $('scanModal').hidden = true; $('confirmModal').hidden = true;
