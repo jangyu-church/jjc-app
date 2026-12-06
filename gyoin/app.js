@@ -576,7 +576,18 @@
     if (_cardsDb) return _cardsDb;
     const { initializeApp, getApps } = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-app.js');
     const { getFirestore } = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-firestore.js');
-    const app = getApps().find(a => a.name === 'gyojeok-cards') || initializeApp(CFG.FIREBASE_CARDS, 'gyojeok-cards');
+    let app = getApps().find(a => a.name === 'gyojeok-cards');
+    if (!app) {
+      app = initializeApp(CFG.FIREBASE_CARDS, 'gyojeok-cards');
+      // 앱 확인(App Check): 카드를 찾을 때만 붙여 확인 횟수를 아낍니다. 지금은 표시만 붙이고 막지 않습니다.
+      // 실제 주소(github.io)에서만 붙이며, 실패해도 카드 찾기는 그대로 됩니다.
+      if (CFG.APP_CHECK_KEY && /\.github\.io$/.test(location.hostname)) {
+        try {
+          const ac = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-app-check.js');
+          ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(CFG.APP_CHECK_KEY), isTokenAutoRefreshEnabled: false });
+        } catch (e) { console.warn('앱 확인(App Check)을 붙이지 못했습니다:', e); }
+      }
+    }
     _cardsDb = getFirestore(app);
     return _cardsDb;
   }

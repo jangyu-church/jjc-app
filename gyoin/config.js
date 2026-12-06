@@ -20,6 +20,8 @@ window.JJC_CONFIG = {
     messagingSenderId: "842426448257",
     appId: "1:842426448257:web:f8ed6c0d926ef7770c5080"
   },
+  // 앱 확인(App Check) reCAPTCHA Enterprise 사이트 키(공개용). 교적부 카드를 찾을 때만 씁니다. 비우면 붙이지 않습니다.
+  APP_CHECK_KEY: "6LcfSEAuAAAAAFmP_VH-IMcJgpjLBDhgWrkX817-",
   GAS_URL: "https://script.google.com/macros/s/AKfycbzm9LqE1AGsBaopu6V5p6WCoZ71lAmhI1rv198XVHU11eBP-QzJxHPxM1C9L2hceGYsUA/exec",
   MOKJANGS: [
     "충성목장", "사랑목장", "소망목장", "감사목장", "은혜목장",
