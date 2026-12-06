@@ -39,16 +39,35 @@ function setup() {
   Logger.log('준비 완료. 이제 배포 → 새 배포 → 웹 앱 으로 주소를 만들어 주세요.');
 }
 
-// PIN 무작정 대입 방지: 틀린 PIN이 10분 안에 30번 쌓이면 그 동안은 맞는 PIN도 잠시 받지 않습니다.
-var PIN_FAIL_LIMIT = 30, PIN_FAIL_WINDOW = 600;
-function pinLocked_() {
-  try { return Number(CacheService.getScriptCache().get('pinfail') || 0) >= PIN_FAIL_LIMIT; } catch (e) { return false; }
+// PIN 무작정 대입 방지 (10분 단위)
+//  - 기기별: 한 기기에서 5번 틀리면 그 기기만 10분 잠금
+//  - 전체: '처음 보는 기기'들에서 모두 합쳐 100번 틀리면 처음 보는 기기만 10분 잠금
+//    (한 번이라도 PIN을 맞힌 기기는 '아는 기기' 표를 받아 전체 잠금에 걸리지 않음 → 남이 목사님을 잠글 수 없음)
+var PIN_DEV_LIMIT = 5, PIN_ALL_LIMIT = 100, PIN_FAIL_WINDOW = 600;
+var PIN_RE = /^\d{4,8}$/, PIN_NEW_RE = /^\d{6,8}$/;      // 확인은 4~8자리, 새로 정할 때는 6~8자리
+function cnt_(key) { try { return Number(CacheService.getScriptCache().get(key) || 0); } catch (e) { return 0; } }
+function bump_(key) { try { CacheService.getScriptCache().put(key, String(cnt_(key) + 1), PIN_FAIL_WINDOW); } catch (e) {} }
+function devSecret_() {
+  var p = PropertiesService.getScriptProperties(), s = p.getProperty('DEV_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('DEV_SECRET', s); }
+  return s;
 }
-function pinFailed_() {
-  try { var c = CacheService.getScriptCache(); c.put('pinfail', String(Number(c.get('pinfail') || 0) + 1), PIN_FAIL_WINDOW); } catch (e) {}
+function devToken_(id) {
+  return Utilities.computeHmacSha256Signature(id, devSecret_())
+    .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('').slice(0, 32);
 }
-
-var PIN_RE = /^\d{4,8}$/;
+// 요청에서 기기 정보: { id, known(아는 기기인지) }
+function devOf_(req) {
+  var id = String((req && req.dev) || '');
+  if (!/^[a-f0-9]{20,40}$/.test(id)) return { id: 'anon', known: false };
+  return { id: id, known: String(req.dtok || '') === devToken_(id) };
+}
+// 지금 이 기기가 잠겼는지: '' / 'dev' / 'all'
+function pinLock_(dev) {
+  if (cnt_('pf:' + dev.id) >= PIN_DEV_LIMIT) return 'dev';
+  if (!dev.known && cnt_('pinfail') >= PIN_ALL_LIMIT) return 'all';
+  return '';
+}
 function hex_(text) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)
     .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
@@ -59,23 +78,28 @@ function pinMatch_(saved, pin) {
   return i > 0 && hex_(saved.slice(0, i) + ':' + pin) === saved.slice(i + 1);
 }
 function pinsReady_() { return !!(pinSaved_('PIN_STAFF') && pinSaved_('PIN_PASTOR')); }
-// PIN의 권한: 'staff'(사역자) / 'pastor'(목회자) / ''(틀림)
-function pinRole_(pin) {
+// PIN의 권한: 'staff'(사역자) / 'pastor'(목회자) / ''(틀림·잠김)   req: 요청 전체(기기 정보 dev·dtok 포함)
+function pinRole_(pin, req) {
   pin = String(pin || '');
   if (!PIN_RE.test(pin)) return '';
-  if (pinLocked_()) return '';
+  var dev = devOf_(req);
+  if (pinLock_(dev)) return '';
   if (pinMatch_(pinSaved_('PIN_PASTOR'), pin)) return 'pastor';
   if (pinMatch_(pinSaved_('PIN_STAFF'), pin)) return 'staff';
-  pinFailed_();
+  bump_('pf:' + dev.id);
+  if (!dev.known) bump_('pinfail');
   return '';
 }
-function pinOk_(pin) { return !!pinRole_(pin); }
-// 앱의 PIN 칸 → 권한 확인 (PIN이 맞는지는 서버에서만 압니다)
+function pinOk_(pin, req) { return !!pinRole_(pin, req); }
+// 앱의 PIN 칸 → 권한 확인 (PIN이 맞는지는 서버에서만 압니다). 맞으면 '아는 기기' 표(dtok)를 줌
 function pinCheck_(b) {
   if (!pinsReady_()) return json_({ ok: false, error: 'PIN이 아직 정해지지 않았습니다. 목사님께 문의해 주세요.' });
-  if (pinLocked_()) return json_({ ok: false, error: '틀린 PIN이 너무 많아 잠시 잠겼습니다. 10분 뒤에 다시 해 주세요.' });
-  var role = pinRole_(b.pin);
-  return role ? json_({ ok: true, role: role }) : json_({ ok: false, error: 'PIN이 맞지 않습니다' });
+  var dev = devOf_(b), lock = pinLock_(dev);
+  if (lock === 'dev') return json_({ ok: false, error: '이 기기에서 틀린 PIN이 많아 10분 동안 잠겼습니다. 잠시 뒤에 다시 해 주세요.' });
+  if (lock === 'all') return json_({ ok: false, error: '처음 쓰는 기기의 PIN 입력이 잠시 막혔습니다. 10분 뒤에 다시 해 주세요.' });
+  var role = pinRole_(b.pin, b);
+  if (!role) return json_({ ok: false, error: 'PIN이 맞지 않습니다' });
+  return json_({ ok: true, role: role, dtok: dev.id === 'anon' ? '' : devToken_(dev.id), weak: String(b.pin).length < 6 });
 }
 
 // ===== 시트 메뉴: PIN 정하기 (시트 주인만 보임) =====
@@ -90,17 +114,19 @@ function setStaffPin() { setPin_('PIN_STAFF', '사역자'); }
 function setPastorPin() { setPin_('PIN_PASTOR', '목회자'); }
 function setPin_(key, label) {
   var ui = SpreadsheetApp.getUi();
-  var a = ui.prompt(label + ' PIN 정하기', '새 ' + label + ' PIN을 숫자 4~8자리로 넣어 주세요.\n(이 PIN은 어디에도 그대로 적히지 않습니다)', ui.ButtonSet.OK_CANCEL);
+  var a = ui.prompt(label + ' PIN 정하기', '새 ' + label + ' PIN을 숫자 6~8자리로 넣어 주세요.\n(이 PIN은 어디에도 그대로 적히지 않습니다)', ui.ButtonSet.OK_CANCEL);
   if (a.getSelectedButton() !== ui.Button.OK) return;
   var pin = a.getResponseText().trim();
-  if (!PIN_RE.test(pin)) { ui.alert('숫자 4~8자리로 넣어 주세요. 바뀌지 않았습니다.'); return; }
+  if (!PIN_NEW_RE.test(pin)) { ui.alert('숫자 6~8자리로 넣어 주세요. 바뀌지 않았습니다.'); return; }
   var b = ui.prompt(label + ' PIN 확인', '같은 PIN을 한 번 더 넣어 주세요.', ui.ButtonSet.OK_CANCEL);
   if (b.getSelectedButton() !== ui.Button.OK) return;
   if (b.getResponseText().trim() !== pin) { ui.alert('두 번 넣은 PIN이 다릅니다. 바뀌지 않았습니다.'); return; }
   var other = pinSaved_(key === 'PIN_STAFF' ? 'PIN_PASTOR' : 'PIN_STAFF');
   if (other && pinMatch_(other, pin)) { ui.alert('사역자 PIN과 목회자 PIN은 서로 달라야 합니다. 바뀌지 않았습니다.'); return; }
   var salt = Utilities.getUuid().replace(/-/g, '');
-  PropertiesService.getScriptProperties().setProperty(key, salt + ':' + hex_(salt + ':' + pin));
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty(key, salt + ':' + hex_(salt + ':' + pin));
+  props.deleteProperty('DEV_SECRET');                       // PIN을 바꾸면 '아는 기기' 표도 새로 (모두 한 번씩 다시 입력)
   try { CacheService.getScriptCache().remove('pinfail'); } catch (e) {}
   ui.alert(label + ' PIN을 바꿨습니다. 교역자들께 새 PIN을 알려 주세요.');
 }
@@ -204,11 +230,11 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'card_status') return cardStatus_(p);
   if (p.action === 'card_list') return cardList_(p);
-  if (p.action === 'apps') return json_({ ok: true, items: appsList_(pinRole_(p.pin)) });
+  if (p.action === 'apps') return json_({ ok: true, items: appsList_(pinRole_(p.pin, p)) });
   if (p.action === 'apps_all') return appsAll_(p);
   if (p.action !== 'summary') return json_({ ok: true, app: '장유중앙교회 교인앱 출석', time: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') });
 
-  if (!pinOk_(p.pin)) return json_({ ok: false, error: 'PIN이 맞지 않습니다' });
+  if (!pinOk_(p.pin, p)) return json_({ ok: false, error: 'PIN이 맞지 않습니다' });
 
   var date = p.date || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
@@ -306,7 +332,7 @@ function cardStatus_(p) {
 
 // 목회자 PIN: 확인 대기 / 확인된 목록 (사진 없이 이름·소속·날짜만)
 function cardList_(p) {
-  if (pinRole_(p.pin) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
+  if (pinRole_(p.pin, p) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
   var vals = cardValues_(cardSheet_()), pending = [], confirmed = [];
   vals.forEach(function (v) {
     var st = cardStatusOf_(v);
@@ -319,7 +345,7 @@ function cardList_(p) {
 
 // 목회자 PIN: 승인(approve) / 해제(revoke)
 function cardApprove_(b) {
-  if (pinRole_(b.pin) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
+  if (pinRole_(b.pin, b) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
   var id = cardIdentity_(b), op = String(b.op || '');
   if (!id || (op !== 'approve' && op !== 'revoke')) return json_({ ok: false, error: '요청이 올바르지 않습니다' });
   var sh = cardSheet_(), vals = cardValues_(sh), i = cardFind_(vals, id.name, id.phone4, id.hash);
@@ -387,15 +413,15 @@ function appsList_(role) {
 }
 
 function appsAll_(p) {
-  if (pinLocked_()) return json_({ ok: false, error: '잠시 뒤 다시 시도해 주세요' });
-  if (pinRole_(p.pin) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
+  if (pinLock_(devOf_(p))) return json_({ ok: false, error: '잠시 뒤 다시 시도해 주세요' });
+  if (pinRole_(p.pin, p) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
   var items = appsValues_(appsSheet_()).map(appRow_).filter(function (a) { return a.id; });
   return json_({ ok: true, items: items });
 }
 
 function appSave_(b) {
-  if (pinLocked_()) return json_({ ok: false, error: '잠시 뒤 다시 시도해 주세요' });
-  if (pinRole_(b.pin) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
+  if (pinLock_(devOf_(b))) return json_({ ok: false, error: '잠시 뒤 다시 시도해 주세요' });
+  if (pinRole_(b.pin, b) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
   var a = b.app || {};
   var title = clean_(a.title, 40), desc = clean_(a.desc, 60);
   var picIcon = String(a.icon || '');                                   // 그림 아이콘: data:image/...;base64 (칸 하나에 4만 자까지)
@@ -426,8 +452,8 @@ function appSave_(b) {
 }
 
 function appDelete_(b) {
-  if (pinLocked_()) return json_({ ok: false, error: '잠시 뒤 다시 시도해 주세요' });
-  if (pinRole_(b.pin) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
+  if (pinLock_(devOf_(b))) return json_({ ok: false, error: '잠시 뒤 다시 시도해 주세요' });
+  if (pinRole_(b.pin, b) !== 'pastor') return json_({ ok: false, error: '목회자 PIN이 필요합니다' });
   var id = String(b.id || ''), sh = appsSheet_(), vals = appsValues_(sh);
   for (var i = vals.length - 1; i >= 0; i--) { if (plain_(vals[i][0]) === id) sh.deleteRow(i + 2); }
   return json_({ ok: true });

@@ -148,12 +148,19 @@
   function pinNow() { try { return sessionStorage.getItem('jjc_pin') || ''; } catch (e) { return ''; } }
   // PIN이 맞는지는 서버(Apps Script)만 압니다. 돌려주는 값: { role: 'staff'|'pastor' } 또는 { err: '안내 문구' }
   const PIN_OK = /^\d{4,8}$/;
+  // 기기 번호(무작위, 이 폰에만) + 서버가 준 '아는 기기' 표 → 서버가 기기별로 잠그고, 남이 목사님 폰을 잠그지 못하게 함
+  function devId() {
+    let d = store.get('jjc_dev', '');
+    if (!/^[a-f0-9]{20,40}$/.test(d)) { d = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); store.set('jjc_dev', d); }
+    return d;
+  }
+  const withDev = p => (p && 'pin' in p ? Object.assign({}, p, { dev: devId(), dtok: store.get('jjc_dtok', '') }) : p);
   async function askPin(pin) {
     if (!PIN_OK.test(pin)) return { err: 'PIN은 숫자 4~8자리입니다.' };
     if (!CFG.GAS_URL) return { err: '구글 시트가 연결되지 않아 PIN을 확인할 수 없어요.' };
     try {
       const d = await gasPost({ action: 'pin_check', pin });
-      if (d && d.ok && (d.role === 'staff' || d.role === 'pastor')) return { role: d.role };
+      if (d && d.ok && (d.role === 'staff' || d.role === 'pastor')) { if (d.dtok) store.set('jjc_dtok', d.dtok); return { role: d.role, weak: !!d.weak }; }
       const m = String((d && d.error) || '');
       return { err: /알 수 없는 요청/.test(m) ? '서버(Apps Script)를 새 버전으로 배포해야 합니다. 목사님께 알려 주세요.' : (m || 'PIN이 맞지 않습니다') };
     } catch (e) { return { err: isNetErr(e) ? '인터넷 연결을 확인한 뒤 다시 해 주세요.' : 'PIN을 확인하지 못했어요.' }; }
@@ -167,6 +174,7 @@
     finally { clearTimeout(t); }
   }
   async function gasGet(payload, tries) {
+    payload = withDev(payload);
     const n = tries || 3; let err;
     for (let i = 0; i < n; i++) {
       try { return await gasFetch(CFG.GAS_URL + '?' + new URLSearchParams(payload).toString(), {}, 12000); }
@@ -175,6 +183,7 @@
     throw err;
   }
   function gasPost(payload, ms) {
+    payload = withDev(payload);
     return gasFetch(CFG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }, ms || 20000);
   }
   // 인터넷·서버 지연 때문에 생긴 오류인지 (시간 초과, 연결 실패, 서버가 엉뚱한 답을 줌)
@@ -982,7 +991,7 @@
     });
     $('btnReset').addEventListener('click', () => {
       if (!confirm('이 폰에 저장된 내 정보와 가족 목록을 지울까요? (구글 시트의 출석 기록은 그대로입니다)')) return;
-      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote', 'jjc_vcheck', 'jjc_vband'].forEach(store.del);
+      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote', 'jjc_vcheck', 'jjc_vband', 'jjc_dev', 'jjc_dtok'].forEach(store.del);
       location.replace(location.pathname);
     });
     $('appForm').addEventListener('submit', e => { e.preventDefault(); saveAppForm(); });
@@ -1069,7 +1078,11 @@
       if (btn) btn.disabled = false;
       const r = res.role || '';
       err.className = 'err'; err.hidden = !!r; err.textContent = res.err || '';
-      if (r) { try { sessionStorage.setItem('jjc_staff', r); sessionStorage.setItem('jjc_pin', pin); } catch (x) {} $('pinInput').value = ''; renderStaff(); refreshSheetApps(); }
+      if (r) {
+        try { sessionStorage.setItem('jjc_staff', r); sessionStorage.setItem('jjc_pin', pin); } catch (x) {}
+        $('pinInput').value = ''; renderStaff(); refreshSheetApps();
+        if (res.weak && r === 'pastor') toast('PIN이 6자리보다 짧아요. 출석 시트 메뉴 「교인앱 관리」에서 6자리 이상으로 바꿔 주세요');
+      }
       else { $('pinInput').value = ''; }
     });
     $('staffBody').addEventListener('click', e => {
