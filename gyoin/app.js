@@ -146,6 +146,18 @@
   }
   function isPic(v) { return typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v); }
   function pinNow() { try { return sessionStorage.getItem('jjc_pin') || ''; } catch (e) { return ''; } }
+  // PIN이 맞는지는 서버(Apps Script)만 압니다. 돌려주는 값: { role: 'staff'|'pastor' } 또는 { err: '안내 문구' }
+  const PIN_OK = /^\d{4,8}$/;
+  async function askPin(pin) {
+    if (!PIN_OK.test(pin)) return { err: 'PIN은 숫자 4~8자리입니다.' };
+    if (!CFG.GAS_URL) return { err: '구글 시트가 연결되지 않아 PIN을 확인할 수 없어요.' };
+    try {
+      const d = await gasPost({ action: 'pin_check', pin });
+      if (d && d.ok && (d.role === 'staff' || d.role === 'pastor')) return { role: d.role };
+      const m = String((d && d.error) || '');
+      return { err: /알 수 없는 요청/.test(m) ? '서버(Apps Script)를 새 버전으로 배포해야 합니다. 목사님께 알려 주세요.' : (m || 'PIN이 맞지 않습니다') };
+    } catch (e) { return { err: isNetErr(e) ? '인터넷 연결을 확인한 뒤 다시 해 주세요.' : 'PIN을 확인하지 못했어요.' }; }
+  }
   /* ---------- 서버(구글 Apps Script) 부르기 ----------
      구글 서버가 가끔 수십 초씩 답을 안 할 때가 있어서: 시간 제한을 두고, 읽기는 자동으로 몇 번 더 시도합니다. */
   const sleepMs = ms => new Promise(r => setTimeout(r, ms));
@@ -707,15 +719,16 @@
     const wait = Math.ceil((pinLockUntil - Date.now()) / 1000);
     if (wait > 0) { obMsg('잠시 뒤에 다시 해 주세요. (' + wait + '초)', true); return; }
     const pin = $('obPin').value.trim();
-    const h = /^\d{4}$/.test(pin) ? await sha('jjc:' + pin) : '';
-    if (h && (h === CFG.STAFF_PIN_SHA256 || h === CFG.PASTOR_PIN_SHA256)) {
+    obMsg('확인하는 중…');
+    const res = await askPin(pin);
+    if (res.role) {
       pinFails = 0; $('obPin').value = '';
       $('osMokjang').innerHTML = '<option value="">소속을 골라 주세요</option>' + CFG.MOKJANGS.map(m => '<option>' + esc(m) + '</option>').join('');
       obMsg(''); obShow('staff'); return;
     }
     $('obPin').value = '';
     if (++pinFails >= 5) { pinFails = 0; pinLockUntil = Date.now() + 30000; }
-    obMsg('PIN이 맞지 않습니다.', true);
+    obMsg(res.err, true);
   }
   function obStaffRegister(e) {
     e.preventDefault();
@@ -1048,10 +1061,14 @@
     }));
     $('pinForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const pin = $('pinInput').value.trim();
-      const h = /^\d{4}$/.test(pin) ? await sha('jjc:' + pin) : '';
-      const r = h && h === CFG.PASTOR_PIN_SHA256 ? 'pastor' : h && h === CFG.STAFF_PIN_SHA256 ? 'staff' : '';
-      $('pinErr').hidden = !!r;
+      const pin = $('pinInput').value.trim(), btn = e.submitter || $('pinForm').querySelector('button');
+      const err = $('pinErr');
+      if (btn) btn.disabled = true;
+      err.hidden = false; err.className = 'muted'; err.textContent = '확인하는 중…';
+      const res = await askPin(pin);
+      if (btn) btn.disabled = false;
+      const r = res.role || '';
+      err.className = 'err'; err.hidden = !!r; err.textContent = res.err || '';
       if (r) { try { sessionStorage.setItem('jjc_staff', r); sessionStorage.setItem('jjc_pin', pin); } catch (x) {} $('pinInput').value = ''; renderStaff(); refreshSheetApps(); }
       else { $('pinInput').value = ''; }
     });
