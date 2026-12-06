@@ -9,8 +9,9 @@
 var SHEET_NAME = '출석';
 var TZ = 'Asia/Seoul';
 var DEDUP_MINUTES = 5;          // 같은 날·같은 예배·같은 사람이 이 시간(분) 안에 또 찍으면 무시. 0이면 '예배당 1회만'
-// 사역자·목회자 PIN의 SHA-256 값 (config.js의 두 PIN 값과 같게). PIN 자체는 적지 않습니다.
-var PIN_HASHES = ['45e1ca72b672acd1138ce84c32385e7795c7fe9610b826f6db9618a7d050c61e', '45f7e2974982124d00b1e5f06a2732d1e993e0b2875a7dfda572e35d99783db2'];
+// 사역자·목회자 PIN은 이 파일에 적지 않습니다(공개 저장소라서).
+// 시트를 열면 위쪽 메뉴 「교인앱 관리 → 사역자 PIN 정하기 / 목회자 PIN 정하기」로 정하고,
+// 스크립트 속성(PIN_STAFF, PIN_PASTOR)에 '소금:해시' 모양으로만 저장됩니다.
 var LOCATIONS = { main_hall: '은혜홀', faith_hall: '믿음홀' };
 // 예배 시간표 (dow: 0=일 … 6=토, 시작 이상 ~ 끝 미만, 24시간제 "시:분")
 var SERVICES = [
@@ -47,17 +48,67 @@ function pinFailed_() {
   try { var c = CacheService.getScriptCache(); c.put('pinfail', String(Number(c.get('pinfail') || 0) + 1), PIN_FAIL_WINDOW); } catch (e) {}
 }
 
-// PIN의 권한: 'staff'(사역자) / 'pastor'(목회자) / ''(틀림)   (PIN_HASHES 순서: 사역자, 목회자)
+var PIN_RE = /^\d{4,8}$/;
+function hex_(text) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function pinSaved_(key) { return PropertiesService.getScriptProperties().getProperty(key) || ''; }
+function pinMatch_(saved, pin) {
+  var i = saved.indexOf(':');
+  return i > 0 && hex_(saved.slice(0, i) + ':' + pin) === saved.slice(i + 1);
+}
+function pinsReady_() { return !!(pinSaved_('PIN_STAFF') && pinSaved_('PIN_PASTOR')); }
+// PIN의 권한: 'staff'(사역자) / 'pastor'(목회자) / ''(틀림)
 function pinRole_(pin) {
-  if (!/^\d{4}$/.test(String(pin || ''))) return '';
+  pin = String(pin || '');
+  if (!PIN_RE.test(pin)) return '';
   if (pinLocked_()) return '';
-  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'jjc:' + pin, Utilities.Charset.UTF_8);
-  var hex = bytes.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
-  var i = PIN_HASHES.indexOf(hex);
-  if (i < 0) pinFailed_();
-  return i === 0 ? 'staff' : i === 1 ? 'pastor' : '';
+  if (pinMatch_(pinSaved_('PIN_PASTOR'), pin)) return 'pastor';
+  if (pinMatch_(pinSaved_('PIN_STAFF'), pin)) return 'staff';
+  pinFailed_();
+  return '';
 }
 function pinOk_(pin) { return !!pinRole_(pin); }
+// 앱의 PIN 칸 → 권한 확인 (PIN이 맞는지는 서버에서만 압니다)
+function pinCheck_(b) {
+  if (!pinsReady_()) return json_({ ok: false, error: 'PIN이 아직 정해지지 않았습니다. 목사님께 문의해 주세요.' });
+  if (pinLocked_()) return json_({ ok: false, error: '틀린 PIN이 너무 많아 잠시 잠겼습니다. 10분 뒤에 다시 해 주세요.' });
+  var role = pinRole_(b.pin);
+  return role ? json_({ ok: true, role: role }) : json_({ ok: false, error: 'PIN이 맞지 않습니다' });
+}
+
+// ===== 시트 메뉴: PIN 정하기 (시트 주인만 보임) =====
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('교인앱 관리')
+    .addItem('사역자 PIN 정하기', 'setStaffPin')
+    .addItem('목회자 PIN 정하기', 'setPastorPin')
+    .addItem('PIN 상태 보기', 'showPinStatus')
+    .addToUi();
+}
+function setStaffPin() { setPin_('PIN_STAFF', '사역자'); }
+function setPastorPin() { setPin_('PIN_PASTOR', '목회자'); }
+function setPin_(key, label) {
+  var ui = SpreadsheetApp.getUi();
+  var a = ui.prompt(label + ' PIN 정하기', '새 ' + label + ' PIN을 숫자 4~8자리로 넣어 주세요.\n(이 PIN은 어디에도 그대로 적히지 않습니다)', ui.ButtonSet.OK_CANCEL);
+  if (a.getSelectedButton() !== ui.Button.OK) return;
+  var pin = a.getResponseText().trim();
+  if (!PIN_RE.test(pin)) { ui.alert('숫자 4~8자리로 넣어 주세요. 바뀌지 않았습니다.'); return; }
+  var b = ui.prompt(label + ' PIN 확인', '같은 PIN을 한 번 더 넣어 주세요.', ui.ButtonSet.OK_CANCEL);
+  if (b.getSelectedButton() !== ui.Button.OK) return;
+  if (b.getResponseText().trim() !== pin) { ui.alert('두 번 넣은 PIN이 다릅니다. 바뀌지 않았습니다.'); return; }
+  var other = pinSaved_(key === 'PIN_STAFF' ? 'PIN_PASTOR' : 'PIN_STAFF');
+  if (other && pinMatch_(other, pin)) { ui.alert('사역자 PIN과 목회자 PIN은 서로 달라야 합니다. 바뀌지 않았습니다.'); return; }
+  var salt = Utilities.getUuid().replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty(key, salt + ':' + hex_(salt + ':' + pin));
+  try { CacheService.getScriptCache().remove('pinfail'); } catch (e) {}
+  ui.alert(label + ' PIN을 바꿨습니다. 교역자들께 새 PIN을 알려 주세요.');
+}
+function showPinStatus() {
+  SpreadsheetApp.getUi().alert('사역자 PIN: ' + (pinSaved_('PIN_STAFF') ? '정해져 있음' : '아직 없음') +
+    '\n목회자 PIN: ' + (pinSaved_('PIN_PASTOR') ? '정해져 있음' : '아직 없음') +
+    '\n\n둘 다 정해져야 교인앱의 사역자 탭이 열립니다.');
+}
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
@@ -87,6 +138,7 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     var body = JSON.parse(e.postData.contents);
+    if (body.action === 'pin_check') return pinCheck_(body);
     if (body.action === 'card_request') return cardRequest_(body);
     if (body.action === 'card_approve') return cardApprove_(body);
     if (body.action === 'app_save') return appSave_(body);
