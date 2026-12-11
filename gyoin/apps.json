@@ -118,6 +118,23 @@
           "img": "icons/apps/advent.png"
         }
       ]
+    },
+    {
+      "id": "office",
+      "title": "교회 사무 · 신청",
+      "bg": "#F3E8DC",
+      "fg": "#8A5A2B",
+      "items": [
+        {
+          "id": "receipt",
+          "icon": "🧾",
+          "title": "기부금 영수증 신청",
+          "desc": "연말정산용 증명서 신청",
+          "url": "https://jangyu-church.github.io/jjc-app/receipt/",
+          "open": "2026-12-01",
+          "close": "2027-02-28"
+        }
+      ]
     }
   ],
   "staff": {
