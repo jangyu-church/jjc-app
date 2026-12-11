@@ -74,7 +74,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom));min-height:100vh}
 /* 버튼 */
 .btn{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer;transition:transform .12s}
 .btn.big{display:block;width:100%;padding:16px;font-size:18px;border-radius:18px;margin-top:10px}
-.btn.primary{background:#4DABF7;color:#fff;border:0;box-shadow:0 8px 18px rgba(59,141,224,.28)}
+.btn.primary{background:var(--btn,#4DABF7);color:#fff;border:0;box-shadow:0 8px 18px color-mix(in srgb,var(--brand) 28%,transparent)}
 .btn.qr{position:relative;background:#fff;color:var(--brand-deep);border:0;font-weight:800;font-size:20px;margin-top:0;padding:18px 16px;box-shadow:0 8px 20px rgba(30,50,90,.2)}
 .qr-ic{font-size:22px;margin-right:6px}
 .btn.danger{color:var(--err);border-color:var(--err-line);width:100%}
@@ -171,8 +171,8 @@ input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(59,
 /* 등불 스터디처럼 도톰하고 경쾌한 버튼 */
 .btn.qr{background:#FFD166;color:#1B1F2A;box-shadow:0 5px 0 #E8B23F}
 .btn.qr:active{transform:translateY(3px);box-shadow:0 2px 0 #E8B23F}
-.btn.primary{box-shadow:0 4px 0 #3A8FD9}
-.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #3A8FD9}
+.btn.primary{box-shadow:0 4px 0 var(--brand)}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--brand)}
 .banner{box-shadow:0 12px 28px rgba(59,141,224,.32)}
 
 /* 화면 모드 고르기 */
@@ -279,3 +279,34 @@ input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(59,
 .ob-card .lk-found{margin:4px 0 14px}
 .ob-card .lk-msg{text-align:center}
 .btn.link.small{font-size:13.5px;margin-top:10px}
+
+/* 사역자·목회자 탭: 칸 구분 (목회자 전용 · 사역자 전용 · 앱 관리) */
+.zone{--zc:#3A8FD9;margin:18px 0 22px;padding:16px 12px 6px;border-radius:24px;background:color-mix(in srgb,var(--zc) 7%,transparent);border:1.5px solid color-mix(in srgb,var(--zc) 30%,transparent)}
+.zone-pastor{--zc:#7C5CE0}
+.zone-staff{--zc:#2E9A6B}
+.zone-admin{--zc:#6B7486}
+.zone-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 2px 14px}
+.zone-t{display:inline-flex;align-items:center;gap:8px;background:var(--zc);color:#fff;border-radius:99px;padding:7px 16px;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.zone-s{color:var(--muted);font-size:14.5px;font-weight:600}
+.zone .card{box-shadow:none;border:1px solid var(--line)}
+.zone .card:last-child{margin-bottom:10px}
+.zone>.grid{margin-bottom:10px}
+#summaryBox:not(:empty){margin-top:12px}
+.zone-admin #appAdmin .card>h2{display:none}
+
+/* ---------- 색 테마 4가지 (등불=기본 · 숲 · 노을 · 보라) ---------- */
+:root[data-color="forest"]{--brand:#2E9A6B;--brand-deep:#21805A;--btn:#34A877;--tint:#E4F4EC;--tint2:#EFF9F4;--glow1:#D8F1E4;--glow2:#FFF4D6;--banner:linear-gradient(135deg,#2E9A6B 0%,#3DAE8C 100%)}
+:root[data-color="sunset"]{--brand:#E26A4B;--brand-deep:#C2513A;--btn:#F07A55;--tint:#FDEDE7;--tint2:#FFF5F1;--glow1:#FFE1D6;--glow2:#FFF1D6;--banner:linear-gradient(135deg,#F07A55 0%,#E35D6A 100%)}
+:root[data-color="violet"]{--brand:#7C5CE0;--brand-deep:#6445C8;--btn:#8B6CEB;--tint:#EFEAFF;--tint2:#F6F3FF;--glow1:#E7DEFF;--glow2:#FFE8F2;--banner:linear-gradient(135deg,#7C5CE0 0%,#A35CE0 100%)}
+:root[data-theme="dark"][data-color="forest"]{--brand:#4CC795;--brand-deep:#8FE0BE;--btn:#2E9A6B;--tint:#18342A;--tint2:#152920;--glow1:#14302A;--glow2:#2A2413;--banner:linear-gradient(135deg,#1F7A54 0%,#2A8C70 100%)}
+:root[data-theme="dark"][data-color="sunset"]{--brand:#FF8A68;--brand-deep:#FFB59E;--btn:#D9603F;--tint:#3A2420;--tint2:#2E1E1B;--glow1:#3A2219;--glow2:#2A2413;--banner:linear-gradient(135deg,#C2513A 0%,#B84556 100%)}
+:root[data-theme="dark"][data-color="violet"]{--brand:#A38BFF;--brand-deep:#C6B6FF;--btn:#6F52D6;--tint:#2A2445;--tint2:#211D36;--glow1:#241D42;--glow2:#2E1A28;--banner:linear-gradient(135deg,#5B42B8 0%,#7E44B8 100%)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"])[data-color="forest"]{--brand:#4CC795;--brand-deep:#8FE0BE;--btn:#2E9A6B;--tint:#18342A;--tint2:#152920;--glow1:#14302A;--glow2:#2A2413;--banner:linear-gradient(135deg,#1F7A54 0%,#2A8C70 100%)}
+:root:not([data-theme="light"])[data-color="sunset"]{--brand:#FF8A68;--brand-deep:#FFB59E;--btn:#D9603F;--tint:#3A2420;--tint2:#2E1E1B;--glow1:#3A2219;--glow2:#2A2413;--banner:linear-gradient(135deg,#C2513A 0%,#B84556 100%)}
+:root:not([data-theme="light"])[data-color="violet"]{--brand:#A38BFF;--brand-deep:#C6B6FF;--btn:#6F52D6;--tint:#2A2445;--tint2:#211D36;--glow1:#241D42;--glow2:#2E1A28;--banner:linear-gradient(135deg,#5B42B8 0%,#7E44B8 100%)}
+}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.swatches button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 4px 8px;font:inherit;font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.swatches i{width:36px;height:36px;border-radius:50%;display:block}
+.swatches button.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}

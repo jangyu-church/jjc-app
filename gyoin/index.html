@@ -14,9 +14,10 @@
 <link rel="icon" href="icons/icon-192.png">
 <script>
 /* 화면 모드(자동/라이트/나이트)를 화면이 그려지기 전에 적용 */
-try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);
+var c=localStorage.getItem('jjc_color');if(c==='forest'||c==='sunset'||c==='violet')document.documentElement.setAttribute('data-color',c);}catch(e){}
 </script>
-<link rel="stylesheet" href="app.css?v=19">
+<link rel="stylesheet" href="app.css?v=20">
 </head>
 <body>
 
@@ -70,7 +71,7 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
   <header class="top">
     <div class="top-title"><div><small>JANGYU JUNGANG CHURCH</small>장유중앙교회 교인앱</div></div>
     <button id="btnProfile" class="pill" type="button" aria-label="내 정보 수정"><span id="pillText"></span><span class="pen">✎</span></button>
-    <button id="btnTheme" class="icon-btn" type="button" aria-label="화면 모드 바꾸기"></button>
+    <button id="btnTheme" class="icon-btn" type="button" aria-label="화면 모드와 색 테마"></button>
   </header>
 
   <!-- 홈 탭 -->
@@ -196,6 +197,22 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
 </div>
 
 <!-- 출석 완료 -->
+<div id="themeModal" class="modal" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><strong>화면 설정</strong><button id="thClose" class="x" type="button" aria-label="닫기">✕</button></div>
+    <div class="sub-h">화면 모드</div>
+    <div class="seg" id="thMode">
+      <button type="button" data-mode="auto">🌗 자동</button><button type="button" data-mode="light">☀️ 라이트</button><button type="button" data-mode="dark">🌙 나이트</button>
+    </div>
+    <div class="sub-h" style="margin-top:18px">색 테마</div>
+    <div class="swatches" id="thColor">
+      <button type="button" data-color="lamp"><i style="background:linear-gradient(135deg,#3B8DE0,#5B7FEA)"></i>등불</button>
+      <button type="button" data-color="forest"><i style="background:linear-gradient(135deg,#2E9A6B,#3DAE8C)"></i>숲</button>
+      <button type="button" data-color="sunset"><i style="background:linear-gradient(135deg,#F07A55,#E35D6A)"></i>노을</button>
+      <button type="button" data-color="violet"><i style="background:linear-gradient(135deg,#7C5CE0,#A35CE0)"></i>보라</button>
+    </div>
+  </div>
+</div>
 <div id="doneModal" class="modal" hidden>
   <div class="sheet done">
     <div class="done-ic">✅</div>
@@ -297,8 +314,8 @@ try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=19"></script>
+<script src="config.js?v=20"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

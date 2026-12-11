@@ -74,6 +74,18 @@
     const tb = $('btnTheme');
     if (tb) { tb.textContent = t === 'dark' ? '🌙' : t === 'light' ? '☀️' : '🌗'; tb.title = '화면 모드: ' + THEME_NAME[t]; }
   }
+  // 색 테마 4가지: 등불(기본) · 숲 · 노을 · 보라 — 화면 모드와 따로 고릅니다
+  const COLOR_NAME = { lamp: '등불', forest: '숲', sunset: '노을', violet: '보라' };
+  function getColor() { try { const c = localStorage.getItem('jjc_color'); return COLOR_NAME[c] ? c : 'lamp'; } catch (e) { return 'lamp'; } }
+  function applyColor(c) {
+    const root = document.documentElement;
+    if (c === 'lamp') root.removeAttribute('data-color'); else root.setAttribute('data-color', c);
+    try { if (c === 'lamp') localStorage.removeItem('jjc_color'); else localStorage.setItem('jjc_color', c); } catch (e) {}
+  }
+  function markTheme() {
+    document.querySelectorAll('#thMode [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === getTheme()));
+    document.querySelectorAll('#thColor [data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === getColor()));
+  }
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(getTheme()));
 
   /* ---------- 화면 시작 ---------- */
@@ -262,10 +274,16 @@
     $('staffLock').hidden = !!r; $('staffBody').hidden = !r;
     if (!r) return;
     const st = APPS.staff;
-    const common = Object.assign({}, st, { items: st.items.filter(a => a.role !== 'pastor') });
-    const pastor = Object.assign({}, st, { title: st.pastorTitle || '목회자 전용', fg: '#7C5CE0', bg: '#EFE9FF', items: st.items.filter(a => a.role === 'pastor') });
+    const grid = list => { const items = list.filter(isOpen); return items.length ? '<div class="grid">' + items.map(a => cardHtml(a, st)).join('') + '</div>' : ''; };
+    const zone = (cls, icon, title, sub, inner) => '<section class="zone ' + cls + '"><div class="zone-h"><span class="zone-t"><span aria-hidden="true">' + icon + '</span>' + esc(title) + '</span>' +
+      (sub ? '<span class="zone-s">' + esc(sub) + '</span>' : '') + '</div>' + inner + '</section>';
+    const pastorGrid = grid(st.items.filter(a => a.role === 'pastor'));
+    const staffGrid = grid(st.items.filter(a => a.role !== 'pastor'));
+    // 순서: 목회자 전용 → 사역자 전용 → 앱 관리 (사역자는 '사역자 전용'만)
     $('staffBody').innerHTML = '<div class="role-bar"><span>' + (r === 'pastor' ? '목회자로 열림' : '사역자로 열림') + '</span><button type="button" id="btnLock">🔒 잠그기</button></div>' +
-      (r === 'pastor' ? sectionHtml(pastor) : '') + (r === 'pastor' ? '<div id="appAdmin"></div>' : '') + (r === 'pastor' && CFG.CARD_VERIFY ? '<div id="cardAdmin"></div>' : '') + sectionHtml(common) + '<div id="summaryBox"></div>';
+      (r === 'pastor' && pastorGrid ? zone('zone-pastor', '👑', st.pastorTitle || '목회자 전용', '목회자 PIN에서만 보여요', pastorGrid) : '') +
+      zone('zone-staff', '🤝', '사역자 전용', '', (staffGrid || '<p class="muted">아직 열린 앱이 없어요.</p>') + '<div id="summaryBox"></div>') +
+      (r === 'pastor' ? zone('zone-admin', '⚙️', '앱 관리', '교인앱에 보이는 앱 고치기', '<div id="appAdmin"></div>' + (CFG.CARD_VERIFY ? '<div id="cardAdmin"></div>' : '')) : '');
     if (r === 'pastor') loadAppAdmin();
     if (r === 'pastor' && CFG.CARD_VERIFY) loadCardAdmin();
   }
@@ -1002,7 +1020,7 @@
     });
     $('btnReset').addEventListener('click', () => {
       if (!confirm('이 폰에 저장된 내 정보와 가족 목록을 지울까요? (구글 시트의 출석 기록은 그대로입니다)')) return;
-      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_mokja_key', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote', 'jjc_vcheck', 'jjc_vband', 'jjc_dev', 'jjc_dtok'].forEach(store.del);
+      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_color', 'jjc_mokja_key', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote', 'jjc_vcheck', 'jjc_vband', 'jjc_dev', 'jjc_dtok'].forEach(store.del);
       location.replace(location.pathname);
     });
     $('appForm').addEventListener('submit', e => { e.preventDefault(); saveAppForm(); });
@@ -1061,9 +1079,13 @@
       store.del('jjc_photo'); renderCard(); toast('사진을 지웠어요');
     });
     // 상단 아이콘을 누를 때마다 자동 → 라이트 → 나이트 순서로 바뀜
-    $('btnTheme').addEventListener('click', () => {
-      const next = { auto: 'light', light: 'dark', dark: 'auto' }[getTheme()];
-      applyTheme(next); toast('화면 모드: ' + THEME_NAME[next]);
+    // 상단 아이콘: 화면 모드(자동·라이트·나이트)와 색 테마(4가지)를 고르는 창
+    $('btnTheme').addEventListener('click', () => { markTheme(); $('themeModal').hidden = false; });
+    $('thClose').addEventListener('click', () => { $('themeModal').hidden = true; });
+    $('themeModal').addEventListener('click', e => {
+      if (e.target === $('themeModal')) { $('themeModal').hidden = true; return; }
+      const m = e.target.closest('[data-mode]'); if (m) { applyTheme(m.dataset.mode); markTheme(); toast('화면 모드: ' + THEME_NAME[m.dataset.mode]); return; }
+      const c = e.target.closest('[data-color]'); if (c) { applyColor(c.dataset.color); markTheme(); toast('색 테마: ' + COLOR_NAME[c.dataset.color]); }
     });
     $('btnProfile').addEventListener('click', () => { document.querySelector('.tabbar [data-tab="me"]').click(); $('meName').focus(); });
     $('scanClose').addEventListener('click', () => { stopScanner(); $('scanModal').hidden = true; });
