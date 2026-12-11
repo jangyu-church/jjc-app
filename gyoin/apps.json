@@ -131,7 +131,7 @@
           "title": "기부금 영수증 신청",
           "desc": "연말정산용 증명서 신청",
           "url": "https://jangyu-church.github.io/jjc-app/receipt/",
-          "open": "2026-12-01",
+          "open": "",
           "close": "2027-02-28"
         }
       ]
