@@ -309,7 +309,7 @@
   function phonebook() {
     return window.JJC_PHONEBOOK ? Promise.resolve(window.JJC_PHONEBOOK) : new Promise((ok, no) => {
       const el = document.createElement('script');
-      el.src = 'phonebook.js?v=22'; el.onload = () => ok(window.JJC_PHONEBOOK); el.onerror = () => { el.remove(); no(new Error('load')); };
+      el.src = 'phonebook.js?v=23'; el.onload = () => ok(window.JJC_PHONEBOOK); el.onerror = () => { el.remove(); no(new Error('load')); };
       document.head.appendChild(el);
     });
   }

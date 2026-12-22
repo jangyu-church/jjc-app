@@ -33,7 +33,7 @@
     F = Object.assign({}, a, u, f);
   }
   // 교적앱과 같은 방식: 아이디를 내부 주소로 바꿔 로그인
-  const idEmail = id => 'u' + Array.from(new TextEncoder().encode(String(id || '').normalize('NFC').replace(/\s+/g, '').toLowerCase()))
+  const idEmail = (id, ver) => 'u' + Array.from(new TextEncoder().encode(String(id || '').normalize('NFC').replace(/\s+/g, '').toLowerCase() + (ver > 1 ? '~' + ver : '')))
     .map(b => b.toString(16).padStart(2, '0')).join('') + '@id.jangyujungang.github.io';
   const codeOf = e => String((e && e.code) || '');
   function message(e) {
@@ -43,7 +43,7 @@
     if (/unauthorized-domain/.test(c)) return '교인앱에서 구글 로그인을 쓰려면 설정이 하나 더 필요합니다. 담임목사님께 알려 주세요.';
     if (/popup-closed|cancelled-popup/.test(c)) return '로그인 창이 닫혔습니다. 다시 눌러 주세요.';
     if (/popup-blocked|operation-not-supported/.test(c)) return '브라우저가 로그인 창을 막았습니다. 팝업을 허용하거나 아이디로 로그인해 주세요.';
-    if (/permission-denied/.test(c)) return '이 계정은 전화번호부를 볼 수 없습니다. 담임목사님께 말씀해 주세요.';
+    if (/permission-denied/.test(c)) return '전화번호부를 볼 수 없는 계정입니다. 비밀번호를 새로 받으셨으면 새 비밀번호를 넣어 주시고, 그래도 안 되면 담임목사님께 말씀해 주세요.';
     if (/unavailable|network/.test(c) || !navigator.onLine || e instanceof TypeError) return '인터넷 연결을 확인한 뒤 다시 해 주세요.';
     return '불러오지 못했어요. 잠시 뒤 다시 해 주세요.';
   }
@@ -144,7 +144,18 @@
     try { await go(); await start(); }
     catch (e) { say(message(e)); bs.forEach(b => { b.disabled = false; }); }
   }
-  const loginId = () => login(() => F.signInWithEmailAndPassword(auth, idEmail($('#pbId').value), $('#pbPw').value));
+  // 비밀번호를 새로 정하면 교적앱이 속으로 새 계정(아이디~2, ~3 …)을 만듦 → 차례로 맞춰 보고, 전화번호부가 열리는 것을 씀 (VERS 는 교적앱 fb.js 의 PB_VERS 와 같게)
+  const VERS = 8;
+  const loginId = () => login(async () => {
+    const id = $('#pbId').value, pw = $('#pbPw').value; let last = null;
+    for (let v = 1; v <= VERS; v++) {
+      try { await F.signInWithEmailAndPassword(auth, idEmail(id, v), pw); }
+      catch (e) { if (!/invalid-credential|wrong-password|user-not-found/.test(codeOf(e))) throw e; last = last || e; continue; }
+      try { await F.getDocsFromServer(F.query(F.collection(db, 'phonebook'), F.limit(1))); return; }
+      catch (e) { if (!/permission-denied/.test(codeOf(e))) throw e; last = e; await F.signOut(auth); }        // 옛 비밀번호로 만든 계정이면 다음 것
+    }
+    throw last;
+  });
   const loginGoogle = () => login(() => { const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return F.signInWithPopup(auth, p); });
   async function lock() { await reset(); close(); }
   // 로그아웃 + 폰에 둔 명단 지우기
