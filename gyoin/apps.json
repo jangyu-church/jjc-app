@@ -150,6 +150,13 @@
         "special": "summary"
       },
       {
+        "id": "phonebook",
+        "icon": "📞",
+        "title": "교인 전화번호 찾기",
+        "desc": "이름·초성으로 찾아 바로 연락",
+        "special": "phonebook"
+      },
+      {
         "id": "mokjang",
         "icon": "🗂️",
         "title": "목장관리앱",
