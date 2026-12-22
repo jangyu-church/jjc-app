@@ -12,6 +12,8 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
+  // 목장 열쇠는 목자 앱(mokja/index.html)과 함께 쓰므로 따옴표 없이 그대로 둠 (예전에 따옴표로 저장한 것도 읽음)
+  const mokjaKey = () => { try { return (localStorage.getItem('jjc_mokja_key') || '').replace(/[^A-Za-z0-9]/g, ''); } catch (e) { return ''; } };
   let profile = store.get('jjc_profile', null);
   let family = store.get('jjc_family', []);
   let last = store.get('jjc_last', null);      // {date, service}
@@ -226,13 +228,13 @@
       return '<div class="app">' + ic + '<div class="tx">' + tx + '<div class="opts">' + o + '</div></div></div>';
     }
     if (a.special === 'mokja') {
-      const has = !!store.get('jjc_mokja_key', '');
+      const has = !!mokjaKey();
       return '<div class="app">' + ic + '<div class="tx">' + tx + '<div class="opts">' +
         '<button type="button" data-mokja="open">' + (has ? '우리 목장 열기' : '링크 등록') + '</button>' +
         (has ? '<button type="button" class="sub" data-mokja="set">링크 변경</button>' : '') +
         (a.guide ? '<a class="sub" href="' + esc(a.guide) + '">사용 안내</a>' : '') + '</div></div></div>';
     }
-    if (a.special === 'summary' || a.special === 'phonebook') return '<button class="app" data-special="' + a.special + '" type="button">' + ic + '<div class="tx">' + tx + '</div><span class="go">›</span></button>';
+    if (a.special === 'summary' || a.special === 'phonebook' || a.special === 'mokcheck') return '<button class="app" data-special="' + a.special + '" type="button">' + ic + '<div class="tx">' + tx + '</div><span class="go">›</span></button>';
     if (a.url) return '<a class="app" href="' + esc(a.url) + '">' + ic + '<div class="tx">' + tx + '</div><span class="go">›</span></a>';
     return '<div class="app soon">' + ic + '<div class="tx">' + tx + '</div><span class="soon-tag">준비 중</span></div>';
   }
@@ -306,14 +308,19 @@
   }
 
   /* ---------- 교인 전화번호 찾기: 누를 때만 phonebook.js 를 불러옴 (교적앱 계정으로 따로 로그인) ---------- */
-  function phonebook() {
-    return window.JJC_PHONEBOOK ? Promise.resolve(window.JJC_PHONEBOOK) : new Promise((ok, no) => {
-      const el = document.createElement('script');
-      el.src = 'phonebook.js?v=23'; el.onload = () => ok(window.JJC_PHONEBOOK); el.onerror = () => { el.remove(); no(new Error('load')); };
-      document.head.appendChild(el);
-    });
-  }
+  const addon = (file, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) => {
+    const el = document.createElement('script');
+    el.src = file + '?v=24'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
+    document.head.appendChild(el);
+  });
+  const phonebook = () => addon('phonebook.js', 'JJC_PHONEBOOK');
   const openPhonebook = () => phonebook().then(p => p.open()).catch(() => toast('인터넷 연결을 확인한 뒤 다시 해 주세요'));
+
+  // 우리 목장 출석 체크: 목장 링크를 아직 등록하지 않았으면 먼저 등록
+  function openMokcheck() {
+    if (!mokjaKey() && !mokjaRegister()) return;
+    addon('mokcheck.js', 'JJC_MOKCHECK').then(m => m.open(mokjaKey())).catch(() => toast('인터넷 연결을 확인한 뒤 다시 해 주세요'));
+  }
 
   /* ---------- 목자 앱: 목장 열쇠는 이 폰에만 저장 ---------- */
   function mokjaKeyFrom(text) {
@@ -327,12 +334,12 @@
     if (v == null) return false;
     const k = mokjaKeyFrom(v);
     if (!k) { toast('링크를 다시 확인해 주세요'); return false; }
-    store.set('jjc_mokja_key', k); renderStaff(); toast('등록했어요');
+    try { localStorage.setItem('jjc_mokja_key', k); } catch (e) {} renderStaff(); toast('등록했어요');
     return true;
   }
   function mokjaOpen() {
-    let k = store.get('jjc_mokja_key', '');
-    if (!k) { if (!mokjaRegister()) return; k = store.get('jjc_mokja_key', ''); }
+    let k = mokjaKey();
+    if (!k) { if (!mokjaRegister()) return; k = mokjaKey(); }
     const a = findApp('mokja');
     location.href = a.url + '?k=' + encodeURIComponent(k);
   }
@@ -1132,6 +1139,7 @@
     $('staffBody').addEventListener('click', e => {
       if (e.target.closest('#sumRefresh') || e.target.closest('[data-special="summary"]')) showSummary();
       if (e.target.closest('[data-special="phonebook"]')) { openPhonebook(); return; }
+      if (e.target.closest('[data-special="mokcheck"]')) { openMokcheck(); return; }
       const aop = e.target.closest('[data-app-op]'); if (aop) { appOp(aop); return; }
       const cop = e.target.closest('[data-card-op]'); if (cop) { cardAdminOp(cop); return; }
       if (e.target.closest('#btnCardAdminRefresh')) { loadCardAdmin(); return; }

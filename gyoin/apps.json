@@ -143,6 +143,13 @@
     "fg": "#3A8FD9",
     "items": [
       {
+        "id": "mokcheck",
+        "icon": "📝",
+        "title": "우리 목장 출석 체크",
+        "desc": "안 오신 분만 끄면 끝 · 주일 출석과 목장 모임",
+        "special": "mokcheck"
+      },
+      {
         "id": "attend",
         "icon": "✅",
         "title": "목장별 출석 체크",
