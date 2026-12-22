@@ -299,9 +299,9 @@
       const d = await gasGet({ action: 'summary', pin });
       if (!d.ok) throw new Error(d.error || '실패');
       const rows = d.groups.map(g => '<tr><td>' + esc(g.mokjang) + '</td><td><b>' + g.count + '</b>명<div class="names">' + esc(g.names.join(', ')) + '</div></td></tr>').join('');
-      box.innerHTML = '<div class="card"><div class="sum-head"><h2>' + esc(d.date) + ' 출석 현황</h2><button class="btn" id="sumRefresh" type="button">새로고침</button></div>' +
-        '<p class="muted small">합계 ' + d.total + '명 · ' + esc(d.services.join(' / ') || '아직 없음') + '</p>' +
-        (rows ? '<table class="tbl"><tr><th>목장</th><th>출석</th></tr>' + rows + '</table>' : '<p class="muted">아직 출석한 분이 없어요.</p>') + '</div>';
+      box.innerHTML = '<div class="card"><div class="sum-head"><h2>오늘 QR 출석</h2><button class="btn" id="sumRefresh" type="button">새로고침</button></div>' +
+        '<p class="muted small">' + esc(d.date) + ' · 합계 ' + d.total + '명 · ' + esc(d.services.join(' / ') || '아직 없음') + '</p>' +
+        (rows ? '<table class="tbl"><tr><th>목장</th><th>출석</th></tr>' + rows + '</table>' : '<p class="muted">오늘 QR을 찍은 분이 없어요.</p>') + '</div>';
     } catch (e) {
       box.innerHTML = '<div class="card"><p class="err">현황을 불러오지 못했어요. ' + esc(netMsg(e)) + '</p><button class="btn" id="sumRefresh" type="button">다시 불러오기</button></div>';
     }
@@ -310,7 +310,7 @@
   /* ---------- 교인 전화번호 찾기: 누를 때만 phonebook.js 를 불러옴 (교적앱 계정으로 따로 로그인) ---------- */
   const addon = (file, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) => {
     const el = document.createElement('script');
-    el.src = file + '?v=28'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
+    el.src = file + '?v=29'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
     document.head.appendChild(el);
   });
   const phonebook = () => addon('phonebook.js', 'JJC_PHONEBOOK');
