@@ -225,14 +225,14 @@
     const tx = '<div class="nm">' + esc(a.title) + '</div><div class="ds">' + esc(a.desc || '') + '</div>';
     if (a.options) {
       const o = a.options.map(x => x.url ? '<a href="' + esc(x.url) + '">' + esc(x.label) + '</a>' : '<span>' + esc(x.label) + ' 준비 중</span>').join('');
-      return '<div class="app">' + ic + '<div class="tx">' + tx + '<div class="opts">' + o + '</div></div></div>';
+      return '<div class="app has-opts">' + ic + '<div class="tx">' + tx + '</div><div class="opts">' + o + '</div></div>';
     }
     if (a.special === 'mokja') {
       const has = !!mokjaKey();
-      return '<div class="app">' + ic + '<div class="tx">' + tx + '<div class="opts">' +
-        '<button type="button" data-mokja="open">' + (has ? '우리 목장 열기' : '링크 등록') + '</button>' +
+      return '<div class="app has-opts">' + ic + '<div class="tx">' + tx + '</div><div class="opts">' +
+        '<button type="button" data-mokja="open">' + (has ? '목장 열기' : '링크 등록') + '</button>' +
         (has ? '<button type="button" class="sub" data-mokja="set">링크 변경</button>' : '') +
-        (a.guide ? '<a class="sub" href="' + esc(a.guide) + '">사용 안내</a>' : '') + '</div></div></div>';
+        (a.guide ? '<a class="sub" href="' + esc(a.guide) + '">사용 안내</a>' : '') + '</div></div>';
     }
     if (a.special === 'summary' || a.special === 'phonebook' || a.special === 'mokcheck') return '<button class="app" data-special="' + a.special + '" type="button">' + ic + '<div class="tx">' + tx + '</div><span class="go">›</span></button>';
     if (a.url) return '<a class="app" href="' + esc(a.url) + '">' + ic + '<div class="tx">' + tx + '</div><span class="go">›</span></a>';
@@ -310,7 +310,7 @@
   /* ---------- 교인 전화번호 찾기: 누를 때만 phonebook.js 를 불러옴 (교적앱 계정으로 따로 로그인) ---------- */
   const addon = (file, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) => {
     const el = document.createElement('script');
-    el.src = file + '?v=25'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
+    el.src = file + '?v=26'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
     document.head.appendChild(el);
   });
   const phonebook = () => addon('phonebook.js', 'JJC_PHONEBOOK');

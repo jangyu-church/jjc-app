@@ -11,7 +11,7 @@
           "id": "word",
           "icon": "📖",
           "title": "말씀 자료실",
-          "desc": "주일 설교 요약 · 목장 모임 교재",
+          "desc": "설교 요약 · 목장 교재",
           "url": "https://jangyu-church.github.io/jjc-app/word/",
           "img": "icons/apps/word.png"
         },
@@ -146,28 +146,28 @@
         "id": "mokcheck",
         "icon": "📝",
         "title": "우리 목장 출석 체크",
-        "desc": "안 오신 분만 끄면 끝 · 주일 출석과 목장 모임",
+        "desc": "주일 출석 · 목장 모임",
         "special": "mokcheck"
       },
       {
         "id": "attend",
         "icon": "✅",
         "title": "목장별 출석 체크",
-        "desc": "오늘 QR 출석 현황 보기",
+        "desc": "오늘 QR 출석 보기",
         "special": "summary"
       },
       {
         "id": "phonebook",
         "icon": "📞",
         "title": "교인 전화번호 찾기",
-        "desc": "이름·초성으로 찾아 바로 연락",
+        "desc": "이름·초성으로 찾기",
         "special": "phonebook"
       },
       {
         "id": "mokjang",
         "icon": "🗂️",
         "title": "목장관리앱",
-        "desc": "목회자용 · 전체 목장 관리 (비밀번호)",
+        "desc": "전체 목장 관리 (목회자)",
         "url": "https://jangyu-church.github.io/jjc-app/mokjang/",
         "img": "icons/apps/mokjang.png",
         "role": "pastor"
@@ -176,7 +176,7 @@
         "id": "mokja",
         "icon": "🌿",
         "title": "목자 앱",
-        "desc": "카톡으로 받은 우리 목장 링크를 한 번 등록하면 바로 열립니다",
+        "desc": "우리 목장 링크로 열기",
         "url": "https://jangyu-church.github.io/jjc-app/mokja/",
         "img": "icons/apps/mokja.png",
         "special": "mokja",
@@ -185,15 +185,15 @@
       {
         "id": "feast-att",
         "icon": "📋",
-        "title": "예수사랑큰잔치 태신자 출석부",
-        "desc": "태신자 출석 기록 (비밀번호 필요)",
+        "title": "큰잔치 태신자 출석부",
+        "desc": "태신자 출석 기록",
         "url": "https://script.google.com/macros/s/AKfycbxR0y0pkb4heEJaGB0cAPYj8tUWhCAzYLetPLQ-GcZxosovVfLvGJM-ycLxuljtybUszA/exec"
       },
       {
         "id": "jubo-edit",
         "icon": "📝",
         "title": "모바일 주보 제작",
-        "desc": "주보 만들기 (담임목사·부목사·행정간사)",
+        "desc": "주보 만들기",
         "url": "https://jangyu-church.github.io/jjc-app/jubo-edit/",
         "img": "icons/apps/jubo-edit.png"
       },
@@ -201,14 +201,14 @@
         "id": "conti",
         "icon": "🎼",
         "title": "예배콘티",
-        "desc": "찬양팀 콘티 · 악보 · 안내서",
+        "desc": "콘티 · 악보 · 안내서",
         "url": "https://www.heavenin.org/worship-conti/"
       },
       {
         "id": "finance",
         "icon": "🧾",
         "title": "재정 청구",
-        "desc": "영수증 찍어서 청구하기",
+        "desc": "영수증 찍어 청구하기",
         "url": "https://jangyu-church.github.io/finance-claim/",
         "img": "icons/apps/finance.png"
       },
@@ -216,7 +216,7 @@
         "id": "finance-admin",
         "icon": "💼",
         "title": "재정 관리",
-        "desc": "재정부용 · 청구 승인·지급 (관리 비밀번호)",
+        "desc": "청구 승인 · 지급",
         "url": "https://jangyu-church.github.io/finance-claim/admin/",
         "img": "icons/apps/finance-admin.png"
       },
@@ -224,7 +224,7 @@
         "id": "health",
         "icon": "🩺",
         "title": "건강 물음표",
-        "desc": "AI 건강 문답 (사용할 때마다 비용 발생)",
+        "desc": "AI 문답 (쓸 때 비용)",
         "url": "https://jangyu-church.github.io/health-app/",
         "img": "icons/apps/health.png",
         "role": "pastor"

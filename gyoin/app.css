@@ -357,9 +357,15 @@ input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(59,
 .mc-foot .btn.primary{flex:2}
 .mc-foot .btn:disabled{opacity:.6}
 
-/* 큰 글씨 폰에서 글자가 갈라지지 않게 */
+/* 앱 박스: 제목 한 줄 + 설명 한 줄로 높이를 같게. 단추가 있는 박스는 아래에 같은 너비로 나란히 */
 .sum-head h2{min-width:0;word-break:keep-all}
 .sum-head .btn{flex:none;white-space:nowrap}
-.app .tx{word-break:keep-all;overflow-wrap:anywhere}
-.opts{flex-wrap:wrap}
-.opts a,.opts span,.opts button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding-left:10px;padding-right:10px}
+.app .tx{word-break:keep-all}
+.app{gap:12px}
+.app .go{width:26px;height:26px;font-size:18px}
+.app.has-opts{flex-wrap:wrap}
+.has-opts .opts{flex:1 0 100%;margin-top:0}
+.has-opts .opts>*{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 4px;font-size:14.5px;white-space:nowrap}
+.zone .app{min-height:76px;padding:13px 14px}
+.zone .app .ic{width:48px;height:48px;border-radius:15px;font-size:25px}
+.zone .app .nm,.zone .app .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
