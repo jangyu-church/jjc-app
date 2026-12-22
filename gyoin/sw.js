@@ -1,7 +1,7 @@
 /* 교인앱 서비스 워커 — 화면을 바꾸면 아래 VERSION 숫자와 index.html의 ?v= 숫자를 같이 올려 주세요(폰의 예전 화면 방지) */
-const VERSION = 'jjc-gyoin-v26';
+const VERSION = 'jjc-gyoin-v27';
 const SHELL = [
-  './', 'index.html', 'app.css?v=26', 'app.js?v=26', 'config.js?v=26', 'phonebook.js?v=26', 'mokcheck.js?v=26', 'apps.json', 'manifest.json',
+  './', 'index.html', 'app.css?v=27', 'app.js?v=27', 'config.js?v=27', 'phonebook.js?v=27', 'mokcheck.js?v=27', 'apps.json', 'manifest.json',
   'vendor/html5-qrcode.min.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 

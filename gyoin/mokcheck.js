@@ -18,7 +18,7 @@
   async function post(payload) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
     try {
-      const r = await fetch(window.JJC_CONFIG.MOKJA_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ k: key }, payload)), signal: ctl.signal });
+      const r = await fetch(window.JJC_CONFIG.MOKJA_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload.action === 'quickStatus' ? payload : Object.assign({ k: key }, payload)), signal: ctl.signal });
       return JSON.parse(await r.text());
     } catch (e) {
       return { ok: false, msg: !navigator.onLine ? '인터넷 연결을 확인한 뒤 다시 해 주세요.' : e instanceof SyntaxError ? '출석 체크 준비가 아직 끝나지 않았습니다. 담임목사님께 알려 주세요.' : '연결하지 못했습니다. 잠시 뒤 다시 해 주세요.' };
@@ -108,5 +108,56 @@
     key = k; tab = 'att'; att = lastSun(); meet = dow(today()) === 1 ? lastSun() : endSun();       // 월요일엔 지난주 모임을 적는 때
     box.hidden = false; load();
   }
-  window.JJC_MOKCHECK = { open };
+
+  /* ---------- 목장별 출석 현황 (목회자용, 읽기만): 목장관리앱 비밀번호를 이 폰에 한 번만 넣음 ---------- */
+  const PIN = 'jjc_mokpin';
+  const pinGet = () => { try { return localStorage.getItem(PIN) || ''; } catch (e) { return ''; } };
+  const pinSet = v => { try { v ? localStorage.setItem(PIN, v) : localStorage.removeItem(PIN); } catch (e) {} };
+  let sb = null, sw = '', sr = 0, pin = '', onQr = null;
+  const gn = g => g.name.replace(/목장$/, '') + '목장';
+  function sBuild() {
+    sb = document.createElement('div');
+    sb.id = 'mokstatModal'; sb.className = 'modal'; sb.hidden = true;
+    sb.innerHTML = '<div class="sheet pb-sheet" role="dialog" aria-label="목장별 출석 현황"><div class="sheet-head"><strong>목장별 출석 현황</strong><button class="x" type="button" data-ms="close" aria-label="닫기">✕</button></div><div class="pb-body"></div></div>';
+    document.body.appendChild(sb);
+    sb.addEventListener('click', e => {
+      const b = e.target === sb ? { dataset: { ms: 'close' } } : e.target.closest('[data-ms]'); if (!b) return;
+      const a = b.dataset.ms;
+      if (a === 'close' || a === 'qr') { sr++; sb.hidden = true; sBody(''); if (a === 'qr' && onQr) onQr(); }
+      else if (a === 'retry') sLoad();
+      else if (a === 'wk') { sw = add(sw, +b.dataset.n); sLoad(); }
+    });
+    sb.addEventListener('submit', e => { e.preventDefault(); pin = sb.querySelector('#msPin').value.trim(); if (pin) sLoad(); });
+  }
+  const sBody = h => { sb.querySelector('.pb-body').innerHTML = h; };
+  function sAsk(err) {
+    sBody('<p class="muted small pb-lead">목장관리앱에 들어갈 때 쓰시는 비밀번호를 한 번만 넣어 주세요. 이 폰에 기억해 둡니다.</p><form><label>목장관리앱 비밀번호<input id="msPin" type="password" autocomplete="off" required></label>' +
+      (err ? '<p class="err" role="alert">' + esc(err) + '</p>' : '') + '<button class="btn primary big" type="submit">현황 보기</button></form>');
+    sb.querySelector('#msPin').focus();
+  }
+  async function sLoad() {
+    if (!pin) return sAsk();
+    const my = ++sr;
+    sBody('<p class="muted center pb-empty">불러오는 중…</p>');
+    const r = await post({ action: 'quickStatus', pin, week: sw });
+    if (my !== sr) return;
+    if (r.auth === false) { pin = ''; pinSet(''); return sAsk(r.msg); }
+    if (!r.ok) { sBody('<p class="err center pb-empty" role="alert">' + esc(r.msg) + '</p><button class="btn primary big" type="button" data-ms="retry">다시 불러오기</button>'); return; }
+    pinSet(pin); sDraw(r.groups.filter(g => g.total));
+  }
+  function sDraw(gs) {
+    const soon = sw > today(), need = gs.filter(g => g.name !== 'VIP'), done = gs.filter(g => g.here), sum = k => done.reduce((n, g) => n + g[k], 0);
+    const noAtt = soon ? [] : need.filter(g => !g.here), noMeet = need.filter(g => !g.meet);
+    const wait = (t, l) => l.length ? '<p><b>' + t + ' 아직 ' + l.length + '곳</b><br>' + esc(l.map(gn).join(', ')) + '</p>' : '<p class="ok"><b>' + t + ' 모두 체크했습니다</b></p>';
+    sBody('<div class="mc-week"><button type="button" class="btn" data-ms="wk" data-n="-7" aria-label="지난주">◀</button><span><b>' + md(sw) + ' 주일</b><small>' + (soon ? '아직 오지 않은 주일' : '출석 ' + sum('here') + '명 · 체크한 목장 ' + done.length + '곳') + '</small></span><button type="button" class="btn" data-ms="wk" data-n="7" aria-label="다음 주"' + (sw >= endSun() ? ' disabled' : '') + '>▶</button></div>' +
+      '<div class="pb-list"><div class="ms-wait">' + (soon ? '' : wait('주일 출석', noAtt)) + wait('목장 모임', noMeet) + '</div>' +
+      '<div class="ms-row ms-h"><span>목장</span><span>주일 출석</span><span>목장 모임</span></div>' +
+      gs.map(g => { const top = '<span><b>' + esc(gn(g)) + '</b>' + (g.leader ? '<small>' + esc(g.leader) + '</small>' : '') + '</span><span>' + (g.here ? '<b>' + g.here + '</b>/' + g.total : '<em>' + (soon ? '–' : '아직') + '</em>') + '</span><span>' + (!g.meet ? '<em>아직</em>' : g.meet.rest ? '쉼' : '<b>' + g.meet.n + '</b>명') + '</span>';
+        return g.absent.length ? '<details><summary class="ms-row">' + top + '</summary><p class="ms-abs">안 오신 분: ' + esc(g.absent.join(', ')) + '</p></details>' : '<div class="ms-row">' + top + '</div>'; }).join('') +
+      '<p class="muted small center">숫자가 있는 목장을 누르면 안 오신 분이 보입니다</p></div>' +
+      (onQr ? '<div class="mc-foot"><button type="button" class="btn" data-ms="qr">오늘 QR 출석 보기</button></div>' : ''));
+  }
+  function status(qr) { if (!sb) sBuild(); onQr = qr; pin = pinGet(); sw = lastSun(); sb.hidden = false; sLoad(); }
+
+  window.JJC_MOKCHECK = { open, status };
 })();

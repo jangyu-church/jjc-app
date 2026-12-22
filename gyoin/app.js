@@ -234,7 +234,7 @@
         (has ? '<button type="button" class="sub" data-mokja="set">링크 변경</button>' : '') +
         (a.guide ? '<a class="sub" href="' + esc(a.guide) + '">사용 안내</a>' : '') + '</div></div>';
     }
-    if (a.special === 'summary' || a.special === 'phonebook' || a.special === 'mokcheck') return '<button class="app" data-special="' + a.special + '" type="button">' + ic + '<div class="tx">' + tx + '</div><span class="go">›</span></button>';
+    if (a.special === 'summary' || a.special === 'phonebook' || a.special === 'mokcheck' || a.special === 'mokstat') return '<button class="app" data-special="' + a.special + '" type="button">' + ic + '<div class="tx">' + tx + '</div><span class="go">›</span></button>';
     if (a.url) return '<a class="app" href="' + esc(a.url) + '">' + ic + '<div class="tx">' + tx + '</div><span class="go">›</span></a>';
     return '<div class="app soon">' + ic + '<div class="tx">' + tx + '</div><span class="soon-tag">준비 중</span></div>';
   }
@@ -310,7 +310,7 @@
   /* ---------- 교인 전화번호 찾기: 누를 때만 phonebook.js 를 불러옴 (교적앱 계정으로 따로 로그인) ---------- */
   const addon = (file, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) => {
     const el = document.createElement('script');
-    el.src = file + '?v=26'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
+    el.src = file + '?v=27'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
     document.head.appendChild(el);
   });
   const phonebook = () => addon('phonebook.js', 'JJC_PHONEBOOK');
@@ -321,6 +321,8 @@
     if (!mokjaKey() && !mokjaRegister()) return;
     addon('mokcheck.js', 'JJC_MOKCHECK').then(m => m.open(mokjaKey())).catch(() => toast('인터넷 연결을 확인한 뒤 다시 해 주세요'));
   }
+
+  const openMokstat = () => addon('mokcheck.js', 'JJC_MOKCHECK').then(m => m.status(showSummary)).catch(() => toast('인터넷 연결을 확인한 뒤 다시 해 주세요'));
 
   /* ---------- 목자 앱: 목장 열쇠는 이 폰에만 저장 ---------- */
   function mokjaKeyFrom(text) {
@@ -1037,7 +1039,7 @@
     });
     $('btnReset').addEventListener('click', async () => {
       if (!confirm('이 폰에 저장된 내 정보와 가족 목록을 지울까요? (구글 시트의 출석 기록은 그대로입니다)')) return;
-      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_color', 'jjc_mokja_key', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote', 'jjc_vcheck', 'jjc_vband', 'jjc_dev', 'jjc_dtok', 'jjc_phonebook'].forEach(store.del);
+      ['jjc_profile', 'jjc_family', 'jjc_last', 'jjc_queue', 'jjc_theme', 'jjc_color', 'jjc_mokja_key', 'jjc_mokpin', 'jjc_photo', 'jjc_photo_prev', 'jjc_remote', 'jjc_vcheck', 'jjc_vband', 'jjc_dev', 'jjc_dtok', 'jjc_phonebook'].forEach(store.del);
       try { await Promise.race([phonebook().then(p => p.reset()), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}   // 전화번호부 로그아웃
       location.replace(location.pathname);
     });
@@ -1140,6 +1142,7 @@
       if (e.target.closest('#sumRefresh') || e.target.closest('[data-special="summary"]')) showSummary();
       if (e.target.closest('[data-special="phonebook"]')) { openPhonebook(); return; }
       if (e.target.closest('[data-special="mokcheck"]')) { openMokcheck(); return; }
+      if (e.target.closest('[data-special="mokstat"]')) { openMokstat(); return; }
       const aop = e.target.closest('[data-app-op]'); if (aop) { appOp(aop); return; }
       const cop = e.target.closest('[data-card-op]'); if (cop) { cardAdminOp(cop); return; }
       if (e.target.closest('#btnCardAdminRefresh')) { loadCardAdmin(); return; }

@@ -2,6 +2,7 @@
  * 교인앱 「우리 목장 출석 체크」 연결 — 목장 관리 Apps Script 에 새 파일로 더합니다. (기존 Code.gs · Index.html 은 고치지 않습니다)
  *  - 목장 열쇠(k)로만 들어오고, 그 목장의 이름과 출석만 다룹니다. 연락처·돌봄 기록은 보내지 않습니다.
  *  - 저장은 지금 쓰는 '출석'·'모임보고' 탭에 그대로 합니다. 목자 앱에서 적은 안부·사유·나눔·기도제목은 건드리지 않습니다.
+ *  - 목장별 현황(quickStatus)만 관리 비밀번호로 열립니다. 10번 틀리면 10분 동안 막힙니다.
  *  - Code.gs 의 함수(config_, roster_, read_, writeRow_ …)를 함께 씁니다.
  */
 function doPost(e) {
@@ -12,6 +13,7 @@ function doPost(e) {
 }
 
 function quick_(req) {
+  if (req.action === 'quickStatus') return quickStatus_(req);
   var mk = mkByKey_(req.k);
   if (!mk) return { ok: false, auth: false, msg: '목장 링크가 바뀌었거나 맞지 않습니다. 교역자께 새 링크를 받아 주세요.' };
   if (req.action === 'quickLoad') return quickLoad_(mk, req);
@@ -76,4 +78,25 @@ function quickMeet_(mk, req) {
   r['최근수정'] = now_();
   if (isNew) appendMany_(SH.REP, [r]); else writeRow_(sheet_(SH.REP), r._row, HEAD[SH.REP], r);
   return { ok: true, n: ids.length };
+}
+
+/** 교역자용: 그 주의 목장별 출석·모임 현황 (읽기만) */
+function quickStatus_(req) {
+  var cfg = config_(), cache = CacheService.getScriptCache(), n = parseInt(cache.get('quick_fail'), 10) || 0;
+  if (n >= 10) return { ok: false, msg: '비밀번호를 여러 번 틀려 잠시 막혔습니다. 10분 뒤에 다시 해 주세요.' };
+  if (!pinOk_(req.pin, cfg.pinRaw)) {
+    if (clean_(req.pin)) cache.put('quick_fail', String(n + 1), 600);
+    return { ok: false, auth: false, msg: '목장관리앱 비밀번호가 맞지 않습니다.' };
+  }
+  var ro = roster_(cfg), w = sunday_(req.week);
+  if (ro.err) return { ok: false, msg: ro.err };
+  var here = {}, rep = {};
+  read_(SH.ATT).forEach(function (r) { if (r['주일'] === w && tf_(r['출석'])) here[r['목원ID']] = 1; });
+  read_(SH.REP).forEach(function (r) { if (r['주일'] === w) rep[r['목장']] = r; });
+  return { ok: true, week: w, groups: ro.mks.map(function (m) {
+    var mem = membersOf_(ro, m.name), on = mem.filter(function (x) { return here[x.id]; }).length, p = rep[m.name];
+    return { name: m.name, leader: m.leader, total: mem.length, here: on,
+      absent: on ? mem.filter(function (x) { return !here[x.id]; }).map(function (x) { return x.name; }) : [],
+      meet: p ? { rest: p['모임'] === '쉼', n: parseInt(p['참석수'], 10) || 0 } : null };
+  }) };
 }
