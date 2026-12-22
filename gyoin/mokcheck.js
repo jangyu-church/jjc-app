@@ -1,5 +1,5 @@
 /* 장유중앙교회 교인앱 — 우리 목장 출석 체크 (목자용)
- * - 모두 켜진 채로 시작하고 안 오신 분만 끕니다. [저장]을 눌러야 기록됩니다.
+ * - 모두 꺼진 채로 시작하고 오신 분만 누릅니다. [저장]을 눌러야 기록됩니다.
  * - 기록은 목장 관리 시트 한 곳에만 쌓입니다(목자 앱·목장 관리 앱에 그대로 보임). 서버: mokja/apps-script/교인앱출석.gs
  * - 목장은 이 폰에 등록해 둔 목장 링크(jjc_mokja_key)로 구별합니다. 이름은 폰에 저장하지 않습니다.
  */
@@ -39,18 +39,18 @@
       else if (a === 'retry') load();
       else if (a === 'tab') { if (b.dataset.k !== tab && leave()) { tab = b.dataset.k; pick(); draw(); } }
       else if (a === 'wk') { if (leave()) { const n = +b.dataset.n; if (tab === 'att') att = add(att, n); else meet = add(meet, n); load(); } }
-      else if (a === 'p') { on[b.dataset.id] = !on[b.dataset.id]; dirty = true; mark(b); count(); }
+      else if (a === 'p') { on[b.dataset.id] = !on[b.dataset.id]; dirty = true; $('#mcMsg').hidden = true; mark(b); count(); }
       else if (a === 'rest') { mode = mode === '쉼' ? '모임' : '쉼'; dirty = true; draw(); }
       else if (a === 'save') save();
     });
   }
   const leave = () => !dirty || confirm('저장하지 않은 체크가 있습니다. 저장하지 않고 넘어갈까요?');
   const recorded = () => tab === 'att' ? Object.values(d.here).some(Boolean) : !!d.report;
-  // 기록이 있으면 그대로, 없으면 모두 켠 채로 시작
+  // 기록이 있으면 그대로, 없으면 모두 끈 채로 시작
   function pick() {
     const rec = recorded(), rep = d.report;
     on = {}; dirty = false; mode = tab === 'meet' && rep ? rep.mode : '모임';
-    d.members.forEach(m => { on[m.id] = !rec ? true : tab === 'att' ? !!d.here[m.id] : rep.mode === '쉼' || rep.ids.includes(m.id); });
+    d.members.forEach(m => { on[m.id] = !rec ? false : tab === 'att' ? !!d.here[m.id] : rep.ids.includes(m.id); });
   }
   async function load() {
     const my = ++run;
@@ -62,10 +62,10 @@
     d = r; $('#mcTitle').textContent = d.mk.replace(/목장$/, '') + '목장 출석 체크';
     pick(); draw();
   }
-  const mark = b => { const v = !!on[b.dataset.id]; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); b.lastElementChild.textContent = v ? (tab === 'att' ? '출석' : '참석') : '안 오심'; };
+  const mark = b => { const v = !!on[b.dataset.id]; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); b.lastElementChild.textContent = v ? (tab === 'att' ? '출석 ✓' : '참석 ✓') : (tab === 'att' ? '출석' : '참석'); };
   function count() {
     const n = d.members.filter(m => on[m.id]).length, b = $('[data-mc=save]');
-    $('#mcCount').innerHTML = mode === '쉼' ? '이번 주는 모이지 않음' : '<b>' + n + '</b>명 ' + (tab === 'att' ? '출석' : '참석') + ' · 안 오심 <b>' + (d.members.length - n) + '</b>명';
+    $('#mcCount').innerHTML = mode === '쉼' ? '이번 주는 모이지 않음' : '<b>' + n + '</b>명 ' + (tab === 'att' ? '출석' : '참석') + ' / 모두 ' + d.members.length + '명';
     b.textContent = recorded() && !dirty ? '✓ 저장되어 있습니다' : '저장';
     b.disabled = recorded() && !dirty;
   }
@@ -75,7 +75,7 @@
     body('<div class="seg"><button type="button" data-mc="tab" data-k="att" class="' + (tab === 'att' ? 'on' : '') + '">주일 출석</button><button type="button" data-mc="tab" data-k="meet" class="' + (tab === 'meet' ? 'on' : '') + '">목장 모임</button></div>' +
       '<div class="mc-week"><button type="button" class="btn" data-mc="wk" data-n="-7" aria-label="지난주">◀</button><span><b>' + label + '</b><small class="' + (rec ? 'ok' : '') + '">' + (rec ? '✓ 체크했습니다' : '아직 체크 전') + '</small></span><button type="button" class="btn" data-mc="wk" data-n="7" aria-label="다음 주"' + (w >= max ? ' disabled' : '') + '>▶</button></div>' +
       (!d.members.length ? '<p class="muted center pb-empty">우리 목장 명단이 비어 있습니다.</p>' : mode === '쉼' ? '<p class="muted center pb-empty">이번 주는 목장 모임을 쉽니다.</p>' :
-        '<p class="mc-lead"><b>안 오신 분만</b> 눌러서 꺼 주세요</p><div class="pb-list mc-list">' + d.members.map(m => '<button type="button" class="mc-p" data-mc="p" data-id="' + esc(m.id) + '"><span>' + esc(m.name) + (m.kind === '목자' || m.kind === 'VIP' ? ' <small>' + esc(m.kind) + '</small>' : '') + '</span><em></em></button>').join('') + '</div>') +
+        '<p class="mc-lead"><b>오신 분</b>을 눌러 주세요</p><div class="pb-list mc-list">' + d.members.map(m => '<button type="button" class="mc-p" data-mc="p" data-id="' + esc(m.id) + '"><span>' + esc(m.name) + (m.kind === '목자' || m.kind === 'VIP' ? ' <small>' + esc(m.kind) + '</small>' : '') + '</span><em></em></button>').join('') + '</div>') +
       '<div class="mc-foot"><p id="mcCount"></p><p id="mcMsg" class="err" role="alert" hidden></p>' +
       (tab === 'meet' ? '<button type="button" class="btn" data-mc="rest">' + (mode === '쉼' ? '모였습니다' : '이번 주는 쉼') + '</button>' : '') + '<button type="button" class="btn primary" data-mc="save"></button></div>');
     box.querySelectorAll('.mc-p').forEach(mark); count();
@@ -83,7 +83,7 @@
   }
   async function save() {
     const b = $('[data-mc=save]'), m = $('#mcMsg'), my = run, rec = recorded();
-    if (tab === 'att' && !d.members.some(x => on[x.id])) { m.textContent = '오신 분을 한 분 이상 켜 주세요.'; m.hidden = false; return; }
+    if (tab === 'att' && !d.members.some(x => on[x.id])) { m.textContent = '오신 분을 한 분 이상 눌러 주세요.'; m.hidden = false; return; }
     busy = true; b.disabled = true; b.textContent = '저장 중…'; m.hidden = true;
     let r;
     if (tab === 'att') {
