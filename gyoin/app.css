@@ -356,3 +356,10 @@ input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(59,
 .mc-foot .btn{flex:1 0 auto;min-height:54px;font-size:16.5px;padding:11px 12px;white-space:nowrap}
 .mc-foot .btn.primary{flex:2}
 .mc-foot .btn:disabled{opacity:.6}
+
+/* 큰 글씨 폰에서 글자가 갈라지지 않게 */
+.sum-head h2{min-width:0;word-break:keep-all}
+.sum-head .btn{flex:none;white-space:nowrap}
+.app .tx{word-break:keep-all;overflow-wrap:anywhere}
+.opts{flex-wrap:wrap}
+.opts a,.opts span,.opts button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding-left:10px;padding-right:10px}
