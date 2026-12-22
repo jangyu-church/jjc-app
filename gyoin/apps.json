@@ -152,9 +152,10 @@
       {
         "id": "attend",
         "icon": "✅",
-        "title": "목장별 출석 체크",
-        "desc": "오늘 QR 출석 보기",
-        "special": "summary"
+        "title": "목장별 출석 현황",
+        "desc": "체크한 목장 · 아직인 목장",
+        "role": "pastor",
+        "special": "mokstat"
       },
       {
         "id": "phonebook",

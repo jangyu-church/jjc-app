@@ -310,7 +310,7 @@
   /* ---------- 교인 전화번호 찾기: 누를 때만 phonebook.js 를 불러옴 (교적앱 계정으로 따로 로그인) ---------- */
   const addon = (file, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) => {
     const el = document.createElement('script');
-    el.src = file + '?v=27'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
+    el.src = file + '?v=28'; el.onload = () => ok(window[name]); el.onerror = () => { el.remove(); no(new Error('load')); };
     document.head.appendChild(el);
   });
   const phonebook = () => addon('phonebook.js', 'JJC_PHONEBOOK');
