@@ -1,6 +1,6 @@
 /* 장유중앙교회 교인앱 — 교인 전화번호 찾기 (사역자·목회자 탭에서만 엽니다)
  * - 교적앱이 만들어 둔 phonebook 보관함(이름·목장·직분·본인 휴대폰)만 읽습니다. 쓰기는 하지 않습니다.
- * - PIN 과 별도로 교적앱 계정(아이디·비밀번호 또는 구글)으로 로그인해야 하고, 볼 수 있는지는 서버 보안 규칙이 정합니다.
+ * - PIN 과 별도로 교적앱 계정이나 담임목사님이 등록해 준 '전화번호부만' 계정으로 로그인해야 하고, 볼 수 있는지는 서버 보안 규칙이 정합니다.
  * - 명단은 이 폰에 두고 다음부터는 바뀐 것만 받습니다. 열 때마다 서버에 권한을 다시 물어보고, 권한이 없어졌으면 폰의 명단도 지웁니다.
  */
 (function () {
@@ -43,7 +43,7 @@
     if (/unauthorized-domain/.test(c)) return '교인앱에서 구글 로그인을 쓰려면 설정이 하나 더 필요합니다. 담임목사님께 알려 주세요.';
     if (/popup-closed|cancelled-popup/.test(c)) return '로그인 창이 닫혔습니다. 다시 눌러 주세요.';
     if (/popup-blocked|operation-not-supported/.test(c)) return '브라우저가 로그인 창을 막았습니다. 팝업을 허용하거나 아이디로 로그인해 주세요.';
-    if (/permission-denied/.test(c)) return '이 계정은 전화번호부를 볼 수 없습니다. 담임목사님께 교적앱 권한을 요청해 주세요.';
+    if (/permission-denied/.test(c)) return '이 계정은 전화번호부를 볼 수 없습니다. 담임목사님께 말씀해 주세요.';
     if (/unavailable|network/.test(c) || !navigator.onLine || e instanceof TypeError) return '인터넷 연결을 확인한 뒤 다시 해 주세요.';
     return '불러오지 못했어요. 잠시 뒤 다시 해 주세요.';
   }
@@ -98,7 +98,7 @@
   const body = h => { $('.pb-body').innerHTML = h; };
   const say = t => { const m = $('#pbMsg'); if (m) { m.textContent = t || ''; m.hidden = !t; } };
   function showLogin(err) {
-    body('<p class="muted small pb-lead">교적앱에서 쓰시는 계정으로 한 번만 로그인하면, 다음부터는 바로 열립니다.</p>' +
+    body('<p class="muted small pb-lead">담임목사님께 받은 아이디로 한 번만 로그인하면, 다음부터는 바로 열립니다. 교적앱을 쓰시는 분은 그 계정으로 들어오세요.</p>' +
       '<form id="pbLogin"><label>아이디<input id="pbId" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="30" required></label>' +
       '<label>비밀번호<input id="pbPw" type="password" autocomplete="current-password" required></label>' +
       '<p id="pbMsg" class="err" role="alert" hidden></p>' +
