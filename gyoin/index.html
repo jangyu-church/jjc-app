@@ -17,7 +17,7 @@
 try{var t=localStorage.getItem('jjc_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);
 var c=localStorage.getItem('jjc_color');if(c==='forest'||c==='sunset'||c==='violet')document.documentElement.setAttribute('data-color',c);}catch(e){}
 </script>
-<link rel="stylesheet" href="app.css?v=29">
+<link rel="stylesheet" href="app.css?v=30">
 </head>
 <body>
 
@@ -94,7 +94,7 @@ var c=localStorage.getItem('jjc_color');if(c==='forest'||c==='sunset'||c==='viol
   <section id="tab-staff" class="tab" hidden>
     <div id="staffLock" class="lock" hidden>
       <div class="lock-ic">🔒</div>
-      <h2>사역자 · 목회자 전용</h2>
+      <h2>사역자 · 목자</h2>
       <p class="muted">받으신 PIN 숫자를 입력해 주세요</p>
       <form id="pinForm" autocomplete="off">
         <input id="pinInput" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" placeholder="••••" autocomplete="off">
@@ -156,7 +156,7 @@ var c=localStorage.getItem('jjc_color');if(c==='forest'||c==='sunset'||c==='viol
   <nav class="tabbar">
     <button data-tab="home" class="on"><span>🏠</span>홈</button>
     <button id="tabScan" class="scan" type="button"><span>▦</span>QR 출석</button>
-    <button data-tab="staff"><span>🔑</span>사역자·목회자</button>
+    <button data-tab="staff"><span>🔑</span>사역자·목자</button>
     <button data-tab="me"><span>👤</span>내 정보</button>
   </nav>
 </main>
@@ -287,7 +287,7 @@ var c=localStorage.getItem('jjc_color');if(c==='forest'||c==='sunset'||c==='viol
           <option value="worship">예배 · 말씀</option>
           <option value="grow">양육 · 동아리</option>
           <option value="season">절기 · 전도</option>
-          <option value="staff">사역자 전용</option>
+          <option value="staff">사역자·목자</option>
           <option value="pastor">목회자 전용</option>
         </select></label>
       </div>
@@ -314,8 +314,8 @@ var c=localStorage.getItem('jjc_color');if(c==='forest'||c==='sunset'||c==='viol
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=29"></script>
+<script src="config.js?v=30"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

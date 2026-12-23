@@ -281,10 +281,10 @@
       (sub ? '<span class="zone-s">' + esc(sub) + '</span>' : '') + '</div>' + inner + '</section>';
     const pastorGrid = grid(st.items.filter(a => a.role === 'pastor'));
     const staffGrid = grid(st.items.filter(a => a.role !== 'pastor'));
-    // 순서: 목회자 전용 → 사역자 전용 → 앱 관리 (사역자는 '사역자 전용'만)
-    $('staffBody').innerHTML = '<div class="role-bar"><span>' + (r === 'pastor' ? '목회자로 열림' : '사역자로 열림') + '</span><button type="button" id="btnLock">🔒 잠그기</button></div>' +
+    // 순서: 목회자 전용 → 사역자 전용 → 앱 관리 (사역자·목자는 '사역자·목자' 칸만)
+    $('staffBody').innerHTML = '<div class="role-bar"><span>' + (r === 'pastor' ? '목회자로 열림' : '사역자·목자로 열림') + '</span><button type="button" id="btnLock">🔒 잠그기</button></div>' +
       (r === 'pastor' && pastorGrid ? zone('zone-pastor', '👑', st.pastorTitle || '목회자 전용', '목회자 PIN에서만 보여요', pastorGrid) : '') +
-      zone('zone-staff', '🤝', '사역자 전용', '', (staffGrid || '<p class="muted">아직 열린 앱이 없어요.</p>') + '<div id="summaryBox"></div>') +
+      zone('zone-staff', '🤝', '사역자·목자', '', (staffGrid || '<p class="muted">아직 열린 앱이 없어요.</p>') + '<div id="summaryBox"></div>') +
       (r === 'pastor' ? zone('zone-admin', '⚙️', '앱 관리', '교인앱에 보이는 앱 고치기', '<div id="appAdmin"></div>' + (CFG.CARD_VERIFY ? '<div id="cardAdmin"></div>' : '')) : '');
     if (r === 'pastor') loadAppAdmin();
     if (r === 'pastor' && CFG.CARD_VERIFY) loadCardAdmin();
@@ -463,7 +463,7 @@
   }
 
   /* ---------- 목회자 전용: 앱 관리 (추가 · 고치기 · 숨기기 · 삭제) ---------- */
-  const SEC_NAME = { worship: '예배 · 말씀', grow: '양육 · 동아리', season: '절기 · 전도', staff: '사역자 전용', pastor: '목회자 전용' };
+  const SEC_NAME = { worship: '예배 · 말씀', grow: '양육 · 동아리', season: '절기 · 전도', staff: '사역자·목자', pastor: '목회자 전용' };
   let appForm = null;   // {id, builtin, place}
   const inBase = id => !!(BASE && (BASE.sections.some(s => s.items.some(a => a.id === id)) || BASE.staff.items.some(a => a.id === id)));
   function adminView() {
