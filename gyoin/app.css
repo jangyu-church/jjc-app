@@ -382,3 +382,15 @@ summary.ms-row{cursor:pointer}
 .ms-row em{font-style:normal;color:var(--err);font-weight:700}
 .ms-h{min-height:0;color:var(--muted);font-size:13.5px;font-weight:700}
 .ms-abs{margin:0;padding:10px 12px;background:var(--soft);border-radius:0 0 12px 12px;font-size:15px;word-break:keep-all}
+
+/* 비밀번호 칸의 눈 단추 */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:52px}
+#pinForm .pw-wrap{flex:0 1 210px;min-width:0}
+#pinForm .pw-wrap input{width:100%;margin:0}
+.pw-eye{position:absolute;right:4px;bottom:0;top:0;width:46px;margin:auto 0;height:46px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:12px}
+.pw-eye.on{color:var(--brand-deep)}
+.pw-eye.on .slash{display:none}
+label .pw-wrap input{margin-top:6px}
+label .pw-eye{top:6px}
+#pinForm .pw-wrap input{padding-left:12px;letter-spacing:4px}

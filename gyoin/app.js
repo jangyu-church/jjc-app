@@ -1152,5 +1152,31 @@
     });
   }
 
+  /* ---------- 비밀번호 칸의 눈 단추: 누르면 쓴 글자가 보이고, 다시 누르면 가려집니다 ---------- */
+  const EYE = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>';
+  function setEye(btn, show) {
+    btn.previousElementSibling.type = show ? 'text' : 'password';
+    btn.classList.toggle('on', show);
+    btn.setAttribute('aria-pressed', show);
+    btn.setAttribute('aria-label', show ? '비밀번호 가리기' : '비밀번호 보기');
+  }
+  const hideAllPw = root => root.querySelectorAll('.pw-eye.on').forEach(b => setEye(b, false));
+  function addEyes() {
+    document.querySelectorAll('input[type=password]:not([data-eye])').forEach(inp => {
+      const wrap = document.createElement('span'), btn = document.createElement('button');
+      wrap.className = 'pw-wrap'; btn.type = 'button'; btn.className = 'pw-eye'; btn.innerHTML = EYE;
+      const focused = document.activeElement === inp;
+      inp.dataset.eye = '1'; inp.setAttribute('autocapitalize', 'off'); inp.spellcheck = false;
+      inp.before(wrap); wrap.append(inp, btn);
+      setEye(btn, false);
+      btn.addEventListener('click', e => { e.preventDefault(); setEye(btn, inp.type === 'password'); });
+      if (focused) inp.focus();
+    });
+  }
+  addEyes();
+  new MutationObserver(addEyes).observe(document.body, { childList: true, subtree: true });   // 나중에 생기는 비밀번호 칸에도
+  document.addEventListener('submit', e => hideAllPw(e.target), true);
+  document.addEventListener('click', e => { if (e.target.closest('.tabbar, .x')) hideAllPw(document); }, true);
+
   init();
 })();
