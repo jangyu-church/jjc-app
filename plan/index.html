@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>장유중앙교회 목회일정</title>
+<meta name="description" content="장유중앙교회 목회일정 — 목회계획, 준비 체크리스트, 교회 캘린더를 한곳에서">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6A0A60">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="목회일정">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m4 7 1.5 1.5L8.5 5.5M4 15l1.5 1.5 3-3M12 7.5h8M12 15.5h8"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6zM9 8h6M9 12h6M9 16h3.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.5"/><circle cx="9" cy="16.5" r="2.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+  <symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.1"/></symbol>
+</defs></svg>
+
+<section id="login" class="login" hidden>
+  <div class="lg-hero"><h1>목회일정</h1><p>장유중앙교회 목회팀</p></div>
+  <form id="lgForm" class="wrap lg-body">
+    <fieldset id="lgRoles"><legend>어느 분이신가요?</legend></fieldset>
+    <label for="lgPin">비밀번호</label>
+    <input id="lgPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required autocomplete="current-password">
+    <button class="btn" type="submit">들어가기</button>
+    <p id="lgMsg" class="err" role="alert"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <p id="demo" class="demo" hidden>연습 모드입니다. 이 기기에만 저장되고 교회 캘린더에는 올라가지 않습니다.</p>
+  <main id="view"></main>
+  <button id="add" class="fab" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>일정 넣기</button>
+  <nav id="tabs" class="tabs" aria-label="메뉴"></nav>
+</div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden><div class="box"><header><h2 id="shT"></h2><button id="shX" type="button" class="ic" aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></header><div id="shB"></div></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="config.js?v=1"></script>
+<script src="templates.js?v=1"></script>
+<script src="planfile.js?v=1"></script>
+<script src="local.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script src="../shared/install.js" data-name="목회일정" data-icon="icons/icon-192.png" data-color="#6A0A60"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@
 | `jubo-edit/` | 주보 제작 (담임목사·부목사·행정간사) | https://jangyu-church.github.io/jjc-app/jubo-edit/ |
 | `smart/` | 스마트목회 (교회 일정 공유) | https://jangyu-church.github.io/jjc-app/smart/ |
 | `check/` | 목회 일정 점검판 | https://jangyu-church.github.io/jjc-app/check/ |
+| `plan/` | 목회일정 (주간목회계획 불러오기 · 구글 캘린더 · 준비 체크리스트) — 앱 전체가 이 폴더에 있음. 안내는 `plan/GUIDE.md` | https://jangyu-church.github.io/jjc-app/plan/ |
 | `newfamily/` | 새가족 정착 관리 | https://jangyu-church.github.io/jjc-app/newfamily/ |
 | `pyeonseong/` | 목장 편성 | https://jangyu-church.github.io/jjc-app/pyeonseong/ |
 | `mokjang/` | 목장관리 교역자 화면 (비밀번호) | https://jangyu-church.github.io/jjc-app/mokjang/ |
