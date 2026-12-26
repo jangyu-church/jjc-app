@@ -111,7 +111,7 @@ function doGet() { return json_({ ok: true, app: '장유중앙교회 목회일�
 function doPost(e) {
   try {
     var b = JSON.parse(e.postData.contents);
-    if (b.action === 'login') return json_(login_(b));
+    if (b.action === 'login') { var g = login_(b); if (g.ok) g.data = ACT.load(b, g.role); return json_(g); }
     var me = who_(b.token); if (!me) return json_({ ok: false, auth: true, error: '다시 들어와 주세요.' });
     var f = ACT[b.action]; if (!f) return json_({ ok: false, error: '알 수 없는 요청입니다.' });
     if (f.min && f.min.indexOf(me) < 0) return json_({ ok: false, error: me + ' 이름으로는 할 수 없는 일입니다.' });
@@ -123,11 +123,23 @@ var EDIT = ['담임목사', '부목사', '간사'], ACT = {};
 function act_(name, min, f, read) { f.min = min; f.read = read; ACT[name] = f; }
 
 act_('load', null, function (b, me) {
-  var c = conf_(), out = { me: me, items: rows_('일정').map(item_), steps: rows_('준비단계').map(step_), weeks: rows_('주간계획').map(bare_), tpl: rows_('서식').map(bare_), ext: [] };
-  if (EDIT.indexOf(me) > -1) { try { out.ext = ext_(out.items); } catch (e) { out.calError = '캘린더를 읽지 못했습니다: ' + e.message; } }
+  var c = conf_(), out = { me: me, items: rows_('일정').map(item_), steps: rows_('준비단계').map(step_), weeks: rows_('주간계획').map(bare_), tpl: rows_('서식').map(bare_) };
   if (me === '담임목사') out.conf = c;
   return out;
 }, true);
+/* 캘린더 읽기는 느려서 따로 받습니다 */
+act_('ext', EDIT, function () { try { return { ext: ext_(rows_('일정')) }; } catch (e) { return { ext: [], calError: '캘린더를 읽지 못했습니다: ' + e.message }; } }, true);
+/* 여러 개를 한 번에 저장 (앱이 뒤에서 모아 보냅니다). 하나가 안 되어도 나머지는 저장합니다. */
+act_('batch', null, function (b, me) {
+  if (!b.ops || b.ops.length > 20) throw new Error('한 번에 너무 많습니다.');
+  return { results: b.ops.map(function (o) {
+    try {
+      if (['step', 'saveItem', 'delItem'].indexOf(o.action) < 0) throw new Error('알 수 없는 요청입니다.');
+      var f = ACT[o.action]; if (f.min && f.min.indexOf(me) < 0) throw new Error(me + ' 이름으로는 할 수 없는 일입니다.');
+      var r = f(o, me) || {}; r.ok = true; return r;
+    } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+  }) };
+});
 function bare_(o) { delete o._r; return o; }
 function item_(o) { return bare_(o); }
 function step_(o) { o.done = !!o.done; return bare_(o); }

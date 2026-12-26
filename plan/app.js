@@ -20,10 +20,40 @@
     if (!r.ok) throw new Error(r.error || '잠시 뒤에 다시 해 주세요.');
     return r;
   }
-  async function load(quiet) {
-    try { var r = await api('load'); Object.assign(S, r); if (URL_) ls.set('cache', JSON.stringify(r)); if (r.calError) toast(r.calError); draw(); }
+  /* 자료 읽기. 읽는 사이에 고친 것이 있으면 옛 자료로 덮어쓰지 않고, 다 보낸 뒤 다시 읽습니다. */
+  var ver = 0, loadAt = 0, extAt = 0, keep = function () { if (URL_ && S.me) ls.set('cache', JSON.stringify(S)); };
+  function take(r) { Object.assign(S, r); loadAt = Date.now(); keep(); draw(); }
+  async function load(quiet, all) {
+    var v = ver;
+    try { if (box.length) { flush(); return; } var r = await api('load'); if (v !== ver) return; take(r); if (all || Date.now() - extAt > 6e5) loadExt(); }
     catch (e) { if (!quiet) toast(e.message); }
   }
+  async function loadExt() {   // 캘린더 읽기는 느려서 화면을 먼저 보여 준 뒤 따로 합니다
+    if (!canEdit()) return; extAt = Date.now(); var v = ver;
+    try { var r = await api('ext'); if (v !== ver) { extAt = 0; return; } S.ext = r.ext; if (r.calError) toast(r.calError); keep(); draw(); } catch (e) { extAt = 0; }
+  }
+  /* 보낼 것 상자: 화면에 먼저 반영하고 뒤에서 저장합니다. 보내기 전에 앱을 닫아도 다음에 열 때 이어서 보냅니다. */
+  var box = []; try { box = JSON.parse(ls.get('box')) || []; } catch (e) {}
+  var sending = false, retryT, slowT;
+  function stat(m) { var e = $('#sav'); e.textContent = m; e.hidden = !m; }
+  function send(action, o) { ver++; box.push(Object.assign({ action: action, n: P.uid() }, o)); ls.set('box', JSON.stringify(box)); keep(); return flush(); }
+  async function flush() {
+    if (sending || !box.length || !(URL_ ? ls.get('token') : true)) return; sending = true; clearTimeout(retryT); clearTimeout(slowT);
+    slowT = setTimeout(function () { if (sending) stat('저장하는 중…'); }, 600);
+    var part = box.slice(0, 20), bad = '', ok = true;
+    try {
+      var r = await api('batch', { ops: part }); box = box.slice(part.length); ls.set('box', box.length ? JSON.stringify(box) : null);
+      r.results.forEach(function (x, i) {
+        var o = part[i]; if (!x.ok || x.warn) bad = x.ok ? x.warn : '저장하지 못했습니다: ' + x.error; if (!x.ok) { ok = false; return; }
+        if (x.item && !box.some(function (q) { return q.action !== 'step' && (q.id || q.item.id) === x.item.id; })) S.items = S.items.map(function (y) { return y.id === x.item.id ? x.item : y; });
+        if (x.step && !box.some(function (q) { return q.action === 'step' ? q.id === x.step.id : q.item && q.item.id === x.step.itemId; })) { var t = S.steps.find(function (y) { return y.id === x.step.id; }); if (t) Object.assign(t, x.step); }
+      });
+      stat(''); keep(); if (bad) toast(bad);
+    } catch (e) { stat(ls.get('token') || !URL_ ? '아직 저장하지 못했습니다. 연결되면 다시 보냅니다.' : ''); retryT = setTimeout(flush, 8000); sending = false; return; }
+    finally { clearTimeout(slowT); }
+    sending = false; if (box.length) return flush(); if (!ok) { ver++; await load(true); }
+  }
+  window.addEventListener('online', flush);
   var toastT; function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, Math.min(8000, 2200 + m.length * 60)); }
   async function busy(btn, f) { if (btn.disabled) return; var t = btn.textContent; btn.disabled = true; btn.textContent = '잠시만요…'; try { return await f(); } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.textContent = t; } }
   var canEdit = function () { return S.me !== '사역자'; };
@@ -159,10 +189,11 @@
   function drawSteps() { $('#eS').innerHTML = E.steps.map(function (s, n) { return '<div class="se" data-n="' + n + '"><input class="x" aria-label="할 일" maxlength="100" value="' + esc(s.text) + '"><input class="y" type="date" aria-label="마감일" value="' + esc(s.due) + '"><button type="button" class="ic" data-rm="' + n + '" aria-label="지우기">' + ico('x') + '</button></div>'; }).join('') || '<p class="empty">없습니다.</p>'; }
   function refill() { var k = $('#eK').value; E.item.date = $('#eD').value; E.item.end = $('#eZ').value; E.steps = P.stepsFor(E.item, tpl(k), today()); drawSteps(); }
   function blank(d) { return { id: 'i' + P.uid(), date: d || today(), end: '', time: '', endTime: '', title: '', type: '', owner: '', place: '', memo: '', flow: '', src: '직접', batch: '', cal: 'on', calId: '', check: '' }; }
-  async function saveEdit(btn) {
+  function saveEdit() {
     readForm(); var o = E.item, steps = E.steps.filter(function (s) { return s.text; }); if (!o.title) return toast('일정 이름을 넣어 주세요.');
     if (!E.isNew && o.date !== E.from) o.check = '';
-    await busy(btn, async function () { var r = await api('saveItem', { item: o, steps: steps }); S.items = S.items.filter(function (x) { return x.id !== o.id; }).concat(r.item); S.steps = S.steps.filter(function (s) { return s.itemId !== o.id; }).concat(steps); S.ext = S.ext.filter(function (e) { return e.calId + e.date !== o.calId + o.date; }); dirty = false; draw(); showItem(o.id); toast(r.warn || (o.cal === 'on' && URL_ ? '저장하고 교회 캘린더에도 올렸습니다.' : '저장했습니다.')); });
+    S.items = S.items.filter(function (x) { return x.id !== o.id; }).concat(o); S.steps = S.steps.filter(function (s) { return s.itemId !== o.id; }).concat(steps); S.ext = S.ext.filter(function (e) { return e.calId + e.date !== o.calId + o.date; });
+    dirty = false; draw(); showItem(o.id); toast(o.cal === 'on' && URL_ ? '저장했습니다. 교회 캘린더에도 올립니다.' : '저장했습니다.'); send('saveItem', { item: Object.assign({}, o), steps: steps.map(function (s) { return Object.assign({}, s); }) });
   }
 
   /* ---------- 주간목회계획 불러오기 ---------- */
@@ -201,7 +232,7 @@
         var part = its.slice(k, k + 12), st = []; part.forEach(function (i) { st = st.concat(P.stepsFor(i, tpl(i.type), t)); });
         btn.textContent = '넣는 중… ' + k + ' / ' + its.length; var r = await api('importItems', { items: part, steps: st }); done += r.added; warn = r.warn || warn;
       }
-      dirty = false; history.back(); V.tab = 'plan'; V.year = I.year; await load(); toast(warn || '일정 ' + done + '개와 준비 체크리스트를 넣었습니다.');
+      dirty = false; history.back(); V.tab = 'plan'; V.year = I.year; await load(false, true); toast(warn || '일정 ' + done + '개와 준비 체크리스트를 넣었습니다.');
     } catch (e) { btn.disabled = false; btn.textContent = '이어서 넣기'; toast((done ? done + '개까지 넣고 멈췄습니다. 다시 누르면 이어서 넣습니다. ' : '') + e.message); }
   }
 
@@ -221,14 +252,14 @@
   var ACTS = {
     import: importStart, late: function () { V.allLate = true; draw(); }, chk: function () { V.allChk = true; draw(); }, soon: function () { V.allSoon = true; draw(); }, now: function () { V.month = today().slice(0, 7); V.day = today(); draw(); },
     tpls: tplList, mail: mailForm, undo: undoList, doimport: doImport,
-    reload: function (b) { load().then(function () { toast('새로 읽었습니다.'); }); }, logout: function () { ls.set('token', null); ls.set('cache', null); location.reload(); },
-    sync: async function () { toast('캘린더와 맞추는 중입니다…'); try { var r = await api('sync'); await load(); toast(r.changed ? '바뀐 일정 ' + r.changed + '개를 가져왔습니다.' : '이미 맞춰져 있습니다.'); } catch (e) { toast(e.message); } },
+    reload: function (b) { load(false, true).then(function () { toast('새로 읽었습니다.'); }); }, logout: function () { if (box.length && !confirm('아직 저장하지 못한 것이 ' + box.length + '개 있습니다. 나가면 사라집니다. 나갈까요?')) return; ls.set('box', null); ls.set('token', null); ls.set('cache', null); location.reload(); },
+    sync: async function () { toast('캘린더와 맞추는 중입니다…'); try { var r = await api('sync'); await load(false, true); toast(r.changed ? '바뀐 일정 ' + r.changed + '개를 가져왔습니다.' : '이미 맞춰져 있습니다.'); } catch (e) { toast(e.message); } },
     share: function (b) { share(itemOf(b.dataset.id)); }, edit: function (b) { editItem(itemOf(b.dataset.id)); },
     adopt: function (b) { var e = S.ext.find(function (x) { return x.calId + '|' + x.date === b.dataset.id; }), k = JTpl.typeOf(e.title); editItem(Object.assign(blank(e.date), { title: e.title, end: e.end, time: e.time, endTime: e.endTime, place: e.place, cal: '기존', calId: e.calId, src: '캘린더', type: k, owner: tpl(k).owner }), true); },
-    checked: function (b) { var i = Object.assign({}, itemOf(b.dataset.id)); if (i.cal !== '기존') i.cal = 'on'; i.check = ''; busy(b, async function () { var r = await api('saveItem', { item: i }); S.items = S.items.filter(function (x) { return x.id !== i.id; }).concat(r.item); draw(); showItem(i.id); toast(r.warn || '확인했습니다.'); }); },
+    checked: function (b) { var i = Object.assign({}, itemOf(b.dataset.id)); if (i.cal !== '기존') i.cal = 'on'; i.check = ''; S.items = S.items.filter(function (x) { return x.id !== i.id; }).concat(i); draw(); showItem(i.id); toast('확인했습니다.'); send('saveItem', { item: Object.assign({}, i) }); },
     addstep: function () { readSteps(); E.steps.push({ id: 's' + P.uid(), itemId: E.item.id, text: '', due: $('#eD').value, owner: '', done: false, doneAt: '', doneBy: '' }); drawSteps(); $$('#eS .x').pop().focus(); },
     refill: function () { readSteps(); if (E.steps.some(function (s) { return s.done; }) && !confirm('체크한 기록이 사라집니다. 다시 채울까요?')) return; refill(); dirty = true; },
-    del: function (b) { var i = itemOf(b.dataset.id); if (!confirm('「' + i.title + '」 일정을 지울까요?' + (i.cal === 'on' && i.calId ? '\n교회 캘린더에서도 지워집니다.' : ''))) return; busy(b, async function () { var r = await api('delItem', { id: i.id }); S.items = S.items.filter(function (x) { return x.id !== i.id; }); S.steps = S.steps.filter(function (s) { return s.itemId !== i.id; }); dirty = false; history.back(); draw(); toast(r.warn || '지웠습니다.'); }); },
+    del: function (b) { var i = itemOf(b.dataset.id); if (!confirm('「' + i.title + '」 일정을 지울까요?' + (i.cal === 'on' && i.calId ? '\n교회 캘린더에서도 지워집니다.' : ''))) return; S.items = S.items.filter(function (x) { return x.id !== i.id; }); S.steps = S.steps.filter(function (s) { return s.itemId !== i.id; }); dirty = false; history.back(); draw(); toast('지웠습니다.'); send('delItem', { id: i.id }); },
     taddstep: function () { tRead(); T.steps.push([7, '']); tDraw(); $$('#tS .x').pop().focus(); },
     tsave: function (b) { tRead(); var j = JSON.stringify({ steps: T.steps.filter(function (s) { return s[1]; }).sort(function (a, c) { return c[0] - a[0]; }), owner: $('#tO').value.trim(), flow: $('#tF').value.trim() }); busy(b, async function () { await api('saveTpl', { type: T.k, json: j }); S.tpl = S.tpl.filter(function (t) { return t.type !== T.k; }).concat({ type: T.k, json: j }); tplList(); toast('서식을 저장했습니다.'); }); },
     treset: function (b) { busy(b, async function () { await api('saveTpl', { type: T.k, json: '' }); S.tpl = S.tpl.filter(function (t) { return t.type !== T.k; }); tplList(); }); },
@@ -243,13 +274,13 @@
     else if (d.jump) { if (V.q) { V.q = ''; draw(); } var h = $('#m' + d.jump); if (h) h.nextElementSibling.scrollIntoView(), scrollBy(0, -56); }
     else if (d.rm) { readSteps(); E.steps.splice(+d.rm, 1); drawSteps(); dirty = true; } else if (d.trm) { tRead(); T.steps.splice(+d.trm, 1); tDraw(); dirty = true; } else if (d.tpl) tplEdit(d.tpl);
     else if (d.only) { I.only = d.only === '1'; I.open = -1; review(); } else if (d.open) { I.open = I.open === +d.open ? -1 : +d.open; review(); } else if (d.fix) { var i = I.list[+d.fix]; i.date = i.fix; i.fix = ''; i.warn = ''; review(); }
-    else if (d.undo) { if (confirm('「' + d.undo + '」로 넣은 일정을 모두 지울까요?')) busy(b, async function () { for (var r = { left: 1 }; r.left;) r = await api('undoImport', { batch: d.undo }); await load(); undoList(); toast('지웠습니다.'); }); }
+    else if (d.undo) { if (confirm('「' + d.undo + '」로 넣은 일정을 모두 지울까요?')) busy(b, async function () { for (var r = { left: 1 }; r.left;) r = await api('undoImport', { batch: d.undo }); await load(false, true); undoList(); toast('지웠습니다.'); }); }
     else if (d.act) ACTS[d.act](b);
   });
   document.addEventListener('change', async function (e) {
     var t = e.target, d = t.dataset;
-    if (d.step) { var s = S.steps.find(function (x) { return x.id === d.step; }), was = Object.assign({}, s), iid = !$('#sheet').hidden && $('#sheet').dataset.id; s.done = t.checked; s.doneBy = t.checked ? S.me : ''; s.doneAt = t.checked ? today() : ''; t.closest('.todo').classList.toggle('done', s.done);
-      try { Object.assign(s, (await api('step', { id: s.id, done: s.done })).step); if (s.done && !iid) toast('마쳤습니다: ' + s.text); setTimeout(draw, 350); } catch (x) { Object.assign(s, was); t.checked = was.done; t.closest('.todo').classList.toggle('done', was.done); toast(x.message); } }
+    if (d.step) { var s = S.steps.find(function (x) { return x.id === d.step; }), iid = !$('#sheet').hidden && $('#sheet').dataset.id; s.done = t.checked; s.doneBy = t.checked ? S.me : ''; s.doneAt = t.checked ? today() : ''; t.closest('.todo').classList.toggle('done', s.done);
+      if (s.done && !iid) toast('마쳤습니다: ' + s.text); setTimeout(draw, 350); send('step', { id: s.id, done: s.done }); }
     else if (t.id === 'fl' && t.files[0]) { $('#iMsg').textContent = ''; try { gotDoc(await P.readFile(t.files[0]), t.files[0].name); } catch (x) { $('#iMsg').textContent = x instanceof RangeError || x instanceof TypeError ? '파일을 읽지 못했습니다. 한글에서 다시 저장한 뒤 올려 주세요.' : x.message; t.value = ''; } }
     else if (d.use) { I.list[+d.use].use = t.checked; review(); }
     else if (d.f) { var i = I.list[I.open]; if (d.f === 'cal') i.cal = t.checked; else if (d.f !== 'date' || t.value) i[d.f] = t.value; if (d.f === 'type') i.owner = tpl(i.type).owner; if (d.f === 'date') { i.warn = ''; i.fix = ''; } if (i.end && i.end <= i.date) i.end = ''; review(); }
@@ -263,7 +294,7 @@
     if (t.id === 'eT' && E.isNew && !E.typed) { var k = JTpl.typeOf(t.value); if ($('#eK').value !== k) { $('#eK').value = k; $('#eF').value = tpl(k).flow; if (!$('#eO').value || E.auto === $('#eO').value) $('#eO').value = E.auto = tpl(k).owner; refill(); } }
   });
   document.addEventListener('paste', function (e) { if (e.target.id !== 'pp') return; e.preventDefault(); $('#iMsg').textContent = ''; try { gotDoc(P.readPaste(e.clipboardData.getData('text/html'), e.clipboardData.getData('text/plain')), ''); } catch (x) { $('#iMsg').textContent = x.message; } });
-  document.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'ed') saveEdit($('.foot .btn', e.target)); if (e.target.id === 'lgForm') login(e.target); });
+  document.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'ed') saveEdit(); if (e.target.id === 'lgForm') login(e.target); });
   document.addEventListener('keydown', function (e) { if ($('#sheet').hidden) return; if (e.key === 'Escape') closeSheet(); if (e.key === 'Tab') { var f = $$('#sheet button,#sheet input,#sheet select,#sheet textarea,#sheet summary').filter(function (x) { return x.offsetParent; }), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
 
   /* ---------- 들어가기 ---------- */
@@ -271,10 +302,10 @@
   async function login(f) {
     var role = f.role.value, dev = ls.get('dev') || P.uid() + P.uid(); ls.set('dev', dev); $('#lgMsg').textContent = '';
     var b = $('.btn', f); b.disabled = true; b.textContent = '확인 중…';
-    try { var r = await api('login', { role: role, pin: $('#lgPin').value, dev: dev }); ls.set('token', r.token); ls.set('role', role); await load(); } catch (e) { $('#lgMsg').textContent = e.message; } finally { b.disabled = false; b.textContent = '들어가기'; }
+    try { var r = await api('login', { role: role, pin: $('#lgPin').value, dev: dev }); if (ls.get('role') !== role && box.length) { box = []; ls.set('box', null); toast('다른 이름으로 들어와, 보내지 못한 것은 지웠습니다.'); } ls.set('token', r.token); ls.set('role', role); if (box.length) { await flush(); await load(); } else { take(r.data); loadExt(); } } catch (e) { $('#lgMsg').textContent = e.message; } finally { b.disabled = false; b.textContent = '들어가기'; }
   }
   if (history.state && history.state.s) history.replaceState(null, '');
-  if (!URL_) load(); else if (!ls.get('token')) showLogin(); else { try { var c = JSON.parse(ls.get('cache')); if (c) { Object.assign(S, c); draw(); } } catch (e) {} load(); }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.me && URL_ && $('#sheet').hidden) load(true); });
+  if (!URL_) load(); else if (!ls.get('token')) showLogin(); else { try { var c = JSON.parse(ls.get('cache')); if (c) { Object.assign(S, c); draw(); } } catch (e) {} if (box.length) flush().then(function () { load(); }); else load(); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden || !S.me || !URL_) return; if (box.length) flush(); else if ($('#sheet').hidden && Date.now() - loadAt > 6e4) load(true); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

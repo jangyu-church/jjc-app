@@ -2,7 +2,8 @@
 window.JLocal = (function () {
   var K = 'jjcplan_demo', P = window.JPlan;
   function get() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
-  return async function (b) {
+  return async function run(b) {
+    if (b.action === 'batch') { var out = []; for (var n = 0; n < b.ops.length; n++) out.push(await run(b.ops[n])); return { ok: true, results: out }; }
     var d = Object.assign({ items: [], steps: [], weeks: [], tpl: [], conf: {} }, get()), r = {}, me = '담임목사';
     var A = {
       login: function () { r = { role: b.role, token: 'demo' }; },
@@ -15,9 +16,10 @@ window.JLocal = (function () {
       undoImport: function () { var ids = d.items.filter(function (i) { return i.batch === b.batch; }).map(function (i) { return i.id; }); d.items = d.items.filter(function (i) { return i.batch !== b.batch; }); d.steps = d.steps.filter(function (s) { return ids.indexOf(s.itemId) < 0; }); r = { removed: ids.length, left: 0 }; },
       saveTpl: function () { d.tpl = d.tpl.filter(function (t) { return t.type !== b.type; }); if (b.json) d.tpl.push({ type: b.type, json: b.json }); },
       conf: function () { Object.assign(d.conf, b.conf); r.conf = d.conf; },
+      ext: function () { r.ext = []; },
       sync: function () { r.changed = 0; }
     };
-    A[b.action](); if (!/^(login|load|sync)$/.test(b.action)) localStorage.setItem(K, JSON.stringify(d));
+    A[b.action](); if (!/^(login|load|ext|sync)$/.test(b.action)) localStorage.setItem(K, JSON.stringify(d));
     r.ok = true; return JSON.parse(JSON.stringify(r));
   };
 })();
