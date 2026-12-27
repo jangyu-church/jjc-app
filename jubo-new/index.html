@@ -118,6 +118,7 @@ ul,ol{list-style:none}
 .act>*{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.5rem;border-radius:1.125rem;font-weight:700;white-space:nowrap;text-decoration:none}
 .go-live{flex:1;border:0;background:#fff;color:#231021;font-size:1.125rem;padding:0 .75rem}
 .go-live .i{color:#D3261F;width:1.625rem;height:1.625rem}
+.go-live.off,:root[data-color=lamp] .go-live.off{background:none;color:var(--hero-dim);border:1.5px dashed var(--hero-line);font-weight:600;cursor:default}
 .go-word{border:1.5px solid var(--hero-line);background:var(--hero-fill);color:#fff;padding:0 1rem}
 .act>*:active{transform:scale(.98)}
 .act .only{flex:1}
@@ -454,12 +455,13 @@ function nearest(list, date) { return list.find(function (s) { return !ended(s, 
 function cover(list) {
   var w = D.week, c = D.cfg, a = ymd(w.date), t = txt(w.title).split(/\s*[\/,]\s*/).filter(Boolean);
   var cur = list.find(function (s) { return s.id === svc; }) || nearest(list, w.date);
-  // 아래에서 고른 예배의 영상을 엽니다. 그 예배에 아직 주소가 없으면 주일 2부(없으면 다른 예배) 영상으로
-  var has = yt(cur.live) ? cur : list.find(function (s) { return s.id === 'am2' && yt(s.live); }) || list.find(function (s) { return yt(s.live); });
+  // 버튼은 늘 아래에서 고른 예배의 유튜브(예약 · 실시간 · 지난 영상)만 엽니다. 주소가 아직 없으면 「준비 중」, 이미 지난 예배면 버튼을 빼서 다른 예배로 잘못 가지 않게
+  var url = yt(cur.live), over = ended(cur, w.date), nm = /^(1부|2부|오후|수요)$/.test(cur.tab) ? cur.tab + ' ' : '', has = url || !over;
   var h = '<button class="wk" type="button" data-open="weekM" aria-label="다른 주 주보 고르기">' + a.y + '년 ' + md(w.date) + (txt(w.no) ? ' · ' + esc(String(w.no).replace(/^\d{4}-/, '')) + '호' : '') + ic('down') + '</button>' +
     '<h1>' + esc(t[0] || md(w.date) + ' 주보') + (t.length > 1 ? '<small>' + t.slice(1).map(esc).join(' · ') + '</small>' : '') + '</h1>' +
     (c.motto || c.mottoTop ? '<p class="motto">' + esc(c.mottoTop) + '<br><b>' + esc(c.motto) + '</b></p>' : '') + '<div class="act">';
-  if (has) h += '<a class="go-live" href="' + esc(yt(has.live)) + '" target="_blank" rel="noopener">' + ic('play') + (/^(1부|2부|오후|수요)$/.test(has.tab) ? (has !== cur && !has.day ? '주일 ' : '') + has.tab + ' ' : '') + (ended(has, w.date) ? '예배 영상' : '실시간 예배') + '</a>';
+  if (url) h += '<a class="go-live" href="' + esc(url) + '" target="_blank" rel="noopener">' + ic('play') + nm + (over ? '예배 영상' : '실시간 예배') + '</a>';
+  else if (has) h += '<span class="go-live off">' + nm + '영상 준비 중</span>';
   if (cur.verse.length || list[0].verse.length) h += '<button class="go-word' + (has ? '' : ' only') + '" type="button" data-verse>오늘의 말씀</button>';
   $('#cv').innerHTML = h + '</div>';
 }
