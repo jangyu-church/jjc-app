@@ -180,7 +180,7 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
 .btn.primary{background:var(--brand);color:var(--brand-ink)}.btn.sm{min-height:2.5rem;padding:0 .875rem;font-size:.9375rem}
 .btn.wide{width:100%}.btn:active{filter:brightness(.95)}.btn:disabled{opacity:.5;cursor:default}
 .btn.danger{background:none;color:var(--err);border:1.5px solid var(--line)}
-.btns{display:flex;gap:.5rem;margin-top:.875rem}.btns .btn{flex:1;min-height:3.25rem}
+.btns{display:flex;gap:.5rem;margin-top:.875rem}.btns .btn{flex:1;min-height:3.25rem;padding-left:.75rem;padding-right:.75rem}
 .load{padding:.5rem 0}.load i{display:block;height:9rem;border-radius:var(--r);background:var(--card);margin-bottom:.75rem;opacity:.75}
 @media (prefers-reduced-motion:no-preference){.load i{animation:pulse 1.4s ease-in-out infinite}.load i:nth-child(2){animation-delay:.15s}.load i:nth-child(3){animation-delay:.3s}@keyframes pulse{50%{opacity:.4}}}
 .empty{padding:3rem 1rem;text-align:center;color:var(--muted)}.empty .btn{margin-top:1rem}
@@ -225,7 +225,7 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
 .tb td select{width:100%;min-width:7.25rem;height:2.5rem;border:0;background:none;padding:0 .375rem;font-weight:600}
 .tb .now td{background:var(--tint)}
 .grp{border:1.5px solid var(--line);border-radius:var(--r-s);padding:.625rem;margin-top:.625rem}
-.grp>div{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}.grp>div>span{color:var(--muted);white-space:nowrap}
+.grp>div{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}.grp>div>span:not(.in){color:var(--muted);white-space:nowrap}
 .yr{display:flex;align-items:center;gap:.875rem;font-size:1.25rem;font-weight:800}
 .yr .rb{background:var(--soft);width:2.5rem;height:2.5rem}
 .ck{display:flex;align-items:center;gap:.625rem;min-height:2.75rem;font-weight:600;cursor:pointer}
@@ -339,6 +339,48 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
 #app:is([data-tab=rot],[data-tab=cfg],[data-tab=print]) .bar .st:not(.bad){visibility:hidden}
 #app:is([data-tab=rot],[data-tab=cfg],[data-tab=print]) .bar [data-save].ok{visibility:hidden}
 @media (max-width:599px){.ad-m .tl{flex:1 1 auto;margin-left:0}.ad-m .tl select{margin-right:auto}}
+
+/* ===== 순번표 사용법 ===== */
+.lk{border:0;background:none;padding:.25rem 0;font-weight:700;color:var(--brand-deep);text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
+#s-yr>.btn{margin-top:.5rem}
+.guide{line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.guide .lead{font-size:1.0625rem}
+.flow{display:flex;flex-wrap:wrap;gap:.375rem 1.375rem;margin:.875rem 0 0;padding:0;list-style:none}
+.flow li{position:relative;background:var(--tint);color:var(--brand-deep);font-weight:700;font-size:.9375rem;border-radius:.625rem;padding:.25rem .625rem}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-.875rem;top:50%;width:.4375rem;height:.4375rem;border:solid var(--muted);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.gs{margin-top:2rem}.gs p{margin:.375rem 0}
+.gs h3{display:flex;align-items:center;gap:.625rem;font-size:1.1875rem;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.gs h3>i{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-style:normal;font-size:1.0625rem}
+.gs h3 .i{width:1.25rem;height:1.25rem}
+.gs.vol{border-top:1px solid var(--line);padding-top:1.75rem}
+.guide>div>.btn.wide{margin-top:1.75rem}
+.fig{margin:.75rem 0 1rem;padding:1.125rem .875rem;border-radius:var(--r-s);background:var(--field);overflow-x:auto;pointer-events:none}
+.fig>div>:first-child{margin-top:0}
+.fig .in{min-height:2.75rem;padding:0 .75rem}.fig .in>i{padding:0;margin:0 .5rem 0 0}
+.fig .in.ta{display:flex;flex-direction:column;align-items:stretch;gap:.25rem;padding:.625rem .75rem}.fig .in.ta>span{display:flex;align-items:center;gap:.375rem;white-space:nowrap}
+.fig .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.625rem}.fig .grp{margin:0;background:var(--card)}
+.fig .tb{max-height:none;overflow:hidden;background:var(--card);margin-top:0}.fig .tb :is(th,td){position:static;padding:.5rem .4375rem;font-size:.875rem;line-height:1.35}
+.fig .res :is(th,td){padding:.4375rem .75rem}
+.rl{background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden}.rl>b{display:block;background:var(--soft);padding:.4375rem .75rem;font-size:.9375rem}
+.rl>div{display:flex;align-items:center;gap:.75rem;padding:.4375rem .75rem;border-top:1px solid var(--line);font-size:.9375rem}.rl>div>span:first-child{flex:0 0 4.5rem;color:var(--muted)}.rl .sel{flex:1}
+.fig .fx{color:var(--muted)}.fig .ed{outline:2px solid var(--brand);outline-offset:-3px;border-radius:.375rem}.fig tr:last-child>.ed:last-child{border-bottom-right-radius:.875rem}
+.fig .sel{display:flex;align-items:center;justify-content:space-between;gap:.125rem;font-weight:600}.fig .sel .i{width:.875rem;height:.875rem;flex:none}
+.no{display:inline-grid;place-items:center;width:1.375rem;height:1.375rem;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-style:normal;font-size:.8125rem;font-weight:700;margin-left:.375rem;vertical-align:middle}
+.no.b{background:none;color:var(--brand-deep);box-shadow:inset 0 0 0 2px var(--brand)}
+.tap{position:relative;display:inline-flex;margin-bottom:2.375rem}.tap>:first-child{box-shadow:0 0 0 3px var(--field),0 0 0 6px var(--sun)}
+.tap em{position:absolute;left:50%;top:calc(100% + .875rem);transform:translateX(-50%);background:var(--ink);color:var(--bg);font-style:normal;font-size:.8125rem;font-weight:700;line-height:1.4;white-space:nowrap;border-radius:.5rem;padding:.1875rem .5rem}
+.tap em::before{content:"";position:absolute;left:50%;top:-.3125rem;width:.625rem;height:.625rem;background:inherit;transform:translateX(-50%) rotate(45deg)}
+.fig .btns{flex-wrap:wrap;align-items:flex-start;margin:0}.fig .btns>*{flex:1 1 8.75rem}.fig .btns .btn{width:100%}
+.fig .yr .tap{margin:0 0 2.25rem}.fig .yr{align-items:flex-start;line-height:2.5rem}
+.fig .float{position:static;margin-top:.75rem;margin-bottom:2.25rem}.fig .float .tap{flex:none;margin:0}.fig .float .tap>:first-child{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--sun)}
+.fig .fr{padding:0}
+.cp{display:flex;align-items:center;gap:.625rem}.cp>div{flex:1 1 0;min-width:0}.cp small{display:block;color:var(--muted);padding:.375rem .5rem;border-top:1px solid var(--line)}.cp>.i{flex:none;color:var(--muted)}.cp .tap{margin-top:.625rem;width:100%}.cp .tap .btn{width:100%}
+.mean{margin:.5rem 0 0;border-top:1px solid var(--line)}.mean dt{font-weight:700;padding-top:.625rem}.mean dd{margin:0;padding:.125rem 0 .625rem;border-bottom:1px solid var(--line);color:var(--muted)}.mean dd b{color:var(--ink)}
+.tipb{background:var(--notice-bg);color:var(--notice-ink);border-radius:var(--r-s);padding:.75rem 1rem}
+@media (min-width:600px){.only-m{display:none}.rl{display:grid;grid-template-columns:repeat(5,1fr)}.rl>b{grid-column:1/-1}.rl>div{display:block;padding:.5rem .625rem}.rl>div+div{border-left:1px solid var(--line)}.rl>div>span:first-child{display:block;font-size:.875rem}}
+@media (max-width:599px){.fig{padding-left:.625rem;padding-right:.625rem}.fig .res :is(th,td){padding:.4375rem .375rem;font-size:.8125rem}.fig .res .no{margin-left:.25rem;width:1.1875rem;height:1.1875rem;font-size:.75rem}}
+@media (max-width:479px){.cp{flex-direction:column;align-items:stretch}.cp>div{flex:none}.cp>.i{align-self:center;transform:rotate(90deg)}.fig .float{flex-wrap:wrap}}
+@media (min-width:960px){.sheet.guide{max-width:44rem;padding-left:2rem;padding-right:2rem}}
 </style>
 </head>
 <body>
@@ -360,6 +402,7 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.800 4.800L19.500 7.500"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 6.500h14V19.500H5zM5 10.500h14M8.500 4v4M15.500 4v4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.600 9.700a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1.100.8-1.100 1.500v.4M12 16.400v.1"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.300 10.500v5.500M13.700 10.500v5.500"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12C5 7.700 8.200 5.700 12 5.700s7 2 9.500 6.300c-2.500 4.300-5.700 6.300-9.500 6.300S5 16.300 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
@@ -411,6 +454,7 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
 <div class="modal" id="weekM" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="주보 고르기"><div class="sheet-head"><strong>주보 고르기</strong><button class="x" type="button" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div><div id="weeks"></div></div></div>
 <div class="modal" id="pubM" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="교인에게 공개"><div class="sheet-head"><strong id="pubT"></strong><button class="x" type="button" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div><div id="pubB"></div></div></div>
 <div class="modal" id="moreM" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="더보기"><div class="sheet-head"><strong>더보기</strong><button class="x" type="button" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div><div class="tiles" id="more"></div></div></div>
+<div class="modal" id="helpM" hidden><div class="sheet guide" role="dialog" aria-modal="true" aria-label="순번표 사용법"><div class="sheet-head"><strong>순번표 사용법</strong><button class="x" type="button" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div><div id="help"></div></div></div>
 <div class="modal" id="askM" hidden><div class="sheet small" role="alertdialog" aria-modal="true" aria-labelledby="askT"><p class="ask" id="askT"></p><input id="askI" hidden><div class="btns"><button class="btn" type="button" data-ask="0">취소</button><button class="btn primary" type="button" data-ask="1" id="askY"></button></div></div></div>
 <div class="modal" id="setM" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="화면 설정">
   <div class="sheet-head"><strong>화면 설정</strong><button class="x" type="button" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -866,12 +910,12 @@ function vRot() {
   if (!YEAR) loadYear(+W.date.slice(0, 4));
   if (!ROT) return '<div class="load"><i></i><i></i></div>';
   const y = YEAR;
-  let h = `<section class="box" id="s-yr"><div class="yr"><button class="rb" type="button" data-yr="-1" aria-label="지난해">${ic('prev')}</button><span>${y}년</span><button class="rb" type="button" data-yr="1" aria-label="다음 해">${ic('go')}</button></div><p class="hint">한 해 순번을 넣어 두면 주보를 열 때 그 주 담당자가 저절로 채워집니다. 주보에서 언제든 고칠 수 있습니다.</p></section>`;
+  let h = `<section class="box" id="s-yr"><div class="yr"><button class="rb" type="button" data-yr="-1" aria-label="지난해">${ic('prev')}</button><span>${y}년</span><button class="rb" type="button" data-yr="1" aria-label="다음 해">${ic('go')}</button></div><p class="hint">한 해 순번을 넣어 두면 주보를 열 때 그 주 담당자가 저절로 채워집니다. 주보에서 언제든 고칠 수 있습니다.</p><button class="btn" type="button" data-open="helpM">${ic('help')}그림으로 보는 사용법</button></section>`;
   h += `<section class="box" id="s-tbl"><h2>기도 순번표<small>수요 칸은 그 주일 다음 수요일</small></h2><div class="tb"><table><tr><th>주일</th>${SLOT.map(s => `<th>${s[1]}</th>`).join('')}</tr>${sundays(y).map(d => { const r = ROT.rows[d] || {}; return `<tr${d === W.date ? ' class="now"' : ''}><td><b>${+d.slice(5, 7)}/${+d.slice(8)}</b><small>${WK[wkOf(d)]}</small></td>${SLOT.map(s => `<td><input data-rr="${d}.${s[0]}" value="${esc(r[s[0]])}" aria-label="${mdk(d)} ${s[1]}"></td>`).join('')}</tr>`; }).join('')}</table></div></section>`;
   h += box('s-grp', '순번 명단', '<p class="hint">한 줄에 한 분씩, 기도 순서대로 적어 주세요. 직분까지 적으면 주보에 그대로 나옵니다.</p>' + ROT.groups.map((g, i) => `<div class="grp"><div><span class="in"><input data-gn="${i}" value="${esc(g.name)}" placeholder="명단 이름(예: 안수집사)" aria-label="명단 이름"></span><span data-gc="${i}">${(g.names || []).length}명</span><button class="rb" type="button" data-gdel="${i}" aria-label="명단 삭제">${ic('trash')}</button></div><span class="in"><textarea data-gl="${i}" rows="3" aria-label="명단" placeholder="예: 김치수 장로">${esc((g.names || []).join('\n'))}</textarea></span></div>`).join('') + `<button class="btn ad-add" type="button" data-gadd>${ic('plus')}명단 추가</button>`);
-  h += box('s-rule', '주차별 규칙으로 채우기', '<p class="hint">예: 1부는 둘째·셋째 주 안수집사 순번, 넷째 주 장로 순번. 첫째 주가 연합예배라면 ‘고정 문구’로 적어 두세요.</p>' +
+  h += box('s-rule', '주차별 규칙으로 채우기', '<p class="hint">예: 1부는 둘째·셋째 주 안수집사 순번, 넷째 주 장로 순번. 첫째 주가 연합예배라면 ‘고정 문구’로 적어 두세요. <button class="lk" type="button" data-open="helpM" data-at="g-rule">그림으로 보기</button></p>' +
     `<div class="tb"><table><tr><th>예배</th>${WK.map(w => `<th>${w} 주</th>`).join('')}</tr>${SLOT.map(s => `<tr><td><b>${s[1]}</b></td>${WK.map((w, i) => `<td><select data-rule="${s[0]}.${i}" aria-label="${s[1]} ${w} 주">${ruleOpts(ROT.rules[s[0]][i])}</select></td>`).join('')}</tr>`).join('')}</table></div><div class="btns"><button class="btn primary" type="button" data-gen="0">빈 칸만 채우기</button><button class="btn" type="button" data-gen="1">전체 다시 만들기</button></div>`);
-  h += box('s-vy', '월 봉사위원', `<div class="tb"><table><tr><th>월</th>${VF.map(f => `<th>${f[1]}</th>`).join('')}</tr>${WK.concat(WK, 1, 1).map((x, i) => { const m = pad(i + 1), r = VY[m] || {}; return `<tr${VOL && VOL.ym === y + '-' + m ? ' class="now"' : ''}><td><b>${i + 1}월</b></td>${VF.map(f => `<td><input data-vy="${m}.${f[0]}" value="${esc(r[f[0]])}" aria-label="${i + 1}월 ${f[1]}"></td>`).join('')}</tr>`; }).join('')}</table></div>`);
+  h += box('s-vy', '월 봉사위원', `<p class="hint">봉사위원은 규칙으로 채우지 않고 달마다 적습니다. <button class="lk" type="button" data-open="helpM" data-at="g-vol">그림으로 보기</button></p><div class="tb"><table><tr><th>월</th>${VF.map(f => `<th>${f[1]}</th>`).join('')}</tr>${WK.concat(WK, 1, 1).map((x, i) => { const m = pad(i + 1), r = VY[m] || {}; return `<tr${VOL && VOL.ym === y + '-' + m ? ' class="now"' : ''}><td><b>${i + 1}월</b></td>${VF.map(f => `<td><input data-vy="${m}.${f[0]}" value="${esc(r[f[0]])}" aria-label="${i + 1}월 ${f[1]}"></td>`).join('')}</tr>`; }).join('')}</table></div>`);
   h += box('s-paste', '표로 한 번에 붙여넣기', `<p class="hint">한글·엑셀 표를 복사해 붙여 넣으세요. 기도 순번은 <b>날짜 · 1부 · 2부 · 오후 · 수요</b>, 봉사위원은 <b>월 · 안내1부 · 안내2부 · 헌금1부 · 헌금2부 · 청소 · 주방 · 차량</b> 순서입니다.</p><div class="g"><span class="in"><textarea id="paste" rows="4" aria-label="붙여 넣을 표"></textarea></span></div><div class="btns"><button class="btn" type="button" data-paste="rot">기도 순번표로</button><button class="btn" type="button" data-paste="vol">봉사위원표로</button></div>`);
   return h + `<div class="float" id="rotS"${rotD || volD ? '' : ' hidden'}><span>저장하지 않은 순번이 있습니다</span><button class="btn primary" type="button" data-rotsave>순번표 저장</button></div>`;
 }
@@ -1027,11 +1071,48 @@ window.addEventListener('message', e => { if (fr0 && e.source === fr0.contentWin
 
 /* ── 창 ── */
 let opener;
-function openM(id) {
+function openM(id, at) {
+  if (id === 'helpM') help();
   if (id === 'weekM') weeks(); if (id === 'setM') marks(); if (id === 'moreM') more();
   $$('.modal').forEach(m => { m.hidden = true; }); if (!opener || !opener.isConnected) opener = document.activeElement; $('#' + id).hidden = false; document.body.classList.add('locked'); const x = $('#' + id + ' .x'); if (x) x.focus({ preventScroll: true });
+  if (id === 'helpM') { const g = $('.guide'), t = at && document.getElementById(at); g.scrollTop = t ? t.offsetTop - $('.sheet-head', g).offsetHeight : 0; }
 }
 function closeM() { $$('.modal').forEach(m => { m.hidden = true; }); if (!($('#pv').classList.contains('open') && !wide())) document.body.classList.remove('locked'); if (askR) { const r = askR; askR = null; r(false); } if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; }
+/* 순번표 사용법: 그림은 실제 화면과 같은 모양을 바로 그림(내려받는 것이 없고, 글자 크기와 색을 그대로 따름) */
+function help() {
+  const fig = (h, al) => `<div class="fig" role="img" aria-label="${al}"><div aria-hidden="true">${h}</div></div>`, tap = (h, t) => `<span class="tap">${h}<em>${t}</em></span>`;
+  const step = (n, id, t, p) => `<section class="gs" id="${id}"><h3><i>${n}</i>${t}</h3>${p}</section>`, no = (n, k) => `<i class="no ${k || ''}">${n}</i>`;
+  const sel = t => `<span class="sel">${t}${ic('down')}</span>`, man = (g, L) => `<div class="grp"><div><span class="in"><b>${g}</b></span><span>${L.length}명</span></div><span class="in ta">${L.map((x, i) => `<span>${x}${no(i + 1, g === '장로' ? 'b' : '')}</span>`).join('')}</span></div>`;
+  const A = ['김하나 집사', '이두리 집사', '박세찬 집사'], B = ['최사랑 장로', '정온유 장로'], J = '<span class="fx">연합예배</span>', a = i => A[i] + no(i + 1), b = i => B[i] + no(i + 1, 'b');
+  const row = (d, w, k, v, c) => `<tr${c ? ' class="now"' : ''}><td><b>${d}</b><small>${w}</small></td><td>${k}</td><td><b>${v}</b></td></tr>`;
+  $('#help').innerHTML = `<p class="lead">명단과 규칙을 한 번 정해 두면 한 해 기도 순번이 한꺼번에 채워지고, 주보를 열 때 그 주 담당자가 저절로 들어갑니다.</p>` +
+    `<ol class="flow">${['명단 적기', '규칙 고르기', '채우기', '저장', '주보에 저절로'].map(x => `<li>${x}</li>`).join('')}</ol>` +
+    step(1, 'g-year', '해를 고릅니다', `<p>맨 위의 화살표로 순번을 만들 해를 고릅니다. 명단과 규칙은 해마다 따로 저장됩니다.</p>` +
+      fig(`<div class="yr"><span class="rb">${ic('prev')}</span><span>2026년</span>${tap(`<span class="rb">${ic('go')}</span>`, '누르면 2027년')}</div>`, '2026년 옆의 오른쪽 화살표를 누르면 2027년이 되는 그림')) +
+    step(2, 'g-list', '「명단」에 순서대로 적습니다', `<p>한 줄에 한 분씩, <b>위에서부터 기도하실 순서</b>입니다. 직분까지 적으면 주보에 그대로 나옵니다.</p>` +
+      fig(`<div class="two">${man('안수집사', A)}${man('장로', B)}</div>`, '안수집사 명단에 세 분, 장로 명단에 두 분을 적은 그림') +
+      `<p class="tipb"><b>작년에 이어서 하려면</b> 새해 첫 번째로 기도하실 분을 맨 위에 적어 주세요. 순번은 해마다 맨 위에서 시작합니다.</p>`) +
+    step(3, 'g-rule', '「규칙」에서 몇째 주를 누가 맡을지 고릅니다', `<p>예배마다 한 줄입니다. 아래는 1부 기도를 정한 모습입니다.</p>` +
+      fig(`<div class="rl"><b>1부 기도</b>${['고정: 연합예배', '안수집사 순번', '안수집사 순번', '장로 순번', '비움'].map((x, i) => `<div><span>${WK[i]} 주</span>${sel(x)}</div>`).join('')}</div>`, '첫째 주는 고정 문구 연합예배, 둘째와 셋째 주는 안수집사 순번, 넷째 주는 장로 순번, 다섯째 주는 비움으로 고른 그림') +
+      `<p class="only-m">휴대폰에서는 규칙 표를 <b>옆으로 밀면</b> 셋째 주부터 다섯째 주까지 나옵니다.</p><dl class="mean"><dt>○○ 순번</dt><dd>그 명단의 분들이 차례로 들어갑니다.</dd><dt>고정 문구 적기</dt><dd>적어 둔 말이 그대로 들어갑니다. 연합예배처럼 늘 같은 주에 있는 예배에 씁니다.</dd><dt>비움</dt><dd>채우지 않고 비워 둡니다.</dd></dl>`) +
+    step(4, 'g-fill', '「빈 칸만 채우기」를 누릅니다', fig(`<div class="btns">${tap('<span class="btn primary">빈 칸만 채우기</span>', '여기를 누릅니다')}<span class="btn">전체 다시 만들기</span></div>`, '빈 칸만 채우기 단추를 누르는 그림') +
+      `<p>그러면 순번표가 이렇게 채워집니다. 동그라미 숫자는 명단에서 몇 번째 분인지를 나타냅니다.</p>` +
+      fig(`<div class="tb res"><table><tr><th>주일</th><th>규칙</th><th>1부 기도</th></tr>${row('1/3', '첫째', '고정', J)}${row('1/10', '둘째', '안수집사 순번', a(0))}${row('1/17', '셋째', '안수집사 순번', a(1))}${row('1/24', '넷째', '장로 순번', b(0))}${row('1/31', '다섯째', '비움', '')}${row('2/7', '첫째', '고정', J)}${row('2/14', '둘째', '안수집사 순번', a(2))}${row('2/21', '셋째', '안수집사 순번', a(0), 1)}${row('2/28', '넷째', '장로 순번', b(1))}</table></div>`, '1월과 2월의 1부 기도가 규칙대로 채워진 그림') +
+      `<p>명단 끝까지 가면 <b>다시 맨 위 분부터</b> 돕니다. 위 그림의 2월 21일이 그렇습니다.</p>` +
+      `<dl class="mean"><dt>빈 칸만 채우기</dt><dd>이미 적힌 칸은 그대로 두고 비어 있는 칸만 채웁니다. 처음 만들 때 누르시면 됩니다.</dd><dt>전체 다시 만들기</dt><dd>명단이나 규칙을 바꾼 뒤에 씁니다. 규칙이 있는 칸은 <b>직접 고쳐 둔 것까지 모두</b> 새로 바뀌므로, 누르면 한 번 더 물어봅니다.</dd></dl>`) +
+    step(5, 'g-save', '바꿀 칸만 고치고 저장합니다', `<p>사정이 있어 바꿔야 할 분이 있으면 순번표에서 <b>그 칸만</b> 고쳐 적습니다. 마지막에 꼭 「순번표 저장」을 눌러 주세요.</p>` +
+      fig(`<div class="tb res"><table><tr><th>주일</th><th>1부 기도</th></tr><tr><td><b>1/10</b><small>둘째</small></td><td><b>김하나 집사</b></td></tr><tr><td><b>1/17</b><small>셋째</small></td><td class="ed"><b>박세찬 집사</b></td></tr></table></div><div class="float"><span>저장하지 않은 순번이 있습니다</span>${tap('<span class="btn primary">순번표 저장</span>', '꼭 누릅니다')}</div>`, '한 칸을 고친 뒤 순번표 저장 단추를 누르는 그림') +
+      `<p class="tipb"><b>잘못 채웠다면</b> 저장하지 말고 화면을 새로고침하세요. 저장하기 전 모습으로 돌아갑니다.</p>`) +
+    step(ic('check'), 'g-done', '이제 주보에 저절로 들어갑니다', `<p>주보를 열면 그 주의 기도 칸과 다음 주 위원 칸 가운데 <b>비어 있는 칸</b>에 순번표의 이름이 들어갑니다. 이미 적힌 칸은 바뀌지 않습니다.</p>` +
+      fig(`<div class="fr"><span class="l">대표기도<span class="tag">순번표</span></span><div class="g"><span class="in"><i>1부</i><b>김하나 집사</b></span><span class="in"><i>2부</i><b>최사랑 장로</b></span></div></div>`, '주보의 대표기도 칸에 이름이 들어간 그림') +
+      `<p>수요 기도 칸은 그 주일 <b>다음 수요일</b> 담당입니다.</p>`) +
+    `<section class="gs vol" id="g-vol"><h3><i>${ic('rot')}</i>봉사위원은 달마다 적습니다</h3><p>안내, 헌금, 청소, 주방, 차량은 순번 규칙을 쓰지 않습니다. 「월 봉사위원」 표에 그달의 이름을 적고 「순번표 저장」을 누르면 됩니다.</p>` +
+      fig(`<div class="tb"><table><tr><th>월</th><th>안내 1부</th><th>안내 2부</th><th>헌금 1부</th></tr><tr><td><b>1월</b></td><td>김하나</td><td>이두리</td><td>박세찬</td></tr><tr><td><b>2월</b></td><td class="ed">최사랑</td><td></td><td></td></tr></table></div>`, '월 봉사위원 표에 이름을 적는 그림') +
+      `<p><b>한글이나 엑셀에 표가 있으면</b> 그대로 복사해 맨 아래 「표로 한 번에 붙여넣기」 칸에 붙이고 「봉사위원표로」를 누르세요. 열두 달이 한꺼번에 들어갑니다. 이름을 확인하고 「순번표 저장」을 누르면 끝납니다.</p>` +
+      fig(`<div class="cp"><div class="tb"><table><tr><td><b>1월</b></td><td>김하나</td><td>이두리</td></tr><tr><td><b>2월</b></td><td>최사랑</td><td>정온유</td></tr></table><small>한글 · 엑셀 표 복사</small></div>${ic('go')}<div><span class="in ta"><span>1월  김하나  이두리 …</span><span>2월  최사랑  정온유 …</span></span>${tap('<span class="btn">봉사위원표로</span>', '누릅니다')}</div></div>`, '표를 복사해 붙여 넣고 봉사위원표로 단추를 누르는 그림') +
+      `<p>칸 순서는 <b>월, 안내 1부, 안내 2부, 헌금 1부, 헌금 2부, 청소, 주방, 차량</b>입니다. 그달 마지막 주 주보에는 다음 달 위원이 실립니다.</p></section>` +
+    `<button class="btn primary wide" type="button" data-close>알겠습니다</button>`;
+}
 function weeks() {
   const cur = W && W.date, last = WEEKS.reduce((m, w) => w.date > m ? w.date : m, today()), L = WEEKS.slice().sort((a, b) => a.date < b.date ? 1 : -1), nx = nextSun(addD(last, 1));
   $('#weeks').innerHTML = `<label class="find">날짜로 찾기<span class="in"><input type="date" id="wdate" value="${cur || ''}"></span></label><button class="btn wide" type="button" data-go="${nx}">${ic('plus')}${mdk(nx)} 새 주보</button><ul class="weeks" style="margin-top:.75rem">` +
@@ -1061,7 +1142,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
   if (d.role) { role = d.role; roleUI(); $('#lpw').focus(); }
   else if (d.ask) { const r = askR, i = $('#askI'); askR = null; closeM(); if (r) r(d.ask === '1' ? (i.hidden ? true : i.value.trim()) : false); }
-  else if (d.open) openM(d.open);
+  else if (d.open) openM(d.open, d.at);
   else if ('close' in d) closeM();
   else if (d.move) { if (W) go(addD(W.date, +d.move)); }
   else if (d.go) go(d.go);
