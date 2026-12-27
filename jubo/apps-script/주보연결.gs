@@ -1,5 +1,5 @@
 /**
- * 주보연결 — 새 주보앱과 새 주보 제작앱이 이 서버와 직접 이야기하는 길 (4판)
+ * 주보연결 — 새 주보앱과 새 주보 제작앱이 이 서버와 직접 이야기하는 길 (5판)
  * ─────────────────────────────────────────
  * 기존 코드(Code.gs)는 고치지 않습니다. 「주보연결」 파일의 내용만 이것으로 모두 바꾸면 됩니다.
  *
@@ -10,6 +10,7 @@
  * 교인용 주보: 누구나 보는 내용. 예물 명단은 교인용 비밀번호가 맞을 때만 나갑니다.
  * 제작앱    : 아래 EDIT_ 에 적힌 일만 할 수 있고, 매번 역할과 비밀번호를 이 서버가 확인합니다.
  * 목회일정  : 목회일정 앱을 읽어(읽기만 합니다) 주일 이름, 오후예배 추가 순서, 연합예배, 다음 주 위원의 특별 순서, 광고를 채웁니다.
+ * 광고 이어받기: 문구에 적힌 날짜가 아직 안 지난 광고는 어느 분류든 다음 주보에도 계속 싣습니다.
  *             공개하기 전까지는 목회일정에서 바뀐 것을 따라가고, 주보에서 직접 고친 칸은 그대로 둡니다.
  */
 
@@ -20,7 +21,7 @@ function doPost(e) {
   var out;
   try {
     var q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    out = q.fn ? JSON.stringify({ ok: true, v: 2, ed: 4, data: juboEdit_(q) }) : juboView_(q);   // v 는 제작앱이 확인하는 번호라 그대로 둠
+    out = q.fn ? JSON.stringify({ ok: true, v: 2, ed: 5, data: juboEdit_(q) }) : juboView_(q);   // v 는 제작앱이 확인하는 번호라 그대로 둠
   } catch (err) {
     out = JSON.stringify({ ok: false, v: 2, error: String((err && err.message) || err).replace(/^Exception:\s*/, '') });
   }
@@ -63,6 +64,7 @@ var EDIT_ = {
 function juboEdit_(q) {
   if (q.fn === 'ping') { juboPlan_(); return 1; }  // 비밀번호를 넣는 동안 서버를 깨우고 목회일정을 미리 읽어 둠(내용은 내보내지 않음)
   if (!Object.prototype.hasOwnProperty.call(EDIT_, q.fn)) throw new Error('모르는 요청입니다.');
+  try { juboRules_(); } catch (e) { }
   var a = { role: String(q.role || '').slice(0, 20), pw: String(q.pw || '').slice(0, 40) };
   var cache = CacheService.getScriptCache(), key = 'jubofail:' + a.role, miss = Number(cache.get(key)) || 0;
   if (miss >= 20) throw new Error('비밀번호가 여러 번 틀려 잠시 막았습니다. 10분 뒤에 다시 해 주세요.');
@@ -75,6 +77,76 @@ function juboEdit_(q) {
   }
   if (/^save/.test(q.fn)) cache.removeAll(['jubolink:', 'jubolink:' + juboDate_(q.d)]);   // 고친 내용이 교인 화면에 바로 보이게
   return r;
+}
+
+// ── 광고를 언제까지 실을지 ──
+// 본체(Code.gs)는 「동정」·「새가족」 광고를 날짜와 상관없이 그 주에만 싣습니다. 본체를 고치지 않고 여기서 규칙을 바꿈:
+// 문구에 적힌 날짜가 아직 안 지났으면 어느 분류든 그날까지 싣고, 날짜가 없는 동정은 전처럼 그 주에만
+var juboMap_ = null;                              // 이번 요청에서 이미 읽은 주보 시트(다시 읽지 않으려고)
+function juboRules_() {
+  if (guessUntil_.jubo) return;
+  var guess = guessUntil_, fresh = newWeek_, all = kvAll_;
+  guessUntil_ = function (t, date, cat) {
+    var u = guess(t, date, cat);
+    if (!u) return u;
+    var rel = /오늘|다음\s*주|이번\s*주|금주/.test(t), v = juboLastDay_(rel ? String(t).split('\n')[0] : t, date);   // 「오늘 …」 광고는 첫 줄에 뒷날짜가 있을 때만 이어 감
+    return u === date ? (v > date ? v : date) : v || u;
+  };
+  guessUntil_.jubo = 1;
+  newWeek_ = function (date, cfg, map) {          // 지난 주보 광고의 짐작한 마감일을 새 규칙으로 다시 셈한 뒤 이어받음(지난 주보 자체는 그대로)
+    var m = {}, k, i;
+    for (k in map) m[k] = map[k];
+    for (i = 1; i <= 8; i++) if (m[k = 'wk:' + addDays_(date, -7 * i)]) {
+      var p = parse_(m[k].raw, null);
+      if (p) { (p.ads || []).forEach(function (a) { a.u = juboUntil_(a, p.date); }); m[k] = { row: m[k].row, raw: JSON.stringify(p) }; }
+      break;
+    }
+    return fresh(date, cfg, m);
+  };
+  kvAll_ = function (sh) { var m = all(sh); if (m.cfg) juboMap_ = m; return m; };
+}
+function juboUntil_(a, date) { return a.uSet ? a.u || '' : guessUntil_(a.t, date, a.c); }
+// 문구에 적힌 날짜 가운데 가장 늦은 날. 해가 바뀌는 때는 그 주보에서 가까운 쪽으로 봄
+function juboLastDay_(t, date) {
+  var re = /(\d{1,2})\s*[\/.]\s*(\d{1,2})\s*\([월화수목금토일주]|(?:(\d{1,2})\s*월\s*)?(\d{1,2})\s*일/g, y = +date.slice(0, 4), wm = +date.slice(5, 7), mo = 0, best = '', m;
+  while ((m = re.exec(String(t || '')))) {
+    var c = +(m[1] || m[3] || 0), d = +(m[2] || m[4]);
+    if (c) mo = c;
+    if (!mo || mo > 12 || d < 1 || d > 31) continue;
+    var s = ymd_(mo < wm - 6 ? y + 1 : mo > wm + 6 ? y - 1 : y, mo, d);
+    if (s > best) best = s;
+  }
+  return best;
+}
+function juboPrev_(d) {                           // 바로 앞 주보
+  var m = juboMap_ || kvAll_(sheet_());
+  for (var i = 1; i <= 8; i++) { var k = 'wk:' + addDays_(d, -7 * i); if (m[k]) return parse_(m[k].raw, null); }
+  return null;
+}
+function juboSum_(t) { var h = 7; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+// 다음 주보를 미리 만들어 둔 뒤에 이번 주보에 더 적은 광고도 이어 줌
+// s: { 앞 주보 광고의 번호: 문구 표시 } — 이미 이어 준 것이라, 지우셨으면 다시 넣지 않음. 없으면(처음) 예전 규칙 때문에 빠진 것만 되살림
+function juboCarry_(ads, d, s, skip) {
+  var prev = juboPrev_(d), out = ads.slice(), set = [], now = {};
+  var head = function (t) { var l = String(t).split('\n')[0]; return (l.indexOf(':') > 0 ? l.split(':')[0] : l).replace(/[\s·ㆍ.,()\-]/g, ''); };
+  if (!prev) return { ads: out, set: set, s: s || {} };
+  (prev.ads || []).forEach(function (a) {
+    var u = juboUntil_(a, prev.date), h = juboSum_(a.t), old = s && s[a.id], k, x;
+    if (!a.id || !String(a.t || '').trim() || skip[a.t] || (u && u < d)) return;      // 날짜가 지났거나, 목회일정이 맡은 광고
+    now[a.id] = h;
+    if (old === h) return;
+    if (old) {                                    // 앞 주보에서 문구를 고쳤으면, 여기서 손대지 않은 같은 광고도 고침
+      for (k = 0; k < out.length; k++) if (juboSum_(out[k].t) === old) { x = { id: out[k].id, c: out[k].c, t: a.t, u: u, uSet: !!a.uSet }; out[k] = x; set.push(x); return; }
+      return;
+    }
+    if (!s && (a.uSet || !a.u || a.u >= d)) return;
+    var hd = head(a.t), day = juboLastDay_(a.t, prev.date);
+    if (out.some(function (b) { var q = head(b.t); return b.t === a.t || (hd.length > 3 && q.length > 3 && (q.indexOf(hd) >= 0 || hd.indexOf(q) >= 0) && (juboLastDay_(b.t, d) || day) === day); })) return;
+    x = { id: 'pw-' + a.id, c: a.c, t: a.t, u: u, uSet: !!a.uSet }; k = -1;
+    out.forEach(function (b, n) { if (b.c === a.c) k = n; });
+    out.splice(k < 0 ? out.length : k + 1, 0, x); set.push(x);
+  });
+  return { ads: out, set: set, s: now };
 }
 
 // ── 목회일정 앱 → 주보 ──
@@ -168,7 +240,7 @@ function juboSaid_(ads, x) {
 }
 
 // 저절로 넣은 것을 주보마다 기억해 둠. 넣은 그대로인 칸만 나중에 따라 바꾸고, 손댄 칸은 두기 위함
-// { t: 주일 이름, a: 오후 추가 순서, j: 연합예배, n: 다음 주 오후, i: { 일정 아이디: [문구, 날짜] } }   문구가 비면 「지웠거나 고친 것」
+// { t: 주일 이름, a: 오후 추가 순서, j: 연합예배, n: 다음 주 오후, i: { 일정 아이디: [문구, 날짜] }, s: 앞 주보에서 이어 준 광고 }   문구가 비면 「지웠거나 고친 것」
 function juboMemo_(d, v) {
   var ps = PropertiesService.getScriptProperties();
   if (v === undefined) { try { return JSON.parse(ps.getProperty('juboauto:' + d)); } catch (e) { return null; } }
@@ -206,6 +278,7 @@ function juboAds_(ads, was, w, p, cats) {
   });
   return { ads: out, set: set, del: del, memo: now };
 }
+function juboMine_(memo) { var o = {}; for (var id in memo) if (memo[id][0]) o[memo[id][0]] = 1; return o; }   // 저절로 실린 문구
 // 새 주보: 지난 주보에서 넘어온 광고의 번호를 다시 붙여, 저절로 실린 것임을 화면에서 알아보게
 function juboNewAds_(ads, d, p, cats) {
   var was = {}, i, m;
@@ -233,26 +306,33 @@ function juboShow_(r, a) {
     got = juboNewAds_(w.ads || [], d, p, cats);
     w.ads = got.ads;
     var x0 = (w.pm || {}).extra || '', n0 = (w.next || {}).pm || '';
-    var memo = { t: w.title === (me.s || '') ? w.title : null, a: x0 === (me.a || '') ? x0 : null, j: dream ? 1 : 0, n: n0 === (nx.a || '') ? n0 : null, i: got.memo };
+    var memo = { t: w.title === (me.s || '') ? w.title : null, a: x0 === (me.a || '') ? x0 : null, j: dream ? 1 : 0, n: n0 === (nx.a || '') ? n0 : null, i: got.memo, s: juboCarry_(w.ads, d, null, juboMine_(got.memo)).s };
     var body = JSON.stringify({ f: { title: w.title, extra: x0, joint: (w.am || {}).joint || '', npm: n0, nam: (w.next || {}).am2 || '' }, ads: w.ads, memo: memo });
     try { if (body.length < 33000) cache.put('jubonew:' + d, body, 21600); } catch (e) { }
-  } else if (!r.isNew && !w.pub && d >= Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd') && p.i.length) {   // 아직 공개하지 않은 주보: 넣은 그대로인 칸만 목회일정을 따라감
+  } else if (!r.isNew && !w.pub && d >= Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')) {   // 아직 공개하지 않은 주보: 넣은 그대로인 칸만 목회일정을 따라감
     var keep = function (mine, plan) { return mine === (plan || '') ? mine : null; };   // 앞서 만들어 둔 주보도 목회일정과 똑같이 적힌 칸은 이제부터 따라감
     var st = juboMemo_(d), was = st || { t: keep(w.title || '', me.s), a: keep((w.pm || {}).extra || '', me.a), n: keep((w.next || {}).pm || '', nx.a), i: {} };
-    var patch = {}, now = { t: was.t, a: was.a, j: dream ? 1 : 0, n: was.n };
-    if (st && (w.title || '') === st.t && me.s && me.s !== st.t) patch.title = now.t = me.s;
-    if (st && ((w.pm || {}).extra || '') === st.a && me.d && (me.a || '') !== st.a) patch.pm = { extra: now.a = me.a || '' };
-    if (st && ((w.next || {}).pm || '') === st.n && nx.d && (nx.a || '') !== st.n && !off.pm) patch.next = { pm: now.n = nx.a || '' };
-    var jt = (w.am || {}).joint || '';
-    if (dream && !jt && !(st && st.j)) patch.am = { joint: JOINT_ };
-    if (!dream && jt === JOINT_ && st && st.j) patch.am = { joint: '' };
-    got = juboAds_(w.ads || [], was.i, d, p, cats);
-    now.i = got.memo;
-    if (got.set.length || got.del.length) patch._adOps = { set: got.set, del: got.del, order: null, full: null };
+    var patch = {}, now = { t: was.t, a: was.a, j: was.j, n: was.n, i: was.i || {} }, set = [], del = [], ads = w.ads || [];
+    if (p.i.length) {                             // 목회일정을 읽지 못한 때에는 건드리지 않음
+      now.j = dream ? 1 : 0;
+      if (st && (w.title || '') === st.t && me.s && me.s !== st.t) patch.title = now.t = me.s;
+      if (st && ((w.pm || {}).extra || '') === st.a && me.d && (me.a || '') !== st.a) patch.pm = { extra: now.a = me.a || '' };
+      if (st && ((w.next || {}).pm || '') === st.n && nx.d && (nx.a || '') !== st.n && !off.pm) patch.next = { pm: now.n = nx.a || '' };
+      var jt = (w.am || {}).joint || '';
+      if (dream && !jt && !(st && st.j)) patch.am = { joint: JOINT_ };
+      if (!dream && jt === JOINT_ && st && st.j) patch.am = { joint: '' };
+      got = juboAds_(ads, now.i, d, p, cats);
+      now.i = got.memo; ads = got.ads; set = got.set; del = got.del;
+    } else got = { memo: now.i };
+    var skip = juboMine_(now.i), back = juboMemo_(addDays_(d, -7));
+    if (back) for (var t0 in juboMine_(back.i || {})) skip[t0] = 1;
+    var more = juboCarry_(ads, d, st && st.s, skip);
+    now.s = more.s; set = set.concat(more.set);
+    if (set.length || del.length) patch._adOps = { set: set, del: del, order: null, full: null };
     if (Object.keys(patch).length) {
       var s = api_saveWeek(d, patch, a);
       r.week = w = s.week; r.weeks = s.weeks || r.weeks; r.pv = s.pv || r.pv;
-      r.sync = (r.sync || []).concat('목회일정의 내용을 주보에 반영했습니다');
+      r.sync = (r.sync || []).concat(more.set.length ? '지난 주보에서 아직 날짜가 안 지난 광고 ' + more.set.length + '건을 이어 실었습니다' : '목회일정의 내용을 주보에 반영했습니다');
       cache.removeAll(['jubolink:', 'jubolink:' + d]);
     }
     if (JSON.stringify(now) !== JSON.stringify(st)) juboMemo_(d, now);
