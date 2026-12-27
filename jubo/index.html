@@ -311,7 +311,7 @@ main{padding-bottom:calc(var(--bar) + 2rem + env(safe-area-inset-bottom))}
   .top.solid{background:none}.top,.top.on-art{color:#231021}
   .cover,.cover[hidden]{display:flex!important;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--side)}
   .art{flex:1;aspect-ratio:auto;max-height:none;min-height:0}
-  .art img{object-position:52% 0}
+  .art img{object-position:52% min(0px,calc(100% + var(--side)*.078))}      /* 자리가 모자라면 맨 아래 길, 그다음 하늘이 줄고 건물 바닥은 늘 남음 */
   .cv{flex:none}.cv .wrap,.top .wrap{padding-left:2rem;padding-right:2rem;max-width:none}
   .cv .wrap{padding-top:1.5rem;padding-bottom:2rem}.cv h1{font-size:2.375rem}
   .disc{width:17rem;height:17rem;right:-6.5rem;top:-4rem}
@@ -328,6 +328,22 @@ main{padding-bottom:calc(var(--bar) + 2rem + env(safe-area-inset-bottom))}
 }
 @media (min-width:1200px) and (max-width:1535px){.disc{width:14rem;height:14rem;right:-6.25rem;top:-4rem}}
 @media (min-width:960px) and (max-width:1199px){.disc,:root[data-size] .disc{width:13rem;height:13rem;right:-5.25rem;top:-3.5rem}.cv h1{font-size:2.125rem}.tabbar .i{display:none}.tabbar a{padding:0 .9375rem}}
+@media (min-width:960px) and (max-width:1199px){:root[data-size=xl] .tabbar .wrap{gap:0;padding-left:.5rem;padding-right:.25rem}:root[data-size=xl] .tabbar a{padding:0 .5625rem;font-size:1rem}}
+/* 높이가 낮은 PC 창: 글 사이를 좁혀 교회 전경 자리를 넓힘 */
+@media (min-width:960px) and (max-height:799px){
+  :root{--side:max(23rem,min(36vw,34rem,76vh))}:root[data-size=xl]{--side:max(21rem,min(36vw,34rem,76vh))}
+  .cv .wrap{padding-top:.75rem;padding-bottom:1.25rem}.wk{min-height:2.25rem;margin-top:-.25rem}
+  .cv h1,:root[data-size] .cv h1{max-width:calc(100% - 5rem);font-size:2rem;line-height:1.15}.cv h1 small{margin-top:.125rem}.motto{margin-top:.375rem;line-height:1.4}
+  .act{margin-top:.75rem}.act>*{min-height:3rem;border-radius:1rem}
+  :root[data-size=xl] .act{flex-wrap:nowrap;gap:.5rem}:root[data-size=xl] .act>*{flex:0 1 auto;padding:0 .75rem;font-size:1rem}:root[data-size=xl] .act>:first-child{flex:1 1 auto}
+  .cv .wrap .disc,:root[data-size] .cv .wrap .disc{width:11rem;height:11rem;right:-4.25rem;top:-3.25rem}
+}
+@media (min-width:960px) and (max-height:719px){
+  .cv .wrap{padding-top:.5rem;padding-bottom:1rem}.motto br{display:none}.motto b::before{content:" "}
+  .cv h1,:root[data-size] .cv h1{max-width:calc(100% - 4.25rem)}
+  .cv .wrap .disc,:root[data-size] .cv .wrap .disc{width:9.5rem;height:9.5rem;right:-3.75rem;top:-3.25rem}
+  :root[data-size] .motto{display:none}
+}
 @media print{.top,.tabbar,.act,.live,.band,.svc-tabs{display:none!important}}
 </style>
 </head>
