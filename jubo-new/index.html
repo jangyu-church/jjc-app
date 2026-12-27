@@ -453,13 +453,13 @@ function nearest(list, date) { return list.find(function (s) { return !ended(s, 
 /* ── 화면 그리기 ── */
 function cover(list) {
   var w = D.week, c = D.cfg, a = ymd(w.date), t = txt(w.title).split(/\s*[\/,]\s*/).filter(Boolean);
-  var cur = nearest(list, w.date);
-  // 지금 예배의 실시간 주소가 없으면 2부(없으면 다른 예배) 영상으로
-  var has = yt(cur.live) && !ended(cur, w.date) ? cur : list.find(function (s) { return s.id === 'am2' && yt(s.live); }) || list.find(function (s) { return yt(s.live); });
+  var cur = list.find(function (s) { return s.id === svc; }) || nearest(list, w.date);
+  // 아래에서 고른 예배의 영상을 엽니다. 그 예배에 아직 주소가 없으면 주일 2부(없으면 다른 예배) 영상으로
+  var has = yt(cur.live) ? cur : list.find(function (s) { return s.id === 'am2' && yt(s.live); }) || list.find(function (s) { return yt(s.live); });
   var h = '<button class="wk" type="button" data-open="weekM" aria-label="다른 주 주보 고르기">' + a.y + '년 ' + md(w.date) + (txt(w.no) ? ' · ' + esc(String(w.no).replace(/^\d{4}-/, '')) + '호' : '') + ic('down') + '</button>' +
     '<h1>' + esc(t[0] || md(w.date) + ' 주보') + (t.length > 1 ? '<small>' + t.slice(1).map(esc).join(' · ') + '</small>' : '') + '</h1>' +
     (c.motto || c.mottoTop ? '<p class="motto">' + esc(c.mottoTop) + '<br><b>' + esc(c.motto) + '</b></p>' : '') + '<div class="act">';
-  if (has) h += '<a class="go-live" href="' + esc(yt(has.live)) + '" target="_blank" rel="noopener">' + ic('play') + (/^(1부|2부|오후|수요)$/.test(has.tab) ? has.tab + ' ' : '') + (ended(has, w.date) ? '예배 영상' : '실시간 예배') + '</a>';
+  if (has) h += '<a class="go-live" href="' + esc(yt(has.live)) + '" target="_blank" rel="noopener">' + ic('play') + (/^(1부|2부|오후|수요)$/.test(has.tab) ? (has !== cur && !has.day ? '주일 ' : '') + has.tab + ' ' : '') + (ended(has, w.date) ? '예배 영상' : '실시간 예배') + '</a>';
   if (cur.verse.length || list[0].verse.length) h += '<button class="go-word' + (has ? '' : ' only') + '" type="button" data-verse>오늘의 말씀</button>';
   $('#cv').innerHTML = h + '</div>';
 }
