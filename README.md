@@ -33,7 +33,7 @@
 새 앱을 추가할 때는 다른 폴더를 복사해 `index.html`의 앱 주소·이름·색과 `manifest.webmanifest`, `icons/`만 바꾸면 됩니다.
 
 ## 새 주보앱 (`jubo/`)
-다른 겉 앱과 달리 화면 전체가 `jubo/index.html` 한 파일에 들어 있습니다. 주보 제작은 지금처럼 `jubo-edit/`에서 합니다.
+다른 겉 앱과 달리 화면 전체가 `jubo/index.html` 한 파일에 들어 있습니다. 주보 제작앱(`jubo-edit/`)도 화면 전체가 `jubo-edit/index.html` 한 파일에 들어 있고, 두 앱 모두 Apps Script의 「주보연결」(`jubo/apps-script/주보연결.gs`)로 서버와 이야기합니다.
 
 | 파일 | 하는 일 |
 |---|---|
