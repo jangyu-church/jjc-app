@@ -443,7 +443,7 @@ const root = document.documentElement, main = $('#main'), app = $('#app');
 let AUTH = null, W = null, CFG = null, VOL = null, WEEKS = [], HINTS = {}, PV = '', FRESH = false;
 let tab = 'svc', dirty = {}, volDirty = {}, ad = { set: {}, del: {}, order: false };
 let saving = null, loading = null, timer = 0, retry = 0, note = '', bad = false;
-let YEAR = 0, ROT = null, VY = null, rotD = false, volD = false, C = null;      // 순번표 · 설정 화면에서 고친 것
+let YEAR = 0, ROT = null, VY = null, RB = null, VB = null, rotD = false, volD = false, C = null, CB = {};      // 순번표 · 설정 화면에서 고친 것
 const cache = new Map();                                                       // 이 창에서 열어 본 주보
 
 /* ── 작은 도구 ── */
@@ -516,6 +516,35 @@ const oldMsg = () => `새 제작앱을 쓰려면 구글 서버의 「주보연�
 /* ── 불러오기 ── */
 const adEmpty = () => !Object.keys(ad.set).length && !Object.keys(ad.del).length && !ad.order;
 const has = o => Object.keys(o).length > 0;
+/* 둘이 함께 고쳐도 둘 다 남게: 처음 받은 것(b)과 견주어 내가 바꾼 것(m)만 서버의 지금 것(n)에 얹음. 같은 칸이면 나중에 저장한 쪽 */
+const plain = o => !!o && typeof o === 'object' && !Array.isArray(o);
+const same = (a, b) => plain(a) || plain(b) ? [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].every(k => same((a || {})[k], (b || {})[k])) : JSON.stringify(a || '') === JSON.stringify(b || '');
+function merge3(b, m, n) {
+  if (same(m, b)) return n;
+  if (same(n, b)) return m;
+  if (plain(m) && plain(n)) {
+    const o = {}, keys = new Set([...Object.keys(n), ...Object.keys(m)]);
+    keys.forEach(k => { const v = merge3((b || {})[k], m[k], n[k]); if (v !== undefined) o[k] = v; });
+    return o;
+  }
+  if (Array.isArray(m) && Array.isArray(n)) { b = b || []; return m.filter(x => !b.includes(x) || n.includes(x)).concat(n.filter(x => !b.includes(x) && !m.includes(x))); }
+  return m;
+}
+function mergeRot(b, m, n) {
+  const at = (gs, k) => gs.find(g => g.name === k);
+  const renamed = x => { const ren = {}; x.groups.forEach(g => { if (at(b.groups, g.name)) return; const o = b.groups.find(y => !at(x.groups, y.name) && !ren[y.name] && same(y.names, g.names)); if (o) ren[o.name] = g.name; }); return ren; };   // 이름만 바꾼 명단은 같은 명단으로 봄
+  const as = (x, ren) => { const nm = k => ren[k] || k; return { ...x, groups: x.groups.map(g => ({ ...g, name: nm(g.name) })), rules: Object.fromEntries(SLOT.map(([k]) => [k, x.rules[k].map(nm)])) }; };
+  let ren = renamed(n); b = as(b, ren); m = as(m, ren);                          // 다른 분이 바꾼 이름
+  ren = renamed(m); b = as(b, ren); n = as(n, ren);                              // 내가 바꾼 이름
+  const dup = gs => new Set(gs.map(g => g.name)).size < gs.length, dict = gs => Object.fromEntries(gs.map(g => [g.name, g.names || []]));
+  let groups = m.groups;
+  if (!dup(m.groups) && !dup(n.groups)) {
+    const d = merge3(dict(b.groups), dict(m.groups), dict(n.groups));
+    groups = [...new Set(m.groups.concat(n.groups).map(g => g.name))].filter(k => d[k]).map(k => ({ ...(at(n.groups, k) || at(m.groups, k)), name: k, names: d[k] }));
+  }
+  const rules = Object.fromEntries(SLOT.map(([k]) => [k, m.rules[k].map((v, i) => same(v, b.rules[k][i]) ? n.rules[k][i] || '' : v)]));
+  return { ...n, groups, rules, rows: merge3(b.rows, m.rows, n.rows) };
+}
 const isDirty = () => has(dirty) || has(volDirty) || !adEmpty();
 const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && main.contains(a); };
 
@@ -658,7 +687,7 @@ function menu() {
 function route(first) {
   let t = location.hash.slice(1); if (!TABS[t] || (t === 'gift' && off('gifts'))) t = 'svc';
   if (t === tab && !first) return;
-  const go = () => { tab = t; if (!W) { menu(); return; } menu(); render(); status(); window.scrollTo(0, 0); show(); };
+  const go = () => { tab = t; if (!W) { menu(); return; } menu(); render(); status(); window.scrollTo(0, 0); show(); if (tab === 'rot' && ROT && !rotD && !volD) freshYear(); };
   if (C && tab === 'cfg' && t !== 'cfg') { ask('설정에서 고친 내용을 저장하지 않았습니다.\n그대로 나갈까요?', '저장 안 하고 나가기').then(y => { if (y) { C = null; go(); } else history.replaceState(null, '', '#cfg'); }); return; }
   go();
 }
@@ -809,13 +838,24 @@ const SLOT = [['am1', '1부 기도'], ['am2', '2부 기도'], ['pm', '오후 기
 const VF = [['guide1', '안내 1부'], ['guide2', '안내 2부'], ['off1', '헌금 1부'], ['off2', '헌금 2부'], ['clean', '청소'], ['kitchen', '주방'], ['car', '차량']];
 const sundays = y => { const out = []; for (let d = nextSun(y + '-01-01'); d.slice(0, 4) === String(y); d = addD(d, 7)) out.push(d); return out; };
 const wkOf = d => Math.floor((+d.slice(8) - 1) / 7);
+const fixRot = r => { r = r || {}; r.groups = r.groups || []; r.rules = r.rules || {}; r.rows = r.rows || {}; SLOT.forEach(([k]) => { const o = r.rules[k] || []; r.rules[k] = ['', '', '', '', ''].map((_, i) => o[i] || ''); }); return r; };
+function rotSet(r, v) { ROT = r; RB = copyOf(r); VY = v; VB = copyOf(v); }
+function rotDraw() { const at = $$('.tb', main).map(e => [e.scrollLeft, e.scrollTop]); redraw(); $$('.tb', main).forEach((e, i) => { if (at[i]) { e.scrollLeft = at[i][0]; e.scrollTop = at[i][1]; } }); }
+async function freshYear() {                                                    // 순번 화면에 다시 들어오면 그사이 다른 분이 고친 것을 받아 옴
+  const y = YEAR;
+  try {
+    const [r, v] = await Promise.all([call('rot', { y }), call('vol', { y })]);
+    if (YEAR !== y || !ROT || rotD || volD || tab !== 'rot' || typing()) return;
+    fixRot(r); if (same(r, RB) && same(v || {}, VB)) return;
+    rotSet(r, v || {}); rotDraw();
+  } catch (e) {}
+}
 async function loadYear(y) {
-  YEAR = y; ROT = VY = null; rotD = volD = false;
+  YEAR = y; ROT = VY = RB = VB = null; rotD = volD = false;
   try {
     const [r, v] = await Promise.all([call('rot', { y }), call('vol', { y })]);
     if (YEAR !== y) return;
-    r.groups = r.groups || []; r.rules = r.rules || {}; r.rows = r.rows || {}; SLOT.forEach(s => { r.rules[s[0]] = r.rules[s[0]] || ['', '', '', '', '']; });
-    ROT = r; VY = v || {};
+    rotSet(fixRot(r), v || {});
   } catch (e) { YEAR = 0; fail(e); if (tab === 'rot') main.innerHTML = `<div class="empty"><p>순번표를 불러오지 못했습니다.<br>${esc(e.message)}</p><button class="btn primary" type="button" data-rotgo>다시 열기</button></div>`; return; }
   if (tab === 'rot') render();
 }
@@ -865,14 +905,26 @@ function paste(kind) {
   if (!n) return toast('읽을 수 있는 줄이 없습니다');
   rotMark(kind === 'vol'); render(); toast(n + (kind === 'rot' ? '주' : '개월') + '를 불러왔습니다' + (miss ? ` · 못 읽은 줄 ${miss}개` : '') + '. 확인하고 저장해 주세요');
 }
+async function rotPut(y, vol) {                                                 // 저장 직전의 최신 표를 받아 내가 고친 칸만 얹어 저장. 다른 분이 고친 것이 있었으면 true
+  const mix = vol ? merge3 : mergeRot, sent = copyOf(vol ? VY : ROT), base = vol ? VB : RB;
+  const now = vol ? await call('vol', { y }) || {} : fixRot(await call('rot', { y })), data = copyOf(mix(base, sent, now));
+  await call(vol ? 'saveVol' : 'saveRot', { y, data });
+  if (YEAR === y && ROT) {
+    const cur = vol ? VY : ROT, more = !same(cur, sent);                         // 저장하는 동안 더 고친 것
+    if (typing()) { if (vol) VB = sent; else RB = sent; }                        // 쓰는 중이면 화면은 그대로 두고 다음에 합침
+    else if (vol) { VY = copyOf(mix(sent, cur, data)); VB = data; } else { ROT = copyOf(mix(sent, cur, data)); RB = data; }
+    if (vol) volD = more; else rotD = more;
+  }
+  return !same(now, base);
+}
 async function rotSave(b) {
-  b.disabled = true; b.textContent = '저장 중…'; const y = YEAR;
+  b.disabled = true; b.textContent = '저장 중…'; const y = YEAR; let other = false;
   try {
-    if (rotD) { await call('saveRot', { y, data: ROT }); rotD = false; }
-    if (volD) { await call('saveVol', { y, data: VY }); volD = false; if (VOL && VOL.ym.slice(0, 4) === String(y)) { VOL.data = { ...(VY[VOL.ym.slice(5)] || {}) }; } }
-    cache.clear(); toast('순번표를 저장했습니다'); if (W && !isDirty()) loadQuiet();
+    if (rotD) other = await rotPut(y);
+    if (volD) { other = await rotPut(y, true) || other; if (VOL && VOL.ym.slice(0, 4) === String(y)) { VOL.data = { ...(VY[VOL.ym.slice(5)] || {}) }; } }
+    cache.clear(); toast(other ? '저장했습니다. 그사이 다른 분이 고친 칸도 함께 남겼습니다' : '순번표를 저장했습니다'); if (W && !isDirty()) loadQuiet();
   } catch (e) { fail(e); toast('저장하지 못했습니다: ' + e.message); }
-  if (tab === 'rot') { const s = $('#rotS'); if (s) s.hidden = !(rotD || volD); b.disabled = false; b.textContent = '순번표 저장'; }
+  if (tab === 'rot') { if (other && !typing()) rotDraw(); b = $('[data-rotsave]') || b; const s = $('#rotS'); if (s) s.hidden = !(rotD || volD); b.disabled = false; b.textContent = '순번표 저장'; }
 }
 async function loadQuiet() { const d = W.date; try { const r = await call('load', { d }); if (W && W.date === d && !isDirty() && !saving && !loading) { take(r); frame(); if (tab !== 'rot' && tab !== 'cfg') redraw(); preview(); } } catch (e) {} }   // 새 순번을 지금 주보의 빈 칸에도 채움
 
@@ -895,16 +947,23 @@ function vCfg() {
     `<div class="float" id="cfgS"${C ? '' : ' hidden'}><span>저장하지 않은 설정이 있습니다</span><button class="btn primary" type="button" data-cfgsave>설정 저장</button></div>`;
 }
 function cfgEdit(el) {
-  const d = el.dataset, g = k => { C[k] = C[k] || copyOf(CFG[k] || {}); return C[k]; }; C = C || {};
+  const d = el.dataset, g = k => { if (!C[k]) { C[k] = copyOf(CFG[k] || {}); CB[k] = copyOf(C[k]); } return C[k]; }; if (!C) { C = {}; CB = {}; }
   if (d.cf) C[d.cf] = el.value; else if (d.cd) g('defaults')[d.cd] = el.value; else if (d.lb) g('labels')[d.lb] = el.value; else if (d.st) g('svcTime')[d.st] = el.value; else if (d.of) g('off')[d.of] = el.checked;
-  else if (d.cl) C[d.cl] = el.value.split(',').map(s => s.trim()).filter(Boolean);
+  else if (d.cl) { if (!CB[d.cl]) CB[d.cl] = copyOf(CFG[d.cl] || []); C[d.cl] = el.value.split(',').map(s => s.trim()).filter(Boolean); }
   $('#cfgS').hidden = false;
 }
 async function cfgSave(b) {
   const v = id => ($('#' + id) || {}).value || '', p = {}; [['pw1', '담임목사'], ['pw2', '부목사'], ['pw3', '행정간사']].forEach(x => { if (v(x[0])) p[x[1]] = v(x[0]); });
-  const data = { ...C }; if (v('vpw')) data.viewPw = v('vpw'); if (has(p)) data.pw = p;
+  const sent = copyOf(C || {}), data = { ...sent }, many = Object.keys(sent).filter(k => CB[k]); if (v('vpw')) data.viewPw = v('vpw'); if (has(p)) data.pw = p;
   b.disabled = true; b.textContent = '저장 중…';
-  try { CFG = await call('saveCfg', { data }); if (p[AUTH.role]) { AUTH.pw = p[AUTH.role]; set('jubo.auth', JSON.stringify(AUTH), TMP); } C = null; keepCache(); frame(); if (tab === 'cfg') render(); toast('설정을 저장했습니다'); preview(); }
+  try {
+    if (many.length) { const now = (await call('load', { d: W.date })).cfg; many.forEach(k => { data[k] = merge3(CB[k], sent[k], now[k] || (Array.isArray(sent[k]) ? [] : {})); }); }   // 묶음으로 저장되는 것은 최신 설정에 내가 고친 것만 얹음
+    CFG = await call('saveCfg', { data }); if (p[AUTH.role]) { AUTH.pw = p[AUTH.role]; set('jubo.auth', JSON.stringify(AUTH), TMP); } 
+    keepCache(); frame();
+    if (C && !same(C, sent)) { many.forEach(k => { CB[k] = sent[k]; }); toast('저장했습니다. 그사이 더 고친 것은 한 번 더 저장해 주세요'); b.disabled = false; b.textContent = '설정 저장'; }
+    else { C = null; if (tab === 'cfg') render(); toast('설정을 저장했습니다'); }
+    preview();
+  }
   catch (e) { fail(e); if (AUTH) toast('저장하지 못했습니다: ' + e.message); b.disabled = false; b.textContent = '설정 저장'; }
 }
 
@@ -1023,7 +1082,7 @@ document.addEventListener('click', async e => {
   else if (d.yr) { if ((rotD || volD) && !await ask('저장하지 않은 순번이 있습니다.\n저장하지 않고 연도를 바꿀까요?', '연도 바꾸기')) return; loadYear(YEAR + +d.yr); render(); }
   else if ('rotgo' in d) render();
   else if ('gadd' in d) { ROT.groups.push({ name: '명단' + (ROT.groups.length + 1), names: [] }); rotMark(); redraw(); }
-  else if (d.gdel) { if (await ask('「' + ROT.groups[+d.gdel].name + '」 명단을 지울까요?', '지우기')) { ROT.groups.splice(+d.gdel, 1); rotMark(); redraw(); } }
+  else if (d.gdel) { const g = ROT.groups[+d.gdel]; if (await ask('「' + g.name + '」 명단을 지울까요?', '지우기') && ROT.groups.includes(g)) { ROT.groups = ROT.groups.filter(x => x !== g); rotMark(); redraw(); } }
   else if (d.gen) { if (d.gen === '0' || await ask(YEAR + '년 순번표를 규칙대로 전부 다시 만듭니다.\n표에서 직접 고친 내용도 바뀝니다.', '다시 만들기')) { const y = window.scrollY; genRot(d.gen === '1'); window.scrollTo(0, y); } }
   else if (d.paste) paste(d.paste);
   else if ('rotsave' in d) rotSave(b);
