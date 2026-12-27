@@ -7,7 +7,7 @@
 | `board/` | 사역 메인 보드 | https://jangyu-church.github.io/jjc-app/board/ |
 | `word/` | 말씀 자료실 | https://jangyu-church.github.io/jjc-app/word/ |
 | `jubo/` | 모바일 주보 (교인용) | https://jangyu-church.github.io/jjc-app/jubo/ |
-| `jubo-new/` | 모바일 주보 새 판 (시험 주소) | https://jangyu-church.github.io/jjc-app/jubo-new/ |
+| `jubo-new/` | 새 주보앱을 시험하던 주소. 열면 `jubo/`로 넘어감 | https://jangyu-church.github.io/jjc-app/jubo-new/ |
 | `jubo-edit/` | 주보 제작 (담임목사·부목사·행정간사) | https://jangyu-church.github.io/jjc-app/jubo-edit/ |
 | `smart/` | 스마트목회 (교회 일정 공유) | https://jangyu-church.github.io/jjc-app/smart/ |
 | `check/` | 목회 일정 점검판 | https://jangyu-church.github.io/jjc-app/check/ |
@@ -32,16 +32,16 @@
 
 새 앱을 추가할 때는 다른 폴더를 복사해 `index.html`의 앱 주소·이름·색과 `manifest.webmanifest`, `icons/`만 바꾸면 됩니다.
 
-## 새 주보앱 (`jubo-new/`)
-다른 겉 앱과 달리 화면 전체가 `jubo-new/index.html` 한 파일에 들어 있습니다. 주보 제작은 지금처럼 `jubo-edit/`에서 합니다.
+## 새 주보앱 (`jubo/`)
+다른 겉 앱과 달리 화면 전체가 `jubo/index.html` 한 파일에 들어 있습니다. 주보 제작은 지금처럼 `jubo-edit/`에서 합니다.
 
 | 파일 | 하는 일 |
 |---|---|
-| `jubo-new/index.html` | 화면과 동작. 색은 교인앱(`gyoin/app.css`)과 같은 값이고, 글자 크기·밝기·색 설정도 교인앱과 함께 씁니다 |
+| `jubo/index.html` | 화면과 동작. 색은 교인앱(`gyoin/app.css`)과 같은 값이고, 글자 크기·밝기·색 설정도 교인앱과 함께 씁니다 |
 | `jubo-data/` | 공개된 주보의 저장본. 자동으로 채워지므로 손대지 않습니다 |
 | `tools/jubo-snapshot.mjs` | 구글 서버에서 주보를 받아 `jubo-data/`에 저장. 예물 명단·감사 제목·비밀번호는 저장하지 않습니다 |
 | `.github/workflows/jubo-data.yml` | 위 일을 30분마다(주일 오전 6시~오후 3시는 10분마다) 실행 |
-| `jubo-new/apps-script/주보연결.gs` | 구글 서버에 한 번 붙여 넣는 코드. 넣으면 고친 내용이 바로 보이고 예물 명단이 새 앱 안에서 열립니다 |
+| `jubo/apps-script/주보연결.gs` | 구글 서버에 한 번 붙여 넣는 코드. 넣으면 고친 내용이 바로 보이고 예물 명단이 새 앱 안에서 열립니다 |
 | `shared/church/` | 교회 그림 (휴대폰용으로 줄인 것, 카카오톡 미리보기용) |
 
-**정식으로 바꾸기**: `jubo-new/`의 내용을 `jubo/`에 덮어쓰면 됩니다. 주소가 그대로라 이미 설치한 교인도 따로 할 일이 없습니다.
+**예전 주보앱**: 2026년 12월 27일에 새 앱으로 바꿨습니다. 예전 파일은 저장 기록 `2e16f53`의 `jubo/`에 그대로 있어, 되돌리려면 그 폴더를 꺼내 덮어쓰면 됩니다.
