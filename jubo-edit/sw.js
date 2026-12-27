@@ -13,9 +13,11 @@ self.addEventListener('activate', e => {      // 예전 제작앱(jjc-jubo-edit-
 
 /* 새 판을 스스로 확인하는 화면은 대답을 하고, 대답이 없는 옛 화면만 새로 엽니다(적던 것이 있으면 브라우저가 먼저 묻습니다) */
 const old_ = () => self.clients.matchAll({ type: 'window' }).then(cs => cs.filter(c => c.url.startsWith(self.registration.scope)).forEach(c => {
-  const m = new MessageChannel(), t = setTimeout(() => { c.navigate(c.url).catch(() => {}); }, 2500);
-  m.port1.onmessage = () => clearTimeout(t);
-  c.postMessage({ hello: 1 }, [m.port2]);
+  let n = 0;                                   // 막 열리는 중인 화면은 물음을 놓칠 수 있으므로 여러 번 물음
+  const t = setInterval(async () => {
+    if (++n > 6) { clearInterval(t); return void (await self.clients.get(c.id) && c.navigate(c.url).catch(() => {})); }
+    const m = new MessageChannel(); m.port1.onmessage = () => clearInterval(t); c.postMessage({ hello: 1 }, [m.port2]);
+  }, 500);
 }));
 
 self.addEventListener('message', e => {        // 화면이 알려 준 그림 · 글꼴 중 아직 없는 것만 저장
