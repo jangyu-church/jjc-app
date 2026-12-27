@@ -149,21 +149,25 @@ ul,ol{list-style:none}
 .svc-h p{margin-top:.125rem;color:var(--muted);font-size:1rem}
 .live{flex:none;display:flex;align-items:center;gap:.375rem;min-height:2.75rem;padding:0 1rem 0 .75rem;border-radius:99px;background:var(--tint);color:var(--brand-deep);font-weight:700;font-size:1rem;text-decoration:none;white-space:nowrap}
 .live .i{width:1.25rem;height:1.25rem}
-.o{display:flex;align-items:baseline;gap:.5rem;padding:.625rem 0;font-size:1.125rem;line-height:1.4}
-.o b{flex:none;font-weight:700}
-.o .d{min-width:0;color:var(--brand-deep);font-weight:600}
-.o i{flex:1;min-width:.75rem;border-bottom:2px dotted var(--line);transform:translateY(-.25rem)}
-.o em{flex:none;max-width:50%;font-style:normal;color:var(--muted);font-size:1.0625rem;text-align:right}
+/* 종이 주보처럼 세 칸: 순서(왼쪽) · 내용(정확히 가운데) · 맡은 분(오른쪽) */
+.nb{white-space:nowrap}
+.ord{--sd:5.75rem;margin-top:1rem}
+.o{position:relative;display:grid;grid-template-columns:var(--sd) minmax(0,1fr) var(--sd);align-items:center;column-gap:.375rem;min-height:3.25rem;padding:.625rem 0;line-height:1.35;border-top:1px solid var(--line)}
+.o b{font-size:1.0625rem;font-weight:700;white-space:nowrap}
+.o .d{grid-column:2;text-align:center;font-size:1.125rem;font-weight:700;letter-spacing:-.02em;color:var(--brand-deep);text-wrap:balance}
+.o .d small{display:block;font-size:.9375rem;font-weight:500;letter-spacing:-.01em;color:var(--muted)}
+.o em{grid-column:3;font-style:normal;font-size:1rem;color:var(--muted);text-align:right}
 .o em.who{color:var(--ink);font-weight:600}
-.o .up{color:var(--brand-deep);font-size:.6875rem;margin-left:.25rem;vertical-align:.1875rem}
-.ser{margin:.5rem 0;padding:1rem 1.125rem 1.125rem;border-radius:var(--r);background:var(--field)}
-.ser dt{font-size:1rem;font-weight:600;color:var(--muted)}
-.ser dd{font-size:1.125rem;font-weight:700}
-.ser dd small{font-size:1rem;font-weight:500;color:var(--muted);white-space:nowrap}
-.ser dd+dt{margin-top:.75rem}
-.ser .ti{font-size:1.5rem;font-weight:800;line-height:1.32;letter-spacing:-.03em;color:var(--brand-deep);text-wrap:balance}
-.ser .by{margin-top:.25rem;font-size:1.0625rem;font-weight:600}
-.ser .st{font-size:1rem;font-weight:600;color:var(--muted)}
+.o .up{position:absolute;left:-.8125rem;top:50%;transform:translateY(-50%);font-size:.5625rem;color:var(--brand-deep)}   /* 일어서는 표는 줄 바깥에 두어 글줄이 가지런하게 */
+.ser{padding:1.375rem 1rem 1.5rem;border-radius:var(--r);background:var(--tint);text-align:center}
+.ser p{font-size:1rem;font-weight:700;color:var(--muted)}
+.ser strong{display:block;margin:.375rem 0 .5rem;font-size:1.625rem;font-weight:800;line-height:1.35;letter-spacing:-.035em;color:var(--brand-deep);text-wrap:balance}
+.ser .st{margin:-.25rem 0 .5rem;font-weight:600}
+.ser .by{font-size:1.0625rem;color:var(--ink)}
+.o+.sw{border-top:1px solid var(--line);padding-top:.75rem}.sw{padding-bottom:.75rem}
+@media (max-width:599px){:root[data-size=xl] .ord{--sd:5.25rem}:root[data-size=xl] .o b,:root[data-size=xl] .o .d{font-size:1rem}:root[data-size=xl] .o em{font-size:.9375rem}}
+@media (max-width:359px){.ord{--sd:5.125rem}.o b,.o .d{font-size:1rem}.o em{font-size:.9375rem}
+  :root[data-size=xl] .o{grid-template-columns:1fr auto}:root[data-size=xl] .o .d{grid-column:1/-1;grid-row:2}:root[data-size=xl] .o em{grid-column:2}}
 .hint{margin-top:.625rem;font-size:.9375rem;color:var(--muted);line-height:1.5}
 .verse{padding:1.125rem 1.125rem 1.25rem;border-radius:var(--r);background:var(--notice-bg);color:var(--notice-ink)}
 .verse+.verse{margin-top:.625rem}
@@ -459,12 +463,16 @@ function cover(list) {
   if (cur.verse.length || list[0].verse.length) h += '<button class="go-word' + (has ? '' : ' only') + '" type="button" data-verse>오늘의 말씀</button>';
   $('#cv').innerHTML = h + '</div>';
 }
+function line(name, mid, who, up) {
+  who = txt(who);
+  return '<li class="o"><b>' + (up ? '<span class="up" aria-label="일어서서">▲</span>' : '') + esc(name) + '</b>' + (mid ? '<span class="d">' + mid + '</span>' : '') +
+    (who ? '<em' + (/^(다 같이|인도자|찬양대)$/.test(who) ? '' : ' class="who"') + '>' + esc(who) + '</em>' : '') + '</li>';
+}
 function row(o) {
   if (!o) return '';
-  if (Array.isArray(o)) return '<li class="o"><b>' + esc(o[0]) + (o[3] ? '<span class="up" aria-label="일어서서">▲</span>' : '') + '</b>' + (txt(o[1]) ? '<span class="d">' + esc(txt(o[1])) + '</span>' : '') + '<i></i>' +
-    (txt(o[2]) ? '<em' + (/^(다 같이|인도자|찬양대)$/.test(txt(o[2])) ? '' : ' class="who"') + '>' + esc(txt(o[2])) + '</em>' : '') + '</li>';
-  return '<li><dl class="ser"><dt>성경봉독 · ' + o.by + '</dt><dd>' + (esc(txt(o.read)) || '-') + (txt(o.page) ? ' <small>' + esc(page(o.page)) + '</small>' : '') + '</dd>' +
-    '<dt>말씀증언</dt><dd>' + (txt(o.title) ? '<div class="ti">' + esc(txt(o.title)) + '</div>' : '') + (txt(o.sub) ? '<div class="st">' + esc(txt(o.sub)) + '</div>' : '') + (txt(o.who) ? '<div class="by">' + esc(txt(o.who)) + '</div>' : '') + '</dd></dl></li>';
+  if (Array.isArray(o)) return line(o[0], esc(txt(o[1])), o[2], o[3]);
+  return line('성경봉독', esc(txt(o.read)) + (txt(o.page) ? '<small>' + esc(page(o.page)) + '</small>' : ''), o.by) +
+    '<li class="sw"><div class="ser"><p>말씀증언</p>' + (txt(o.title) ? '<strong>' + esc(txt(o.title)) + '</strong>' : '') + (txt(o.sub) ? '<p class="st">' + esc(txt(o.sub)) + '</p>' : '') + (txt(o.who) ? '<p class="by">' + esc(txt(o.who)) + '</p>' : '') + '</div></li>';
 }
 function verseBox(v, label) { return '<div class="verse"><b>' + (label ? label + ' · ' : '') + esc(v.r) + '</b>' + (v.t ? '<p>' + esc(v.t) + '</p>' : '') + '</div>'; }
 function tile(to, icon, name, desc) { return '<a class="tile" href="#' + to + '"><span class="ic">' + ic(icon) + '</span><span class="tx"><span class="nm">' + esc(name) + '</span><span class="ds">' + esc(desc) + '</span></span>' + ic('go') + '</a>'; }
@@ -477,8 +485,8 @@ function vWorship(list) {
   if (D.preview) h += '<div class="band"><span><b>미리보기</b>아직 교인에게 공개하지 않은 주보입니다</span></div>';
   else if (latest && latest.week.date > w.date) h += '<div class="band"><span><b>' + md(w.date) + ' 주보를 보고 있어요</b></span><button type="button" data-week="' + latest.week.date + '">이번 주로</button></div>';
   if (list.length > 1) h += '<div class="seg svc-tabs" role="group" aria-label="예배 고르기">' + list.map(function (x) { return '<button type="button" data-svc="' + x.id + '"' + (x === s ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.tab) + '</button>'; }).join('') + '</div>';
-  h += '<div class="svc-h"><div><h2>' + esc(s.name) + '</h2><p>' + (s.day ? md(addDays(w.date, s.day)) + ' ' : '') + esc(s.time) + (txt(s.lead) ? ' · 인도 ' + esc(txt(s.lead)) : '') + '</p></div>' +
-    (yt(s.live) ? '<a class="live" href="' + esc(yt(s.live)) + '" target="_blank" rel="noopener">' + ic('play') + '유튜브</a>' : '') + '</div><ul>' + s.list.map(row).join('') + '</ul>';
+  h += '<div class="svc-h"><div><h2>' + esc(s.name) + '</h2><p>' + (s.day ? md(addDays(w.date, s.day)) + ' ' : '') + esc(s.time) + (txt(s.lead) ? ' · <span class="nb">인도 ' + esc(txt(s.lead)) + '</span>' : '') + '</p></div>' +
+    (yt(s.live) ? '<a class="live" href="' + esc(yt(s.live)) + '" target="_blank" rel="noopener">' + ic('play') + '유튜브</a>' : '') + '</div><ul class="ord">' + s.list.map(row).join('') + '</ul>';
   if (s.stand) h += '<p class="hint"><span aria-hidden="true">▲</span> 표에는 일어나 주세요. 몸이 불편한 분은 그대로 앉아 계셔도 됩니다.</p>';
   if (s.verse.length) h += sec('오늘의 말씀', s.verse.map(function (v) { return verseBox(v); }).join(''), 'verse');
   h += '<div id="insSlot">' + installBand() + '</div>';
