@@ -136,6 +136,11 @@ ul,ol{list-style:none}
 .act .pub.on{background:var(--hero-fill);border-color:var(--hero-line);color:var(--hero-ink,#fff)}
 .dot{flex:none;width:.625rem;height:.625rem;border-radius:50%;background:#F0A92B}.on>.dot,.dot.on{background:#4CD08D}
 .mv{display:none}
+.s-art{position:relative;overflow:hidden;background:#A9CBE6}.s-art img{display:block;width:100%;object-fit:cover}
+.s-foot{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;align-items:center;gap:.5rem;height:4rem;padding:0 1.25rem;color:#231021}
+.s-foot strong{font-size:1.1875rem;font-weight:700;white-space:nowrap}.s-foot span{flex:1;min-width:0;overflow:hidden;font-size:.9375rem;font-weight:600;white-space:nowrap}
+.s-foot button{flex:none;display:flex;align-items:center;justify-content:center;gap:.375rem;width:2.5rem;height:2.5rem;border:0;border-radius:99px;background:rgba(255,255,255,.94);color:#231021;padding:0;font-size:.9375rem;font-weight:700;white-space:nowrap}
+.s-foot .set{width:auto;padding:0 .875rem 0 .75rem}.s-foot .i{width:1.25rem;height:1.25rem}
 
 /* ===== 휴대폰 머리띠 ===== */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.125rem;height:calc(3.5rem + env(safe-area-inset-top));padding:env(safe-area-inset-top) .5rem 0;background:var(--banner,var(--hero));color:var(--hero-ink,#fff)}
@@ -325,24 +330,23 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
   .login .art{height:100vh;position:sticky;top:0}
   .gate{flex:0 0 clamp(24rem,36vw,32rem);display:flex;flex-direction:column;justify-content:center;padding:2rem 3rem}
   .gate .disc{width:20rem;height:20rem;right:-8rem;top:-6rem}.gate h1{font-size:2.5rem;margin-bottom:1.75rem}
-  .app{--side:17rem;--pv:0rem;padding-left:var(--side);padding-right:var(--pv)}
+  :root{--side:clamp(24rem,36vw,34rem);--pv:0rem}
+  .app{padding-left:var(--side);padding-right:var(--pv)}
   .top,.tabbar{display:none}
   .side{position:fixed;left:0;top:0;bottom:0;width:var(--side);display:flex;flex-direction:column;background:var(--banner,var(--hero));color:var(--hero-ink,#fff);overflow-y:auto;scrollbar-width:none}
-  .s-art{flex:0 1 auto;aspect-ratio:1/1.2;min-height:6rem;background:#A9CBE6 url(../shared/church/church-720.webp) 53% 0/cover}
-  .cv{flex:none;padding:.625rem 1.125rem 1rem;background:none}
-  .cv .disc{display:none}
-  @media (min-height:760px){.cv{flex:1 0 auto}.cv .disc{display:block;width:13rem;height:13rem;right:-3.75rem;top:auto;bottom:-1rem}}
+  .s-art{flex:1 1 0;min-height:12rem}
+  .s-art img{position:absolute;inset:0;height:100%;object-position:52% min(0px,calc(100% + var(--side)*.078))}      /* 주보앱과 같은 자리: 십자가도 건물 바닥도 잘리지 않게 */
+  .cv{flex:none;padding:1rem 2rem 1.75rem;background:none}
+  .cv .disc{width:14rem;height:14rem;right:-6.25rem;top:-4rem}
   .mv{display:flex;align-items:center;margin:0 0 .125rem -.625rem}.mv+.wk{display:none}
   .mv .rb{width:2.25rem;height:2.25rem}.mv .rb:hover,.mv .tw:hover{background:var(--hero-fill)}.mv .tw{height:2.25rem;border-radius:.625rem;font-size:1.0625rem;padding:0 .375rem}.mv .rb .i{width:1.25rem;height:1.25rem}
-  .cv h2{font-size:1.375rem;max-width:100%}.cv h2 small{font-size:.9375rem;color:var(--hero-dim);font-weight:600}.cv .ss{display:none}
-  .act{margin-top:.75rem}.act button{min-height:2.75rem;border-radius:.875rem}.act [data-pv]{display:none}
+  .cv h2{font-size:2.25rem;line-height:1.15;max-width:calc(100% - 5.5rem)}.cv h2 small{font-size:1.1875rem;line-height:1.35;margin-top:.25rem}.cv .ss{display:none}
+  .act{margin-top:1rem}.act [data-pv]{display:none}
   /* 메뉴는 폰과 같은 모양으로 늘 아래, 색 상자는 늘 위. 내용은 그 사이로만 지나감 (교적앱 PC판과 같은 짜임새) */
   .side{z-index:17}
   .nav{position:fixed;left:var(--side);right:var(--pv);bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.25rem;align-items:center;height:4.5rem;padding:0 max(.625rem,calc((100vw - var(--side) - var(--pv) - 46rem)/2));background:var(--bg);border-top:1px solid var(--line)}
   .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;height:3.625rem;border-radius:1rem;text-decoration:none;color:var(--muted);font-size:.875rem;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
   .nav a:not(.on):hover{background:var(--field)}.nav a.on{background:var(--brand);color:var(--brand-ink);font-weight:700}
-  .s-foot{position:relative;display:flex;align-items:center;gap:.25rem;margin-top:auto;padding:.75rem .75rem .875rem 1.375rem;color:var(--hero-dim);font-size:.9375rem}
-  .s-foot span{flex:1}.s-foot button{display:grid;place-items:center;width:2.5rem;height:2.5rem;border:0;border-radius:50%;background:none;color:inherit;padding:0}.s-foot button:hover{background:var(--hero-fill)}.s-foot .i{width:1.25rem;height:1.25rem}
   html{scroll-padding-bottom:5.5rem}
   .bar{position:sticky;top:0;z-index:16;display:flex!important;height:4.75rem;max-width:52rem;padding:0 1.5rem;color:var(--hero-ink,#fff);background:var(--hero);box-shadow:0 0 0 100vmax var(--hero);clip-path:inset(0 -100vmax)}
   .bar .st{color:var(--hero-dim)}.bar .st.bad{flex:0 1 auto;margin-left:auto;padding:.25rem .75rem;border-radius:.75rem;background:#fff;color:#B3241B;font-weight:700}
@@ -351,16 +355,32 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
   main{max-width:52rem;padding:0 1.5rem 7rem}.jump:is(:empty,.many)+main{padding-top:1rem}
   .box{scroll-margin-top:calc(4.75rem + var(--jh,3.25rem))}
   .float{bottom:5.5rem}
-  .toast{left:calc(50% + 8.5rem)}
+  .toast{left:calc(50% + (var(--side) - var(--pv))/2)}
   .pv.open{inset:0 0 0 auto;width:var(--pv);border-left:1px solid var(--line);background:var(--soft)}
-  .app.pvon{--pv:min(25rem,32vw)}
   .pv-h{padding:1rem 1rem .75rem 1.25rem}.pv .x{background:none}.pv .x:hover{background:var(--press)}
   .ph{flex:1;margin:0 1.25rem 1.25rem;border-radius:2rem;border:.4375rem solid #1D1420;background:#1D1420}
   .ph iframe{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;background:var(--bg);border-radius:1.5rem}
 }
-@media (min-width:960px) and (max-width:1179px){.app.pvon{--pv:20rem}.app.pvon .bar .st{display:none}}
-@media (min-width:1500px){.app{--side:19rem}.app.pvon{--pv:27rem}}
-@media (min-width:960px) and (max-height:700px){.s-art{aspect-ratio:1/1}}
+@media (min-width:960px) and (max-width:1199px){:root{--side:clamp(17rem,32vw,24rem)}#who{display:none}.s-foot{gap:.375rem;padding:0 .875rem}.s-foot strong{flex:1;font-size:1.0625rem}#app:is([data-tab=rot],[data-tab=cfg],[data-tab=print]) .bar [data-save].ok{display:none}:root[data-size=xl] .cv h2{font-size:1.625rem;max-width:calc(100% - 3.5rem)}:root[data-size=xl] .cv .disc{width:9.5rem;height:9.5rem;right:-4.5rem}}
+@media (min-width:960px){:root[data-size=xl] #who{visibility:hidden}}
+@media (min-width:1200px) and (max-height:799px){:root{--side:clamp(23rem,31vw,28rem)}}
+/* 미리보기를 옆에 띄우면 왼쪽을 조금 좁혀 쓰는 자리를 남김. 창이 좁으면 왼쪽을 잠시 접음 */
+@media (min-width:960px){:root:has(.app.pvon){--side:clamp(20rem,27vw,30rem);--pv:clamp(18rem,25vw,27rem)}}
+@media (min-width:960px) and (max-width:1179px){:root:has(.app.pvon){--side:0rem;--pv:20rem}.app.pvon .side>:not(.nav){display:none}.app.pvon .bar .st:not(.bad){display:none}}
+@media (min-width:960px) and (max-width:1499px){.cv{padding-left:1.5rem;padding-right:1.5rem}.cv h2{font-size:1.875rem;max-width:calc(100% - 4.5rem)}.cv .disc{width:11rem;height:11rem;right:-4.5rem;top:-3.25rem}}
+@media (min-width:960px) and (max-height:799px){.cv{padding-top:.5rem;padding-bottom:1.125rem}.cv h2{font-size:1.75rem}.act{margin-top:.75rem}.act button{min-height:3rem}}
+/* ===== PC에서 창을 세로로 길게 쓸 때(마우스를 쓰는 기기만, 폰은 그대로): 맨 위에 교회 전경. 올리면 전경만 사라지고 색 상자와 머리 · 주일 단추는 남음 ===== */
+@media (max-width:959px) and (hover:hover) and (pointer:fine){
+  .app[data-tab=svc]{display:flex;flex-direction:column;position:relative}.app[data-tab=svc] .side{display:contents}
+  .app[data-tab=svc] :is(.s-art,.s-foot){display:block}.app[data-tab=svc] .s-foot{display:flex}
+  .s-art{flex:none;height:min(77vw,50vh)}.s-art img{height:100%;object-position:50% max(100%,min(0px,calc(4.25rem - 14.3vw)))}
+  .top{order:1}.cv{order:2}.col{order:3}
+  :root[data-size=xl] .act{flex-wrap:nowrap}:root[data-size=xl] .act button{flex:0 1 auto}:root[data-size=xl] .act .pub{flex:1}
+}
+@media (max-width:959px) and (min-height:640px) and (hover:hover) and (pointer:fine){
+  .cv{position:sticky;top:3.5rem;z-index:16}
+  .app[data-tab=svc] .jump{top:calc(3.5rem + var(--ch,12rem))}.app[data-tab=svc] .box{scroll-margin-top:calc(3.5rem + var(--ch,12rem) + var(--jh,3.75rem))}
+}
 
 #app:is([data-tab=rot],[data-tab=cfg],[data-tab=print]) .bar .st:not(.bad){visibility:hidden}
 #app:is([data-tab=rot],[data-tab=cfg],[data-tab=print]) .bar [data-save].ok{visibility:hidden}
@@ -494,10 +514,10 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
   <header class="top"><button class="rb" type="button" data-move="-7" aria-label="지난주"><svg class="i"><use href="#i-prev"/></svg></button><button class="tw" type="button" data-open="weekM"><b id="topW"></b><svg class="i"><use href="#i-down"/></svg></button><button class="rb" type="button" data-move="7" aria-label="다음 주"><svg class="i"><use href="#i-go"/></svg></button><span class="sp"></span><button class="sv" type="button" data-save></button></header>
   <!-- PC: 왼쪽 기둥 / 휴대폰: 예배 순서 메뉴의 머리 -->
   <aside class="side">
-    <div class="s-art" aria-hidden="true"></div>
+    <picture class="s-art" aria-hidden="true"><source type="image/avif" srcset="../shared/church/church-720.avif 720w, ../shared/church/church.avif 1024w" sizes="(min-width:960px) 45vw, 100vw"><img src="../shared/church/church-720.webp" srcset="../shared/church/church-720.webp 720w, ../shared/church/church.webp 1024w" sizes="(min-width:960px) 45vw, 100vw" width="1024" height="861" alt="" loading="lazy" decoding="async"></picture>
     <div class="cv"><svg class="disc" aria-hidden="true"><use href="#logo"/></svg><div id="cv"></div></div>
     <nav class="nav" id="nav" aria-label="제작 메뉴"></nav>
-    <div class="s-foot"><span id="who"></span><button type="button" data-open="setM" aria-label="화면 설정" title="화면 설정"><svg class="i"><use href="#i-tune"/></svg></button><button type="button" data-logout aria-label="나가기" title="나가기"><svg class="i"><use href="#i-out"/></svg></button></div>
+    <div class="s-foot"><strong>장유중앙교회</strong><span id="who"></span><button class="set" type="button" data-open="setM" aria-label="화면 설정"><svg class="i"><use href="#i-tune"/></svg>설정</button><button type="button" data-logout aria-label="나가기" title="나가기"><svg class="i"><use href="#i-out"/></svg></button></div>
   </aside>
   <div class="col">
     <div class="bar" id="bar"><h1 id="ttl"></h1><button class="hb" id="hlp" type="button" data-open="helpM" hidden><svg class="i"><use href="#i-help"/></svg>그림 설명서</button><p class="st" id="st" role="status"></p><button class="btn" type="button" data-pv><svg class="i"><use href="#i-eye"/></svg>미리보기</button><button class="btn primary sv" type="button" data-save></button></div>
@@ -1097,6 +1117,7 @@ function blankNow() { const b = $('#blank'); if (!b) return; const o = b.open; b
 function grow(e) { if (e.tagName !== 'TEXTAREA') return; e.style.height = 'auto'; e.style.height = Math.max(e.scrollHeight + 2, 0) + 'px'; }
 const jumpH = () => root.style.setProperty('--jh', $('#jump').classList.contains('many') ? '0px' : $('#jump').offsetHeight + 'px');
 window.addEventListener('resize', jumpH);
+if (window.ResizeObserver) new ResizeObserver(() => root.style.setProperty('--ch', Math.floor($('.cv').offsetHeight) + 'px')).observe($('.cv'));      // 붙어 있는 색 상자 높이만큼 아래에 단추 줄을 붙임
 function spy() {
   const js = $$('#jump button'); if (!js.length) return; const line = $('#jump').getBoundingClientRect().bottom + 40; let cur = js[0];
   js.forEach(b => { const s = document.getElementById(b.dataset.jump); if (s && s.getBoundingClientRect().top <= line) cur = b; });
