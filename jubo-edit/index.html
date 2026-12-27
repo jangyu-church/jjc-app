@@ -328,27 +328,30 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
   .app{--side:17rem;--pv:0rem;padding-left:var(--side);padding-right:var(--pv)}
   .top,.tabbar{display:none}
   .side{position:fixed;left:0;top:0;bottom:0;width:var(--side);display:flex;flex-direction:column;background:var(--banner,var(--hero));color:var(--hero-ink,#fff);overflow-y:auto;scrollbar-width:none}
-  .s-art{flex:0 1 11rem;min-height:4rem;background:#A9CBE6 url(../shared/church/church-720.webp) 60% 0/cover}
+  .s-art{flex:0 1 auto;aspect-ratio:1/1.2;min-height:6rem;background:#A9CBE6 url(../shared/church/church-720.webp) 53% 0/cover}
   .cv{flex:none;padding:.625rem 1.125rem 1rem;background:none}
   .cv .disc{display:none}
+  @media (min-height:760px){.cv{flex:1 0 auto}.cv .disc{display:block;width:13rem;height:13rem;right:-3.75rem;top:auto;bottom:-1rem}}
   .mv{display:flex;align-items:center;margin:0 0 .125rem -.625rem}.mv+.wk{display:none}
   .mv .rb{width:2.25rem;height:2.25rem}.mv .rb:hover,.mv .tw:hover{background:var(--hero-fill)}.mv .tw{height:2.25rem;border-radius:.625rem;font-size:1.0625rem;padding:0 .375rem}.mv .rb .i{width:1.25rem;height:1.25rem}
   .cv h2{font-size:1.375rem;max-width:100%}.cv h2 small{font-size:.9375rem;color:var(--hero-dim);font-weight:600}.cv .ss{display:none}
   .act{margin-top:.75rem}.act button{min-height:2.75rem;border-radius:.875rem}.act [data-pv]{display:none}
-  .nav{flex:none;display:grid;gap:.125rem;padding:.25rem .625rem}
-  .nav a{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;padding:0 .75rem;border-radius:.875rem;text-decoration:none;color:var(--hero-dim);font-weight:600}
-  .nav a:hover{background:var(--hero-fill)}.nav a.on{background:#fff;color:#231021;font-weight:800}
-  .nav hr{border:0;border-top:1px solid var(--hero-line);margin:.375rem .75rem}
-  .nav .i{width:1.375rem;height:1.375rem}
-  .s-foot{display:flex;align-items:center;gap:.25rem;margin-top:auto;padding:.75rem .75rem .875rem 1.375rem;color:var(--hero-dim);font-size:.9375rem}
+  /* 메뉴는 폰과 같은 모양으로 늘 아래, 색 상자는 늘 위. 내용은 그 사이로만 지나감 (교적앱 PC판과 같은 짜임새) */
+  .side{z-index:17}
+  .nav{position:fixed;left:var(--side);right:var(--pv);bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.25rem;align-items:center;height:4.5rem;padding:0 max(.625rem,calc((100vw - var(--side) - var(--pv) - 46rem)/2));background:var(--bg);border-top:1px solid var(--line)}
+  .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;height:3.625rem;border-radius:1rem;text-decoration:none;color:var(--muted);font-size:.875rem;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+  .nav a:not(.on):hover{background:var(--field)}.nav a.on{background:var(--brand);color:var(--brand-ink);font-weight:700}
+  .s-foot{position:relative;display:flex;align-items:center;gap:.25rem;margin-top:auto;padding:.75rem .75rem .875rem 1.375rem;color:var(--hero-dim);font-size:.9375rem}
   .s-foot span{flex:1}.s-foot button{display:grid;place-items:center;width:2.5rem;height:2.5rem;border:0;border-radius:50%;background:none;color:inherit;padding:0}.s-foot button:hover{background:var(--hero-fill)}.s-foot .i{width:1.25rem;height:1.25rem}
-  .bar{position:sticky;top:0;z-index:16;display:flex!important;max-width:52rem;padding:1rem 1.5rem .5rem;background:var(--field)}
-  .bar .btn{display:inline-flex}.bar .sv.ok{background:none;color:var(--muted);padding:0 .25rem}
-  .jump{top:4.375rem;max-width:52rem;padding:.25rem 1.5rem .75rem}.jump button{min-height:2.25rem}.jump button:hover{color:var(--ink)}
-  main{max-width:52rem;padding:0 1.5rem 4rem}
+  html{scroll-padding-bottom:5.5rem}
+  .bar{position:sticky;top:0;z-index:16;display:flex!important;height:4.75rem;max-width:52rem;padding:0 1.5rem;color:var(--hero-ink,#fff);background:var(--hero);box-shadow:0 0 0 100vmax var(--hero);clip-path:inset(0 -100vmax)}
+  .bar .st{color:var(--hero-dim)}.bar .st.bad{flex:0 1 auto;margin-left:auto;padding:.25rem .75rem;border-radius:.75rem;background:#fff;color:#B3241B;font-weight:700}
+  .bar .btn{display:inline-flex;border:1.5px solid var(--hero-line);background:var(--hero-fill);color:inherit}.bar .btn.primary{border:0;background:#fff;color:#231021}.bar .btn.sv.ok{background:none;color:var(--hero-dim);padding:0 .25rem}
+  .jump{top:4.75rem;max-width:52rem;padding:.75rem 1.5rem}.jump button{min-height:2.25rem}.jump button:hover{color:var(--ink)}
+  main{max-width:52rem;padding:0 1.5rem 7rem}.jump:is(:empty,.many)+main{padding-top:1rem}
   .box{scroll-margin-top:calc(4.75rem + var(--jh,3.25rem))}
-  .float{bottom:1.25rem}
-  .toast{bottom:2rem}
+  .float{bottom:5.5rem}
+  .toast{left:calc(50% + 8.5rem)}
   .pv.open{inset:0 0 0 auto;width:var(--pv);border-left:1px solid var(--line);background:var(--soft)}
   .app.pvon{--pv:min(25rem,32vw)}
   .pv-h{padding:1rem 1rem .75rem 1.25rem}.pv .x{background:none}.pv .x:hover{background:var(--press)}
@@ -356,8 +359,8 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
   .ph iframe{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;background:var(--bg);border-radius:1.5rem}
 }
 @media (min-width:960px) and (max-width:1179px){.app.pvon{--pv:20rem}.app.pvon .bar .st{display:none}}
-@media (min-width:1500px){.app{--side:19rem}.s-art{flex-basis:13rem}.app.pvon{--pv:27rem}}
-@media (min-width:960px) and (max-height:700px){.s-art{display:none}.cv{padding-top:1rem}}
+@media (min-width:1500px){.app{--side:19rem}.app.pvon{--pv:27rem}}
+@media (min-width:960px) and (max-height:700px){.s-art{aspect-ratio:1/1}}
 
 #app:is([data-tab=rot],[data-tab=cfg],[data-tab=print]) .bar .st:not(.bad){visibility:hidden}
 #app:is([data-tab=rot],[data-tab=cfg],[data-tab=print]) .bar [data-save].ok{visibility:hidden}
@@ -780,7 +783,7 @@ function frame(date) {
 }
 function menu() {
   const list = Object.keys(TABS).filter(t => !(t === 'gift' && off('gifts')));
-  $('#nav').innerHTML = list.map(t => (t === 'rot' ? '<hr>' : '') + `<a href="#${t}"${t === tab ? ' class="on" aria-current="page"' : ''}>${ic(t)}${esc(tabName(t))}</a>`).join('');
+  $('#nav').innerHTML = list.map(t => `<a href="#${t}" title="${esc(tabName(t))}"${t === tab ? ' class="on" aria-current="page"' : ''}>${ic(t)}${{ svc: '순서', ads: '광고', gift: '예물', rot: '순번·봉사' }[t] || esc(tabName(t))}</a>`).join('');
   const four = list.filter(t => /svc|word|ads|gift/.test(t)), short = { svc: '순서', word: off('word') ? '위원' : '말씀·위원', ads: '광고', gift: '예물' };
   $('#tabs').innerHTML = four.map(t => `<a href="#${t}"${t === tab ? ' class="on" aria-current="page"' : ''}>${ic(t)}${short[t]}</a>`).join('') + `<button type="button" data-open="moreM"${four.includes(tab) ? '' : ' class="on"'}>${ic('more')}더보기</button>`;
   $('#ttl').textContent = tabName(tab); $('#hlp').hidden = tab !== 'rot'; app.dataset.tab = tab;
