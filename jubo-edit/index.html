@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>주보 제작 · 장유중앙교회</title>
 <meta name="robots" content="noindex">
+<meta name="build" content="53a7a615fe">
 <meta name="theme-color" content="#6A0A60">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -134,14 +135,15 @@ ul,ol{list-style:none}
 .bar .st{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:.9375rem;line-height:1.35}
 .bar .btn{display:none}
 .st.bad,.ss.bad{color:var(--err)}.ss.bad{color:#FFD98A}
-.jump{position:sticky;top:calc(3.5rem + env(safe-area-inset-top));z-index:15;display:flex;gap:.375rem;overflow-x:auto;scrollbar-width:none;background:var(--field);padding:.625rem 1.25rem;max-width:46rem;margin:0 auto;width:100%}
-.jump::-webkit-scrollbar{display:none}.jump:empty{display:none}
+.jump{position:sticky;top:calc(3.5rem + env(safe-area-inset-top));z-index:15;display:flex;flex-wrap:wrap;gap:.375rem;background:var(--field);padding:.625rem 1.25rem;max-width:46rem;margin:0 auto;width:100%}
+.jump:empty{display:none}.jump.many{position:static}
+.hb{flex:none;display:inline-flex;align-items:center;gap:.3125rem;min-height:2.5rem;padding:0 .875rem 0 .625rem;border:0;border-radius:99px;background:var(--sun);color:#1B1F2A;font-weight:800;font-size:.9375rem;white-space:nowrap}.hb[hidden]{display:none}.hb .i{width:1.25rem;height:1.25rem}
 .jump button{flex:none;min-height:2.5rem;padding:0 .9375rem;border:0;border-radius:99px;background:var(--press);color:var(--muted);font-weight:700;white-space:nowrap}
 .jump .on{background:var(--brand);color:var(--brand-ink)}
 main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-area-inset-bottom))}
 
 /* ===== 칸 ===== */
-.box{background:var(--card);border-radius:var(--r);padding:1.125rem 1rem 1.25rem;margin-bottom:.75rem;scroll-margin-top:7.25rem}
+.box{background:var(--card);border-radius:var(--r);padding:1.125rem 1rem 1.25rem;margin-bottom:.75rem;scroll-margin-top:calc(3.75rem + var(--jh,3.75rem))}
 .box>h2{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .625rem;margin-bottom:.375rem}
 .box>h2 small{font-size:.9375rem;font-weight:500;color:var(--muted);letter-spacing:-.01em}
 .hint{font-size:.9375rem;color:var(--muted);line-height:1.5;margin:.25rem 0 .5rem}
@@ -279,7 +281,6 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
   .s-art,.nav,.s-foot{display:none}
   .app[data-tab=svc] .bar{display:none}
   :root[data-color=lamp] .tabbar .on{background:var(--sun);color:#1B1F2A}
-  .tb td input{min-width:7.5rem}
   .in>i{padding-left:.6875rem;margin-right:-.25rem}.in>i+input{padding-left:.625rem;padding-right:.375rem}
 }
 @media (max-width:359px){.act{flex-wrap:wrap}.act button{flex:1}.in.s{flex-basis:6.25rem}}
@@ -323,7 +324,7 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
   .bar .btn{display:inline-flex}.bar .sv.ok{background:none;color:var(--muted);padding:0 .25rem}
   .jump{top:4.375rem;max-width:52rem;padding:.25rem 1.5rem .75rem}.jump button{min-height:2.25rem}.jump button:hover{color:var(--ink)}
   main{max-width:52rem;padding:0 1.5rem 4rem}
-  .box{scroll-margin-top:8rem}
+  .box{scroll-margin-top:calc(4.75rem + var(--jh,3.25rem))}
   .float{bottom:1.25rem}
   .toast{bottom:2rem}
   .pv.open{inset:0 0 0 auto;width:var(--pv);border-left:1px solid var(--line);background:var(--soft)}
@@ -381,6 +382,35 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
 @media (max-width:599px){.fig{padding-left:.625rem;padding-right:.625rem}.fig .res :is(th,td){padding:.4375rem .375rem;font-size:.8125rem}.fig .res .no{margin-left:.25rem;width:1.1875rem;height:1.1875rem;font-size:.75rem}}
 @media (max-width:479px){.cp{flex-direction:column;align-items:stretch}.cp>div{flex:none}.cp>.i{align-self:center;transform:rotate(90deg)}.fig .float{flex-wrap:wrap}}
 @media (min-width:960px){.sheet.guide{max-width:44rem;padding-left:2rem;padding-right:2rem}}
+/* ===== 어느 화면에서도 옆으로 밀지 않게: 표가 들어갈 자리의 폭에 맞춰 칸이 접힘 ===== */
+.tb.cd{container-type:inline-size;overscroll-behavior:auto}
+.tb:is(.r5,.r7) :is(table,tbody){display:block}.tb:is(.r5,.r7) tr{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.tb:is(.r5,.r7) tr:first-child{display:none}.tb:is(.r5,.r7) tr:last-child{border-bottom:0}
+.tb:is(.r5,.r7) td{position:relative;min-width:0;border:0;background:var(--card)}.tb:is(.r5,.r7) td+td{border:0}
+.tb:is(.r5,.r7) td:first-child{grid-column:1/-1;position:static;padding:.4375rem .75rem;background:var(--soft);font-size:1rem}
+.tb:is(.r5,.r7) td[data-l]::before{content:attr(data-l);position:absolute;left:.75rem;top:.375rem;font-size:.8125rem;font-weight:600;line-height:1.2;color:var(--muted);pointer-events:none}
+.tb:is(.r5,.r7) td :is(input,select){display:block;min-width:0;width:100%;height:3.375rem;padding:1.375rem .75rem .25rem;font-size:1rem;letter-spacing:-.03em}
+.tb:is(.r5,.r7) td select{padding-left:.5rem}.tb:is(.r5,.r7) tr.now td{background:var(--tint)}
+#s-rule .tb{max-height:none}
+.tb.r5 td:last-child,.tb.r7 td:nth-last-child(-n+3){grid-column:1/-1}
+@container (min-width:460px){.tb.r5 tr{--n:3}.tb.r5 td:last-child{grid-column:span 2}.tb.r7 tr{--n:4}.tb.r7 td:nth-last-child(-n+3){grid-column:auto}.tb.r7 td[data-l=주방]{grid-column:span 2}}
+@container (min-width:640px){.tb.r5 tr{--n:5}.tb.r5 td:last-child{grid-column:auto}}
+@container (max-width:599.9px){
+.tb.r4 :is(table,tbody){display:block}.tb.r4 tr{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.tb.r4 tr:first-child{display:none}.tb.r4 tr:last-child{border-bottom:0}
+.tb.r4 td{position:relative;min-width:0;border:0;background:var(--card)}.tb.r4 td+td{border:0}
+.tb.r4 td:first-child{grid-column:1/-1;position:static;padding:.4375rem .75rem;background:var(--soft);font-size:1rem}
+.tb.r4 td[data-l]::before{content:attr(data-l);position:absolute;left:.75rem;top:.375rem;font-size:.8125rem;font-weight:600;line-height:1.2;color:var(--muted);pointer-events:none}
+.tb.r4 td :is(input,select){display:block;min-width:0;width:100%;height:3.375rem;padding:1.375rem .75rem .25rem;font-size:1rem;letter-spacing:-.03em}
+.tb.r4 td select{padding-left:.5rem}.tb.r4 tr.now td{background:var(--tint)}
+}
+@media (max-width:599px){
+  .jump{gap:.3125rem;padding:.5rem 1rem}
+  .jump button{flex:1 1 auto;min-height:2.375rem;padding:0 .625rem;font-size:.9375rem}
+  .bar .hb{margin-left:auto}#s-c2 .in{flex-basis:100%}.app[data-tab=rot] .bar .st{display:none}
+}
+@media (max-width:359px){.jump button{padding:0 .375rem;font-size:.875rem}:root[data-size=xl] .bar{flex-wrap:wrap}:root[data-size=xl] .seg button{padding:0 .125rem;letter-spacing:-.04em}:root[data-size=xl] .seg .i{display:none}}
+:root[data-size=xl] .jump button{padding:0 .5rem}
 </style>
 </head>
 <body>
@@ -441,7 +471,7 @@ main{max-width:46rem;margin:0 auto;padding:.25rem 1rem calc(6.5rem + env(safe-ar
     <div class="s-foot"><span id="who"></span><button type="button" data-open="setM" aria-label="화면 설정" title="화면 설정"><svg class="i"><use href="#i-tune"/></svg></button><button type="button" data-logout aria-label="나가기" title="나가기"><svg class="i"><use href="#i-out"/></svg></button></div>
   </aside>
   <div class="col">
-    <div class="bar" id="bar"><h1 id="ttl"></h1><p class="st" id="st" role="status"></p><button class="btn" type="button" data-pv><svg class="i"><use href="#i-eye"/></svg>미리보기</button><button class="btn primary sv" type="button" data-save></button></div>
+    <div class="bar" id="bar"><h1 id="ttl"></h1><button class="hb" id="hlp" type="button" data-open="helpM" hidden><svg class="i"><use href="#i-help"/></svg>그림 설명서</button><p class="st" id="st" role="status"></p><button class="btn" type="button" data-pv><svg class="i"><use href="#i-eye"/></svg>미리보기</button><button class="btn primary sv" type="button" data-save></button></div>
     <div class="jump" id="jump"></div>
     <main id="main"></main>
   </div>
@@ -726,7 +756,7 @@ function menu() {
   $('#nav').innerHTML = list.map(t => (t === 'rot' ? '<hr>' : '') + `<a href="#${t}"${t === tab ? ' class="on" aria-current="page"' : ''}>${ic(t)}${esc(tabName(t))}</a>`).join('');
   const four = list.filter(t => /svc|word|ads|gift/.test(t)), short = { svc: '순서', word: off('word') ? '위원' : '말씀·위원', ads: '광고', gift: '예물' };
   $('#tabs').innerHTML = four.map(t => `<a href="#${t}"${t === tab ? ' class="on" aria-current="page"' : ''}>${ic(t)}${short[t]}</a>`).join('') + `<button type="button" data-open="moreM"${four.includes(tab) ? '' : ' class="on"'}>${ic('more')}더보기</button>`;
-  $('#ttl').textContent = tabName(tab); app.dataset.tab = tab;
+  $('#ttl').textContent = tabName(tab); $('#hlp').hidden = tab !== 'rot'; app.dataset.tab = tab;
 }
 function route(first) {
   let t = location.hash.slice(1); if (!TABS[t] || (t === 'gift' && off('gifts'))) t = 'svc';
@@ -910,12 +940,12 @@ function vRot() {
   if (!YEAR) loadYear(+W.date.slice(0, 4));
   if (!ROT) return '<div class="load"><i></i><i></i></div>';
   const y = YEAR;
-  let h = `<section class="box" id="s-yr"><div class="yr"><button class="rb" type="button" data-yr="-1" aria-label="지난해">${ic('prev')}</button><span>${y}년</span><button class="rb" type="button" data-yr="1" aria-label="다음 해">${ic('go')}</button></div><p class="hint">한 해 순번을 넣어 두면 주보를 열 때 그 주 담당자가 저절로 채워집니다. 주보에서 언제든 고칠 수 있습니다.</p><button class="btn" type="button" data-open="helpM">${ic('help')}그림으로 보는 사용법</button></section>`;
-  h += `<section class="box" id="s-tbl"><h2>기도 순번표<small>수요 칸은 그 주일 다음 수요일</small></h2><div class="tb"><table><tr><th>주일</th>${SLOT.map(s => `<th>${s[1]}</th>`).join('')}</tr>${sundays(y).map(d => { const r = ROT.rows[d] || {}; return `<tr${d === W.date ? ' class="now"' : ''}><td><b>${+d.slice(5, 7)}/${+d.slice(8)}</b><small>${WK[wkOf(d)]}</small></td>${SLOT.map(s => `<td><input data-rr="${d}.${s[0]}" value="${esc(r[s[0]])}" aria-label="${mdk(d)} ${s[1]}"></td>`).join('')}</tr>`; }).join('')}</table></div></section>`;
+  let h = `<section class="box" id="s-yr"><div class="yr"><button class="rb" type="button" data-yr="-1" aria-label="지난해">${ic('prev')}</button><span>${y}년</span><button class="rb" type="button" data-yr="1" aria-label="다음 해">${ic('go')}</button></div><p class="hint">한 해 순번을 넣어 두면 주보를 열 때 그 주 담당자가 저절로 채워집니다. 주보에서 언제든 고칠 수 있습니다.</p></section>`;
+  h += `<section class="box" id="s-tbl"><h2>기도 순번표<small>수요 칸은 그 주일 다음 수요일</small></h2><div class="tb cd r4"><table><tr><th>주일</th>${SLOT.map(s => `<th>${s[1]}</th>`).join('')}</tr>${sundays(y).map(d => { const r = ROT.rows[d] || {}; return `<tr${d === W.date ? ' class="now"' : ''}><td><b>${+d.slice(5, 7)}/${+d.slice(8)}</b><small>${WK[wkOf(d)]}</small></td>${SLOT.map(s => `<td data-l="${s[1]}"><input data-rr="${d}.${s[0]}" value="${esc(r[s[0]])}" aria-label="${mdk(d)} ${s[1]}"></td>`).join('')}</tr>`; }).join('')}</table></div></section>`;
   h += box('s-grp', '순번 명단', '<p class="hint">한 줄에 한 분씩, 기도 순서대로 적어 주세요. 직분까지 적으면 주보에 그대로 나옵니다.</p>' + ROT.groups.map((g, i) => `<div class="grp"><div><span class="in"><input data-gn="${i}" value="${esc(g.name)}" placeholder="명단 이름(예: 안수집사)" aria-label="명단 이름"></span><span data-gc="${i}">${(g.names || []).length}명</span><button class="rb" type="button" data-gdel="${i}" aria-label="명단 삭제">${ic('trash')}</button></div><span class="in"><textarea data-gl="${i}" rows="3" aria-label="명단" placeholder="예: 김치수 장로">${esc((g.names || []).join('\n'))}</textarea></span></div>`).join('') + `<button class="btn ad-add" type="button" data-gadd>${ic('plus')}명단 추가</button>`);
   h += box('s-rule', '주차별 규칙으로 채우기', '<p class="hint">예: 1부는 둘째·셋째 주 안수집사 순번, 넷째 주 장로 순번. 첫째 주가 연합예배라면 ‘고정 문구’로 적어 두세요. <button class="lk" type="button" data-open="helpM" data-at="g-rule">그림으로 보기</button></p>' +
-    `<div class="tb"><table><tr><th>예배</th>${WK.map(w => `<th>${w} 주</th>`).join('')}</tr>${SLOT.map(s => `<tr><td><b>${s[1]}</b></td>${WK.map((w, i) => `<td><select data-rule="${s[0]}.${i}" aria-label="${s[1]} ${w} 주">${ruleOpts(ROT.rules[s[0]][i])}</select></td>`).join('')}</tr>`).join('')}</table></div><div class="btns"><button class="btn primary" type="button" data-gen="0">빈 칸만 채우기</button><button class="btn" type="button" data-gen="1">전체 다시 만들기</button></div>`);
-  h += box('s-vy', '월 봉사위원', `<p class="hint">봉사위원은 규칙으로 채우지 않고 달마다 적습니다. <button class="lk" type="button" data-open="helpM" data-at="g-vol">그림으로 보기</button></p><div class="tb"><table><tr><th>월</th>${VF.map(f => `<th>${f[1]}</th>`).join('')}</tr>${WK.concat(WK, 1, 1).map((x, i) => { const m = pad(i + 1), r = VY[m] || {}; return `<tr${VOL && VOL.ym === y + '-' + m ? ' class="now"' : ''}><td><b>${i + 1}월</b></td>${VF.map(f => `<td><input data-vy="${m}.${f[0]}" value="${esc(r[f[0]])}" aria-label="${i + 1}월 ${f[1]}"></td>`).join('')}</tr>`; }).join('')}</table></div>`);
+    `<div class="tb cd r5"><table><tr><th>예배</th>${WK.map(w => `<th>${w} 주</th>`).join('')}</tr>${SLOT.map(s => `<tr><td><b>${s[1]}</b></td>${WK.map((w, i) => `<td data-l="${w} 주"><select data-rule="${s[0]}.${i}" aria-label="${s[1]} ${w} 주">${ruleOpts(ROT.rules[s[0]][i])}</select></td>`).join('')}</tr>`).join('')}</table></div><div class="btns"><button class="btn primary" type="button" data-gen="0">빈 칸만 채우기</button><button class="btn" type="button" data-gen="1">전체 다시 만들기</button></div>`);
+  h += box('s-vy', '월 봉사위원', `<p class="hint">봉사위원은 규칙으로 채우지 않고 달마다 적습니다. <button class="lk" type="button" data-open="helpM" data-at="g-vol">그림으로 보기</button></p><div class="tb cd r7"><table><tr><th>월</th>${VF.map(f => `<th>${f[1]}</th>`).join('')}</tr>${WK.concat(WK, 1, 1).map((x, i) => { const m = pad(i + 1), r = VY[m] || {}; return `<tr${VOL && VOL.ym === y + '-' + m ? ' class="now"' : ''}><td><b>${i + 1}월</b></td>${VF.map(f => `<td data-l="${f[1]}"><input data-vy="${m}.${f[0]}" value="${esc(r[f[0]])}" aria-label="${i + 1}월 ${f[1]}"></td>`).join('')}</tr>`; }).join('')}</table></div>`);
   h += box('s-paste', '표로 한 번에 붙여넣기', `<p class="hint">한글·엑셀 표를 복사해 붙여 넣으세요. 기도 순번은 <b>날짜 · 1부 · 2부 · 오후 · 수요</b>, 봉사위원은 <b>월 · 안내1부 · 안내2부 · 헌금1부 · 헌금2부 · 청소 · 주방 · 차량</b> 순서입니다.</p><div class="g"><span class="in"><textarea id="paste" rows="4" aria-label="붙여 넣을 표"></textarea></span></div><div class="btns"><button class="btn" type="button" data-paste="rot">기도 순번표로</button><button class="btn" type="button" data-paste="vol">봉사위원표로</button></div>`);
   return h + `<div class="float" id="rotS"${rotD || volD ? '' : ' hidden'}><span>저장하지 않은 순번이 있습니다</span><button class="btn primary" type="button" data-rotsave>순번표 저장</button></div>`;
 }
@@ -1019,7 +1049,7 @@ function render() {
   main.innerHTML = (p.pw || p.view ? `<p class="band"><b>처음 비밀번호를 그대로 쓰고 있습니다.</b> 설정 → 비밀번호에서 ${[p.pw && '제작용', p.view && '교인용'].filter(Boolean).join(' · ')} 비밀번호를 바꿔 주세요.</p>` : '') + { svc: vSvc, word: vWord, ads: vAds, gift: vGift, print: vPrint, rot: vRot, cfg: vCfg }[tab]();
   $$('textarea', main).forEach(grow);
   const j = $$('.box', main).map(b => [b.id, JUMP[b.id] || (tab === 'ads' || tab === 'print' ? $('h2', b).firstChild.textContent : '')]).filter(x => x[1]);
-  $('#jump').innerHTML = j.length > 1 ? j.map(x => `<button type="button" data-jump="${x[0]}">${esc(x[1])}</button>`).join('') : ''; spy();
+  $('#jump').innerHTML = j.length > 1 ? j.map(x => `<button type="button" data-jump="${x[0]}">${esc(x[1])}</button>`).join('') : ''; $('#jump').classList.toggle('many', j.length > 8); jumpH(); spy();
 }
 /* 고치는 중인 칸은 그대로 두고 나머지만 새로 맞춤 */
 function redraw() {
@@ -1033,12 +1063,14 @@ function redraw() {
 }
 function blankNow() { const b = $('#blank'); if (!b) return; const o = b.open; b.outerHTML = blankBox(); $('#blank').open = o; }
 function grow(e) { if (e.tagName !== 'TEXTAREA') return; e.style.height = 'auto'; e.style.height = Math.max(e.scrollHeight + 2, 0) + 'px'; }
+const jumpH = () => root.style.setProperty('--jh', $('#jump').classList.contains('many') ? '0px' : $('#jump').offsetHeight + 'px');
+window.addEventListener('resize', jumpH);
 function spy() {
   const js = $$('#jump button'); if (!js.length) return; const line = $('#jump').getBoundingClientRect().bottom + 40; let cur = js[0];
   js.forEach(b => { const s = document.getElementById(b.dataset.jump); if (s && s.getBoundingClientRect().top <= line) cur = b; });
   if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4 && window.scrollY > 0) cur = js[js.length - 1];
   js.forEach(b => b.classList.toggle('on', b === cur));
-  const w = $('#jump'), l = cur.offsetLeft - w.offsetLeft; if (l < w.scrollLeft || l + cur.offsetWidth > w.scrollLeft + w.clientWidth) w.scrollLeft = l - 24;
+  
 }
 let spT; window.addEventListener('scroll', () => { if (!spT) spT = requestAnimationFrame(() => { spT = 0; spy(); }); }, { passive: true });
 function jumpTo(id) { const s = document.getElementById(id); if (s) { s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); show(s.dataset.show); } }
@@ -1094,7 +1126,7 @@ function help() {
       `<p class="tipb"><b>작년에 이어서 하려면</b> 새해 첫 번째로 기도하실 분을 맨 위에 적어 주세요. 순번은 해마다 맨 위에서 시작합니다.</p>`) +
     step(3, 'g-rule', '「규칙」에서 몇째 주를 누가 맡을지 고릅니다', `<p>예배마다 한 줄입니다. 아래는 1부 기도를 정한 모습입니다.</p>` +
       fig(`<div class="rl"><b>1부 기도</b>${['고정: 연합예배', '안수집사 순번', '안수집사 순번', '장로 순번', '비움'].map((x, i) => `<div><span>${WK[i]} 주</span>${sel(x)}</div>`).join('')}</div>`, '첫째 주는 고정 문구 연합예배, 둘째와 셋째 주는 안수집사 순번, 넷째 주는 장로 순번, 다섯째 주는 비움으로 고른 그림') +
-      `<p class="only-m">휴대폰에서는 규칙 표를 <b>옆으로 밀면</b> 셋째 주부터 다섯째 주까지 나옵니다.</p><dl class="mean"><dt>○○ 순번</dt><dd>그 명단의 분들이 차례로 들어갑니다.</dd><dt>고정 문구 적기</dt><dd>적어 둔 말이 그대로 들어갑니다. 연합예배처럼 늘 같은 주에 있는 예배에 씁니다.</dd><dt>비움</dt><dd>채우지 않고 비워 둡니다.</dd></dl>`) +
+      `<dl class="mean"><dt>○○ 순번</dt><dd>그 명단의 분들이 차례로 들어갑니다.</dd><dt>고정 문구 적기</dt><dd>적어 둔 말이 그대로 들어갑니다. 연합예배처럼 늘 같은 주에 있는 예배에 씁니다.</dd><dt>비움</dt><dd>채우지 않고 비워 둡니다.</dd></dl>`) +
     step(4, 'g-fill', '「빈 칸만 채우기」를 누릅니다', fig(`<div class="btns">${tap('<span class="btn primary">빈 칸만 채우기</span>', '여기를 누릅니다')}<span class="btn">전체 다시 만들기</span></div>`, '빈 칸만 채우기 단추를 누르는 그림') +
       `<p>그러면 순번표가 이렇게 채워집니다. 동그라미 숫자는 명단에서 몇 번째 분인지를 나타냅니다.</p>` +
       fig(`<div class="tb res"><table><tr><th>주일</th><th>규칙</th><th>1부 기도</th></tr>${row('1/3', '첫째', '고정', J)}${row('1/10', '둘째', '안수집사 순번', a(0))}${row('1/17', '셋째', '안수집사 순번', a(1))}${row('1/24', '넷째', '장로 순번', b(0))}${row('1/31', '다섯째', '비움', '')}${row('2/7', '첫째', '고정', J)}${row('2/14', '둘째', '안수집사 순번', a(2))}${row('2/21', '셋째', '안수집사 순번', a(0), 1)}${row('2/28', '넷째', '장로 순번', b(1))}</table></div>`, '1월과 2월의 1부 기도가 규칙대로 채워진 그림') +
@@ -1200,6 +1232,27 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && AUTH) { e.preventDefault(); if (tab === 'rot' && (rotD || volD)) rotSave($('[data-rotsave]')); else if (tab === 'cfg' && C) cfgSave($('[data-cfgsave]')); else if (isDirty()) save(); else toast('고친 내용이 모두 저장되어 있습니다'); }
 });
 
+/* ── 새 화면이 나오면 저절로 바꾸기: 켜 둔 채로 써도 옛 화면에 머물지 않게. 적고 있거나 저장하지 않은 것이 있으면 기다림 ── */
+const BUILD = ($('meta[name=build]') || {}).content, born = Date.now();
+let asked = 0, fresh = false, touch = Date.now();
+const calm = () => !isDirty() && !saving && !loading && !rotD && !volD && !C && !typing() && (AUTH || !$('#lpw').value) && $$('.modal').every(m => m.hidden);
+async function newest() {
+  if (!BUILD || !window.caches || fresh || Date.now() - asked < 3e5) return void swap(); asked = Date.now();
+  try {
+    const r = await fetch('./', { cache: 'no-cache' }); if (!r.ok) return;
+    const m = (await r.clone().text()).match(/<meta name="build" content="(\w+)">/); if (!m || m[1] === BUILD) return;
+    await (await caches.open('juboedit3-app')).put(new URL('./', location.href).href, r); fresh = true; swap(Date.now() - born < 15000);
+  } catch (e) {}
+}
+function swap(now) {
+  if (!fresh || !calm() || !(now || document.hidden || Date.now() - touch > 12e4)) return;
+  if (Date.now() - (+get('jubo.swap', TMP) || 0) < 6e5) return;                // 되풀이해서 바뀌지 않게
+  set('jubo.swap', String(Date.now()), TMP); location.reload();
+}
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(n => window.addEventListener(n, () => { touch = Date.now(); }, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(swap, 1500); else if (fresh) swap(true); else newest(); });
+setInterval(newest, 6e4);
+
 /* ── 시작 ── */
 paintBar(); roleUI();
 const boot = () => { if (wide() && get('jubo.pv') !== '0' && window.innerWidth >= 1180) setTimeout(() => pvOpen(true), 300); };
@@ -1215,7 +1268,7 @@ if (AUTH && AUTH.role) {                                                       /
   $('#gate').addEventListener('submit', () => { const t = setInterval(() => { if (!app.hidden) { clearInterval(t); boot(); } }, 200); }, { once: true });
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').catch(() => {}); setTimeout(newest, 2500); navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.hello && e.ports[0]) e.ports[0].postMessage(1); });
   navigator.serviceWorker.ready.then(r => setTimeout(() => r.active.postMessage({ keep: performance.getEntriesByType('resource').map(x => x.name).filter(u => /\/shared\/church\/|pretendard/.test(u)) }), 1500));
 });
 })();

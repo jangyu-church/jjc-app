@@ -8,8 +8,15 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(APP).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {      // 예전 제작앱(jjc-jubo-edit-…)의 저장본만 지움. 교회의 다른 앱 저장본은 건드리지 않음
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^jjc-jubo-edit/.test(k) && /\/jubo-edit\/$/.test(self.registration.scope)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^jjc-jubo-edit/.test(k) && /\/jubo-edit\/$/.test(self.registration.scope)).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => { setTimeout(old_, 300); }));   // 준비가 끝난 뒤에 따로. 여기서 기다리면 새로 여는 화면과 서로 기다리다 멈춤
 });
+
+/* 새 판을 스스로 확인하는 화면은 대답을 하고, 대답이 없는 옛 화면만 새로 엽니다(적던 것이 있으면 브라우저가 먼저 묻습니다) */
+const old_ = () => self.clients.matchAll({ type: 'window' }).then(cs => cs.filter(c => c.url.startsWith(self.registration.scope)).forEach(c => {
+  const m = new MessageChannel(), t = setTimeout(() => { c.navigate(c.url).catch(() => {}); }, 2500);
+  m.port1.onmessage = () => clearTimeout(t);
+  c.postMessage({ hello: 1 }, [m.port2]);
+}));
 
 self.addEventListener('message', e => {        // 화면이 알려 준 그림 · 글꼴 중 아직 없는 것만 저장
   const urls = (e.data && e.data.keep || []).filter(u => u.startsWith(self.location.origin + '/') || u.startsWith('https://cdn.jsdelivr.net/'));
