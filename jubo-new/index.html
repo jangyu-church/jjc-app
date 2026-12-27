@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>장유중앙교회 주보</title>
+<meta name="description" content="장유중앙교회 모바일 주보. 매주 새 주보가 열립니다.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6A0A60">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="교회 주보">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="장유중앙교회 주보">
+<meta property="og:description" content="이번 주 예배 순서와 교회 소식을 보세요.">
+<meta property="og:image" content="https://jangyu-church.github.io/jjc-app/shared/church/og.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* 교인앱과 같은 화면 설정(글자 크기 · 밝기 · 색)을 화면이 그려지기 전에 적용 */
+try{(function(d,s){var t=s.getItem('jjc_theme'),c=s.getItem('jjc_color'),z=s.getItem('jjc_size');
+if(t==='light'||t==='dark')d.setAttribute('data-theme',t);
+if(c==='lamp'||c==='sky'||c==='forest'||c==='sunset')d.setAttribute('data-color',c);
+if(z==='l'||z==='xl')d.setAttribute('data-size',z);})(document.documentElement,localStorage)}catch(e){}
+</script>
+<link rel="preload" href="../jubo-data/latest.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin media="print" onload="this.media='all'">
+<style>
+/* ===== 색: 교인앱(gyoin/app.css)과 같은 값 ===== */
+:root{
+  color-scheme:light;
+  --hero:#6A0A60; --hero-dim:#EBC9E6; --hero-line:rgba(255,255,255,.28); --hero-fill:rgba(255,255,255,.13);
+  --sun:#00A0E9; --wedge:#920783;
+  --bg:#FFFFFF; --field:#F7F2F6; --press:#EEE4EC; --ink:#231021; --muted:#6A5967; --line:#E8DDE6;
+  --brand:#6A0A60; --brand-ink:#FFFFFF; --brand-deep:#6A0A60; --tint:#F6E7F3;
+  --ok:#0A7148; --err:#BE2C24; --notice-bg:#DDF2FD; --notice-ink:#08486B;
+  --card:#FFFFFF; --soft:#F1E9EF; --scrim:rgba(35,10,32,.55);
+  --r:1.25rem; --r-s:.875rem; --bar:4.5rem;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+:root[data-color=sky]{--hero:#0A5C97;--hero-dim:#CBE6F8;--brand:#0A5C97;--brand-deep:#0A5C97;--tint:#E3F1FB;--field:#F1F6FA;--press:#E2EDF5;--soft:#E8F0F6;--ink:#0D2233;--muted:#53677A;--line:#D9E4EC}
+:root[data-color=forest]{--hero:#17563D;--hero-dim:#C6E6D6;--sun:#58B987;--wedge:#0D3A28;--brand:#17563D;--brand-deep:#17563D;--tint:#E2F2E9;--field:#F1F7F3;--press:#E1EDE6;--soft:#E7F0EA;--ink:#0F2419;--muted:#53685C;--line:#D8E5DD;--notice-bg:#E2F2E9;--notice-ink:#17563D}
+:root[data-color=sunset]{--hero:#A23B27;--hero-dim:#FBDACF;--sun:#FFB26B;--wedge:#7A2415;--brand:#A23B27;--brand-deep:#A23B27;--tint:#FBE9E3;--field:#FBF4F1;--press:#F4E5DF;--soft:#F5EAE5;--ink:#2E130C;--muted:#745A51;--line:#EDDDD6;--notice-bg:#FDEBDD;--notice-ink:#7A2F12}
+/* 등불: 예전 교인앱의 기본 색 */
+:root[data-color=lamp]{--hero:#3B8DE0;--hero-dim:#F1F7FF;--hero-fill:rgba(255,255,255,.18);--hero-line:rgba(255,255,255,.4);--sun:#FFD166;--banner:linear-gradient(135deg,#3B8DE0 0%,#5B7FEA 100%);--brand:#2B78C2;--brand-ink:#FFFFFF;--brand-deep:#2B78C2;--tint:#E3EFFC;--bg:#FFFFFF;--card:#FFFFFF;--field:#F1F7FF;--press:#E3EEFB;--soft:#EEF1F6;--ink:#1B1F2A;--muted:#5F6878;--line:#E3E8F0;--notice-bg:#FFF4D6;--notice-ink:#7A5200}
+
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --hero:#430A3D; --hero-dim:#DDB6D7; --sun:#0B8CC8; --wedge:#7E0C72;
+  --bg:#151014; --field:#221A21; --press:#2E242C; --ink:#F6EEF4; --muted:#B5A3B1; --line:#372B35;
+  --brand:#F0B6E7; --brand-ink:#3B0636; --brand-deep:#F0B6E7; --tint:#3A2136;
+  --ok:#5FD3A0; --err:#FF9C94; --notice-bg:#123447; --notice-ink:#BFE6FA;
+  --card:#1D161C; --soft:#2B2229; --scrim:rgba(0,0,0,.65);
+}
+:root[data-theme=dark][data-color=sky]{--hero:#0A3B60;--hero-dim:#B4D6EC;--bg:#0F1418;--field:#19222A;--press:#23303A;--ink:#EDF4F9;--muted:#9DB0BF;--line:#26343F;--brand:#9FD6F8;--brand-ink:#06304D;--brand-deep:#9FD6F8;--tint:#16344A;--card:#141C22;--soft:#1F2A33}
+:root[data-theme=dark][data-color=forest]{--hero:#0F3B29;--hero-dim:#B2D8C5;--sun:#46A074;--wedge:#082719;--bg:#0F1512;--field:#18221C;--press:#223028;--ink:#EDF6F1;--muted:#9FB4A9;--line:#26362D;--brand:#9ADFBC;--brand-ink:#08301E;--brand-deep:#9ADFBC;--tint:#173B2A;--card:#141C18;--soft:#1E2A23;--notice-bg:#173B2A;--notice-ink:#C6EDD9}
+:root[data-theme=dark][data-color=sunset]{--hero:#6B2517;--hero-dim:#F0C5B7;--sun:#E08F49;--wedge:#4D160B;--bg:#17110F;--field:#251B18;--press:#332520;--ink:#FAF0EC;--muted:#BDA79F;--line:#3B2B26;--brand:#FFC1AC;--brand-ink:#4E1609;--brand-deep:#FFC1AC;--tint:#43241B;--card:#1F1714;--soft:#2D211D;--notice-bg:#472A18;--notice-ink:#FFDCC2}
+:root[data-theme=dark][data-color=lamp]{--hero:#2C6DB3;--hero-dim:#DCE9FA;--sun:#FFD166;--banner:linear-gradient(135deg,#2C6DB3 0%,#4660C4 100%);--brand:#4DABF7;--brand-ink:#0B1D2E;--brand-deep:#8CC8FB;--tint:#1F3247;--bg:#14161C;--card:#1E222B;--field:#1E222B;--press:#2A303B;--soft:#2A303B;--ink:#EEF1F6;--muted:#9AA4B5;--line:#2E3440;--notice-bg:#3A3016;--notice-ink:#FFD98A}
+
+@media (prefers-color-scheme:dark){
+:root:not([data-theme=light]){
+  color-scheme:dark;
+  --hero:#430A3D; --hero-dim:#DDB6D7; --sun:#0B8CC8; --wedge:#7E0C72;
+  --bg:#151014; --field:#221A21; --press:#2E242C; --ink:#F6EEF4; --muted:#B5A3B1; --line:#372B35;
+  --brand:#F0B6E7; --brand-ink:#3B0636; --brand-deep:#F0B6E7; --tint:#3A2136;
+  --ok:#5FD3A0; --err:#FF9C94; --notice-bg:#123447; --notice-ink:#BFE6FA;
+  --card:#1D161C; --soft:#2B2229; --scrim:rgba(0,0,0,.65);
+}
+:root:not([data-theme=light])[data-color=sky]{--hero:#0A3B60;--hero-dim:#B4D6EC;--bg:#0F1418;--field:#19222A;--press:#23303A;--ink:#EDF4F9;--muted:#9DB0BF;--line:#26343F;--brand:#9FD6F8;--brand-ink:#06304D;--brand-deep:#9FD6F8;--tint:#16344A;--card:#141C22;--soft:#1F2A33}
+:root:not([data-theme=light])[data-color=forest]{--hero:#0F3B29;--hero-dim:#B2D8C5;--sun:#46A074;--wedge:#082719;--bg:#0F1512;--field:#18221C;--press:#223028;--ink:#EDF6F1;--muted:#9FB4A9;--line:#26362D;--brand:#9ADFBC;--brand-ink:#08301E;--brand-deep:#9ADFBC;--tint:#173B2A;--card:#141C18;--soft:#1E2A23;--notice-bg:#173B2A;--notice-ink:#C6EDD9}
+:root:not([data-theme=light])[data-color=sunset]{--hero:#6B2517;--hero-dim:#F0C5B7;--sun:#E08F49;--wedge:#4D160B;--bg:#17110F;--field:#251B18;--press:#332520;--ink:#FAF0EC;--muted:#BDA79F;--line:#3B2B26;--brand:#FFC1AC;--brand-ink:#4E1609;--brand-deep:#FFC1AC;--tint:#43241B;--card:#1F1714;--soft:#2D211D;--notice-bg:#472A18;--notice-ink:#FFDCC2}
+:root:not([data-theme=light])[data-color=lamp]{--hero:#2C6DB3;--hero-dim:#DCE9FA;--sun:#FFD166;--banner:linear-gradient(135deg,#2C6DB3 0%,#4660C4 100%);--brand:#4DABF7;--brand-ink:#0B1D2E;--brand-deep:#8CC8FB;--tint:#1F3247;--bg:#14161C;--card:#1E222B;--field:#1E222B;--press:#2A303B;--soft:#2A303B;--ink:#EEF1F6;--muted:#9AA4B5;--line:#2E3440;--notice-bg:#3A3016;--notice-ink:#FFD98A}
+}
+:root[data-size=l]{font-size:112.5%}
+:root[data-size=xl]{font-size:125%}
+/* ===== 바탕 ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1.0625rem/1.5 var(--font);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+body.locked{overflow:hidden}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+.i{width:1.5rem;height:1.5rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:100%;max-width:34rem;margin:0 auto;padding-left:max(1.25rem,env(safe-area-inset-left));padding-right:max(1.25rem,env(safe-area-inset-right))}
+.muted{color:var(--muted)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* ===== 머리띠 ===== */
+.top{position:sticky;top:0;z-index:20;color:#fff;padding-top:env(safe-area-inset-top);margin-bottom:calc(-3.5rem - env(safe-area-inset-top))}
+.top .wrap{display:flex;align-items:center;gap:.5rem;height:3.5rem}
+.top.solid{background:var(--hero)}
+.top.on-art{color:#231021}
+.brand{flex:1;font-size:1.0625rem;font-weight:800}
+.hd-btn{flex:none;display:flex;align-items:center;gap:.375rem;height:2.5rem;border:0;border-radius:99px;background:rgba(255,255,255,.94);color:#231021;font-size:.9375rem;font-weight:700;padding:0 .875rem 0 .75rem;white-space:nowrap;position:relative}
+.hd-btn::after{content:"";position:absolute;inset:-.25rem}
+.hd-btn .i{width:1.25rem;height:1.25rem}
+
+/* ===== 표지 ===== */
+.art{display:block;position:relative;width:100%;aspect-ratio:1024/692;max-height:46vh;overflow:hidden;background:#A9CBE6 url(data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAAAwBQCdASoYABIAPu1orVCppaQiqAqpMB2JQBWAAhvPjGp71VpBJVGRRL1ozVdjsQWAAAD+3puxcK7eENPayU9OB/m0RoWqOK+rQCJzwGYF6UI9/8/SoAVvrSoFkHvnpVkNEbBA/t01vbZ+Oqn3P8RQVQ9gqUIHHJ3vDrACVv33W03Sn7gHNvUbpELLTDyQlDv73q8OvF7ILBDKoHg7PDysfPlMYXMwmziUDsA4AAA=) 50% 0/cover}
+.art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+:root[data-theme=dark] .art img{filter:brightness(.78)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .art img{filter:brightness(.78)}}
+.cv{position:relative;overflow:hidden;background:var(--banner,var(--hero));color:#fff}
+.cv .wrap{position:relative;padding-top:1.125rem;padding-bottom:1.5rem}
+.disc{position:absolute;pointer-events:none;width:13rem;height:13rem;right:-5.25rem;top:-3.5rem}
+.wk{position:relative;display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem;margin:-.5rem 0 0 -.125rem;padding:0 .125rem;border:0;background:none;color:var(--hero-dim);font-weight:600;font-size:1rem;text-align:left}
+.wk .i{width:1.125rem;height:1.125rem;stroke-width:2.4}
+.cv h1{position:relative;max-width:calc(100% - 6.75rem);font-size:min(2rem,8.8vw);font-weight:800;line-height:1.2;letter-spacing:-.035em}
+.cv h1 small{display:block;margin-top:.375rem;font-size:1.1875rem;font-weight:700;letter-spacing:-.02em;line-height:1.35}
+.motto{position:relative;margin-top:.625rem;font-size:1rem;color:var(--hero-dim);line-height:1.45}
+.motto b{color:#fff;font-weight:700}
+.act{position:relative;display:flex;gap:.625rem;margin-top:1.125rem}
+.act>*{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.5rem;border-radius:1.125rem;font-weight:700;white-space:nowrap;text-decoration:none}
+.go-live{flex:1;border:0;background:#fff;color:#231021;font-size:1.125rem;padding:0 .75rem}
+.go-live .i{color:#D3261F;width:1.625rem;height:1.625rem}
+.go-word{border:1.5px solid var(--hero-line);background:var(--hero-fill);color:#fff;padding:0 1rem}
+.act>*:active{transform:scale(.98)}
+.act .only{flex:1}
+.sk{display:block;height:1.9rem;width:11rem;border-radius:.5rem;background:var(--hero-fill)}
+
+/* ===== 다른 메뉴 머리 ===== */
+.page-h{background:var(--banner,var(--hero));color:#fff;padding-top:calc(3.5rem + env(safe-area-inset-top))}
+.page-h h1{font-size:1.75rem;font-weight:800;letter-spacing:-.03em;padding:.25rem 0 1.125rem}
+
+/* ===== 안내 띠 ===== */
+.band{display:flex;align-items:center;gap:.75rem;margin-top:1.25rem;padding:.75rem .5rem .75rem 1rem;border-radius:var(--r-s);background:var(--notice-bg);color:var(--notice-ink);font-weight:600;line-height:1.35}
+.band>span{flex:1;min-width:0;font-size:.9375rem}.band b{display:block;font-size:1.0625rem}
+.band button{flex:none;border:0;border-radius:.75rem;min-height:2.75rem;padding:0 1rem;background:var(--notice-ink);color:var(--notice-bg);font-weight:700}
+.band .bx{background:none;color:inherit;padding:0;width:2.5rem;display:grid;place-items:center}.band .bx .i{width:1.25rem;height:1.25rem}
+
+/* ===== 묶음 ===== */
+.sec{margin-top:2.25rem}
+.sec>h2{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.75rem;scroll-margin-top:4.5rem}
+.seg{display:flex;gap:.25rem;background:var(--soft);border-radius:1rem;padding:.25rem}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:.375rem;min-height:3rem;border:0;border-radius:.8125rem;background:none;color:var(--muted);font-weight:700;font-size:1.0625rem;padding:0 .25rem;white-space:nowrap}
+.seg button.on{background:var(--brand);color:var(--brand-ink)}
+.seg .i{width:1.25rem;height:1.25rem}
+.svc-tabs{margin-top:1.25rem}
+
+/* 예배 순서 */
+.svc-h{display:flex;align-items:center;gap:.75rem;margin:1.375rem 0 .5rem}
+.svc-h>div{flex:1;min-width:0}
+.svc-h h2{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.svc-h p{margin-top:.125rem;color:var(--muted);font-size:1rem}
+.live{flex:none;display:flex;align-items:center;gap:.375rem;min-height:2.75rem;padding:0 1rem 0 .75rem;border-radius:99px;background:var(--tint);color:var(--brand-deep);font-weight:700;font-size:1rem;text-decoration:none;white-space:nowrap}
+.live .i{width:1.25rem;height:1.25rem}
+.o{display:flex;align-items:baseline;gap:.5rem;padding:.625rem 0;font-size:1.125rem;line-height:1.4}
+.o b{flex:none;font-weight:700}
+.o .d{min-width:0;color:var(--brand-deep);font-weight:600}
+.o i{flex:1;min-width:.75rem;border-bottom:2px dotted var(--line);transform:translateY(-.25rem)}
+.o em{flex:none;max-width:50%;font-style:normal;color:var(--muted);font-size:1.0625rem;text-align:right}
+.o em.who{color:var(--ink);font-weight:600}
+.o .up{color:var(--brand-deep);font-size:.6875rem;margin-left:.25rem;vertical-align:.1875rem}
+.ser{margin:.5rem 0;padding:1rem 1.125rem 1.125rem;border-radius:var(--r);background:var(--field)}
+.ser dt{font-size:1rem;font-weight:600;color:var(--muted)}
+.ser dd{font-size:1.125rem;font-weight:700}
+.ser dd small{font-size:1rem;font-weight:500;color:var(--muted);white-space:nowrap}
+.ser dd+dt{margin-top:.75rem}
+.ser .ti{font-size:1.5rem;font-weight:800;line-height:1.32;letter-spacing:-.03em;color:var(--brand-deep);text-wrap:balance}
+.ser .by{margin-top:.25rem;font-size:1.0625rem;font-weight:600}
+.ser .st{font-size:1rem;font-weight:600;color:var(--muted)}
+.hint{margin-top:.625rem;font-size:.9375rem;color:var(--muted);line-height:1.5}
+.verse{padding:1.125rem 1.125rem 1.25rem;border-radius:var(--r);background:var(--notice-bg);color:var(--notice-ink)}
+.verse+.verse{margin-top:.625rem}
+.verse b{display:block;font-size:1rem;font-weight:700;margin-bottom:.375rem}
+.verse p{font-size:1.1875rem;font-weight:500;line-height:1.7}
+.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.5rem}
+.pr li{padding:.875rem 1rem;border-radius:var(--r);background:var(--field);font-size:1rem;line-height:1.55}
+.pr b{display:block;font-size:1.0625rem;margin-bottom:.125rem}
+.tiles{display:grid;gap:.5rem}
+.tile{display:flex;align-items:center;gap:.875rem;width:100%;padding:.8125rem 1rem .8125rem .875rem;border:0;border-radius:var(--r);background:var(--field);text-align:left;text-decoration:none;color:inherit}
+.tile:active{background:var(--press)}
+.tile .ic{flex:none;width:3.25rem;height:3.25rem;border-radius:1rem;display:grid;place-items:center;background:var(--hero);color:#fff}
+.tile .ic .i{width:1.75rem;height:1.75rem;stroke-width:1.7}
+.tile .ic img{width:100%;height:100%;border-radius:inherit;display:block}
+.tile .tx{flex:1;min-width:0}
+.tile .nm{display:block;font-size:1.125rem;font-weight:700;line-height:1.3}
+.tile .ds{display:block;margin-top:.125rem;font-size:1rem;color:var(--muted);line-height:1.35}
+.tile>.i{width:1.25rem;height:1.25rem;color:var(--muted)}
+
+/* 말씀 글 */
+.art-h{margin-top:1.5rem}
+.art-h h2{font-size:1.75rem;font-weight:800;line-height:1.3;letter-spacing:-.035em;text-wrap:balance}
+.art-h p{margin-top:.375rem;font-size:1.0625rem;font-weight:600;color:var(--brand-deep)}
+.body{margin-top:1.25rem;font-size:1.1875rem;line-height:1.85}
+.body p+p{margin-top:1.25rem}
+.cast{margin-top:2.25rem;padding:1rem 1.125rem;border-radius:var(--r);background:var(--field)}
+.cast h3{font-size:1.0625rem;font-weight:700}
+.cast .ch{color:var(--muted);font-size:1rem}
+.cast li{padding:.625rem 0 0;font-size:1rem;line-height:1.5}.cast li b{display:block}
+
+/* 소식 */
+.wel{margin-top:1.25rem;font-size:1.0625rem;font-weight:600;color:var(--brand-deep)}
+.news>li{padding:.9375rem 0;border-top:1px solid var(--line)}
+.news>li:first-child{border-top:0;padding-top:.25rem}
+.news b{display:block;font-size:1.1875rem;font-weight:700;line-height:1.4}
+.news .w{display:block;font-size:1.0625rem;line-height:1.5;margin-top:.0625rem}
+.news .pl{font-size:1.125rem;font-weight:600;line-height:1.5}
+.news ul{margin-top:.375rem;color:var(--muted);font-size:1.0625rem;line-height:1.55}
+.news ul li{position:relative;padding-left:.875rem}
+.news ul li::before{content:"";position:absolute;left:.125rem;top:.6875rem;width:.3125rem;height:.3125rem;border-radius:50%;background:currentColor;opacity:.6}
+
+/* 섬김 · 안내 */
+.kv>li{display:flex;gap:1rem;padding:.75rem 0;border-top:1px solid var(--line);font-size:1.0625rem}
+.kv>li:first-child{border-top:0}
+.kv b{flex:none;width:6.25rem;font-weight:600;color:var(--muted)}
+.kv span{flex:1;min-width:0;font-weight:600;line-height:1.5}
+.kv small{display:block;font-size:1rem;font-weight:500;color:var(--muted)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-bottom:.5rem}
+.duo li{padding:.875rem 1rem;border-radius:var(--r);background:var(--field)}
+.duo h3{font-size:1rem;font-weight:600;color:var(--muted);margin-bottom:.25rem}
+.duo p{font-size:1.0625rem;font-weight:700}.duo p i{font-style:normal;font-weight:500;color:var(--muted);margin-right:.375rem}
+.lock{padding:1.125rem;border-radius:var(--r);background:var(--field)}
+.lock form{display:flex;gap:.5rem;margin-top:.875rem}
+input{display:block;flex:1;width:100%;min-width:0;min-height:3.25rem;padding:.625rem .875rem;border:1.5px solid var(--line);border-radius:var(--r-s);background:var(--card);color:var(--ink);font-size:1.125rem;font-weight:600}
+input:focus{outline:0;border-color:var(--brand)}
+.err{margin-top:.625rem;color:var(--err);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.25rem;padding:.5rem 1.25rem;border:0;border-radius:var(--r-s);background:var(--tint);color:var(--brand-deep);font-weight:700;text-decoration:none;text-align:center;line-height:1.25}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn:active{filter:brightness(.95)}.btn:disabled{opacity:.55}
+.btns{display:flex;gap:.5rem;margin-top:.75rem}.btns .btn{flex:1}
+.gift li{padding:.75rem 0;border-top:1px solid var(--line)}.gift li:first-child{border-top:0}
+.gift b{display:block;color:var(--brand-deep)}
+.thx{margin-top:.75rem;padding:1rem 1.125rem;border-radius:var(--r);background:var(--field);white-space:pre-line}
+.acct{display:flex;align-items:center;gap:.75rem;margin-top:1rem;padding:.875rem .875rem .875rem 1.125rem;border-radius:var(--r);background:var(--field)}
+.acct div{flex:1;min-width:0;line-height:1.4}.acct b{display:block;font-size:1.125rem;white-space:nowrap}
+.acct .btn{min-height:2.75rem;padding:0 1rem}
+.empty{padding:3rem 0;text-align:center;color:var(--muted)}
+.foot{margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--line);font-size:.9375rem;color:var(--muted)}
+
+/* ===== 아래 메뉴 ===== */
+main{padding-bottom:calc(var(--bar) + 2rem + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem;height:var(--bar);align-items:center;padding-left:.625rem;padding-right:.625rem}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;height:3.625rem;border-radius:1rem;color:var(--muted);font-size:.875rem;font-weight:600;white-space:nowrap;letter-spacing:-.03em;text-decoration:none}
+.tabbar .on{background:var(--brand);color:var(--brand-ink);font-weight:700}
+
+/* ===== 아래에서 올라오는 창 ===== */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:var(--scrim)}
+.sheet{width:100%;max-width:34rem;max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:1.625rem 1.625rem 0 0;padding:.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom))}
+.sheet-head{position:sticky;top:-.5rem;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding:.75rem 0;margin-bottom:.25rem}
+.sheet-head strong{font-size:1.3125rem;font-weight:700;letter-spacing:-.02em}
+.x{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--soft);padding:0}
+.x .i{width:1.25rem;height:1.25rem;stroke-width:2.4}
+.sub-h{margin:1.125rem 0 .5rem;font-weight:700}.sheet-head+.sub-h{margin-top:0}
+.sizes button{min-height:3.5rem}.sizes button:nth-child(2){font-size:1.1875rem}.sizes button:nth-child(3){font-size:1.375rem}
+.swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.375rem}
+:root[data-size=xl] .swatches{grid-template-columns:repeat(3,minmax(0,1fr))}
+.swatches button{display:flex;flex-direction:column;align-items:center;gap:.375rem;border:2px solid var(--line);border-radius:1rem;background:none;padding:.75rem .25rem .5rem;font-weight:700;font-size:1rem}
+.swatches i{width:2.5rem;height:2.5rem;border-radius:50%}.swatches .on{border-color:var(--brand)}
+.weeks button{display:flex;align-items:center;gap:1rem;width:100%;min-height:3.75rem;padding:.625rem 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.weeks li:first-child button{border-top:0}
+.weeks b{flex:none;width:6.25rem;font-size:1.0625rem}.weeks span{flex:1;min-width:0;color:var(--muted);line-height:1.35}
+.weeks .on b,.weeks .on span{color:var(--brand-deep)}.weeks .on .i{color:var(--brand-deep)}
+.toast{position:fixed;left:50%;bottom:calc(var(--bar) + 1rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;width:max-content;max-width:calc(100% - 2.5rem);background:var(--ink);color:var(--bg);font-weight:600;padding:.75rem 1.125rem;border-radius:1rem;text-align:center}
+@media (prefers-reduced-motion:no-preference){
+  .modal:not([hidden]) .sheet{animation:up .26s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(2.5rem);opacity:.4}}
+}
+#jjcBar{display:none!important}body.jjc-ib{display:block!important}   /* 설치 막대는 앱 안의 띠로 대신함 */
+
+:root[data-color=lamp] .go-live{background:var(--sun)}
+@media (max-width:959px){:root[data-color=lamp] .tabbar .on{background:var(--sun);color:#1B1F2A}}
+@media (max-width:359px){.go-word{padding:0 .75rem}.go-live{font-size:1.0625rem}.disc{width:11rem;height:11rem}}
+:root[data-size=xl] .act{flex-wrap:wrap}:root[data-size=xl] .act>*{flex:1 1 100%}
+:root[data-size] .disc{right:-7rem}:root[data-size=xl] .disc{width:11rem;height:11rem;right:-5.5rem;top:-3.5rem}:root[data-size=xl] .acct{flex-wrap:wrap}:root[data-size=xl] .acct .btn{flex:1 1 100%}:root[data-size] .cv h1{max-width:calc(100% - 5.5rem)}
+:root[data-size=xl] .kv b{width:5.5rem}
+
+/* ===== 태블릿 ===== */
+@media (min-width:600px){
+  :root{font-size:112.5%}:root[data-size=l]{font-size:125%}:root[data-size=xl]{font-size:137.5%}
+  .wrap{max-width:40rem}
+}
+/* ===== PC: 왼쪽은 표지, 오른쪽은 내용 ===== */
+@media (min-width:960px){
+  :root{--side:clamp(24rem,36vw,34rem)}
+  .top{position:fixed;left:0;top:0;width:var(--side);margin:0}
+  .top.solid{background:none}.top,.top.on-art{color:#231021}
+  .cover,.cover[hidden]{display:flex!important;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--side)}
+  .art{flex:1;aspect-ratio:auto;max-height:none;min-height:0}
+  .art img{object-position:52% 0}
+  .cv{flex:none}.cv .wrap,.top .wrap{padding-left:2rem;padding-right:2rem;max-width:none}
+  .cv .wrap{padding-top:1.5rem;padding-bottom:2rem}.cv h1{font-size:2.375rem}
+  .disc{width:17rem;height:17rem;right:-6.5rem;top:-4rem}
+  main{margin-left:var(--side);padding:4.5rem 0 4rem}
+  .page-h{background:none;color:var(--ink);padding-top:1.5rem}.page-h h1{padding-bottom:0;font-size:2rem}
+  .tabbar{left:var(--side);top:0;bottom:auto;border:0;border-bottom:1px solid var(--line);padding:0}
+  .tabbar .wrap{display:flex;height:4.5rem;gap:.25rem;padding-left:1.5rem}
+  .tabbar a{flex-direction:row;gap:.375rem;height:2.75rem;padding:0 1.125rem;border-radius:99px;font-size:1.0625rem}
+  .tabbar a:not(.on):hover{background:var(--field)}
+  .tabbar .i{width:1.25rem;height:1.25rem}
+  .tile:hover{background:var(--press)}
+  .modal{align-items:center;padding:1.5rem}.sheet{border-radius:1.625rem}
+  .toast{bottom:2rem;left:calc(50% + var(--side)/2)}
+}
+@media (min-width:960px) and (max-width:1199px){.disc,:root[data-size] .disc{width:13rem;height:13rem;right:-5.25rem;top:-3.5rem}.cv h1{font-size:2.125rem}.tabbar .i{display:none}.tabbar a{padding:0 .9375rem}}
+@media print{.top,.tabbar,.act,.live,.band,.svc-tabs{display:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="lgClip"><circle cx="256" cy="256" r="196"/></clipPath>
+  <symbol id="logo" viewBox="60 60 392 392"><circle cx="256" cy="256" r="196" fill="#00A0E9"/><g clip-path="url(#lgClip)"><path d="M40 238H275V470H40z" fill="#fff"/><path d="M40 259H233L70 454H40z" fill="#920783"/><path d="M275 238V270L256 292V470H82z" fill="#920783"/></g></symbol>
+  <symbol id="i-church" viewBox="0 0 24 24"><path d="M12 2.500v5M10 4.300h4M12 7.500l6 5V20.500H6v-8zM10 20.500v-4a2 2 0 0 1 4 0v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.700C7 18.200 10 18.700 12 20c2-1.300 5-1.800 8.500-1.500V4.800C17 4.500 14 5 12 6.500zM12 6.500V20"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 10v4.500h3l8.500 4.500V5.500L7 10zM19 9.500c.9.700 1.400 1.600 1.400 2.750S19.900 14.300 19 15M7.500 14.800l1 5h2.500l-.8-3.600"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19c.6-3.300 3-5 6-5s5.400 1.700 6 5M15.500 5.600a3.300 3.300 0 0 1 0 5.800M17.500 14.500c1.900.7 3.100 2.200 3.500 4.500"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4.500-4.300 6.800-7.900 6.800-10.900a6.800 6.800 0 0 0-13.600 0C5.200 13.100 7.500 16.700 12 21z"/><circle cx="12" cy="10" r="2.500"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="m9 5.500 6.500 6.500L9 18.500"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.800 4.800L19.500 7.500"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7.500h8.500M17.500 7.500H20M4 16.500h2.500M11.500 16.500H20"/><circle cx="15" cy="7.500" r="2.500"/><circle cx="9" cy="16.500" r="2.500"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500M4.500 19.500h15"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.500V4M8 7.500 12 3.500l4 4M7 11H5.500v9.500h13V11H17"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></symbol>
+</defs></svg>
+
+<header class="top on-art" id="top"><div class="wrap">
+  <strong class="brand">장유중앙교회</strong>
+  <button class="hd-btn" type="button" data-open="setM" aria-label="화면 설정: 글자 크기, 밝기, 색"><svg class="i"><use href="#i-tune"/></svg>설정</button>
+</div></header>
+
+<div class="cover" id="cover">
+  <picture class="art">
+    <source type="image/avif" srcset="../shared/church/church-720.avif 720w, ../shared/church/church.avif 1024w" sizes="100vw">
+    <img src="../shared/church/church-720.webp" srcset="../shared/church/church-720.webp 720w, ../shared/church/church.webp 1024w" sizes="100vw" width="1024" height="765" alt="수채화로 그린 장유중앙교회 전경" decoding="async">
+  </picture>
+  <div class="cv"><div class="wrap">
+    <svg class="disc" aria-hidden="true"><use href="#logo"/></svg>
+    <div id="cv"><p class="wk">이번 주 주보</p><h1><span class="sk"></span></h1><p class="motto">말씀과 성령이 충만하여<br><b>세상을 변화시키는 교회</b></p></div>
+  </div></div>
+</div>
+<main id="main"></main>
+
+<nav class="tabbar" aria-label="주보 메뉴"><div class="wrap" id="tabs">
+  <a href="#worship"><svg class="i"><use href="#i-church"/></svg>예배</a>
+  <a href="#word"><svg class="i"><use href="#i-book"/></svg>말씀</a>
+  <a href="#news"><svg class="i"><use href="#i-news"/></svg>소식</a>
+  <a href="#serve"><svg class="i"><use href="#i-people"/></svg>섬김</a>
+  <a href="#info"><svg class="i"><use href="#i-pin"/></svg>안내</a>
+</div></nav>
+
+<div class="modal" id="setM" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="화면 설정">
+  <div class="sheet-head"><strong>화면 설정</strong><button class="x" type="button" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sub-h">글자 크기</div>
+  <div class="seg sizes"><button type="button" data-set="size" data-v="">보통</button><button type="button" data-set="size" data-v="l">크게</button><button type="button" data-set="size" data-v="xl">아주 크게</button></div>
+  <div class="sub-h">화면 밝기</div>
+  <div class="seg"><button type="button" data-set="theme" data-v=""><svg class="i"><use href="#i-auto"/></svg>기기 따라</button><button type="button" data-set="theme" data-v="light"><svg class="i"><use href="#i-sun"/></svg>밝게</button><button type="button" data-set="theme" data-v="dark"><svg class="i"><use href="#i-moon"/></svg>어둡게</button></div>
+  <div class="sub-h">색</div>
+  <div class="swatches">
+    <button type="button" data-set="color" data-v=""><i style="background:#6A0A60"></i>교회색</button>
+    <button type="button" data-set="color" data-v="lamp"><i style="background:linear-gradient(135deg,#3B8DE0 0 58%,#FFD166 58%)"></i>등불</button>
+    <button type="button" data-set="color" data-v="sky"><i style="background:#0A5C97"></i>하늘</button>
+    <button type="button" data-set="color" data-v="forest"><i style="background:#17563D"></i>숲</button>
+    <button type="button" data-set="color" data-v="sunset"><i style="background:#A23B27"></i>노을</button>
+  </div>
+</div></div>
+<div class="modal" id="weekM" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="주보 고르기">
+  <div class="sheet-head"><strong>주보 고르기</strong><button class="x" type="button" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <ul class="weeks" id="weeks"></ul>
+</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+ * 주보를 여는 순서
+ *   1) 이 폰에 저장해 둔 지난번 주보를 바로 보여 주고
+ *   2) jubo-data/ 의 저장본(GitHub, 아주 빠름)으로 바꾼 뒤
+ *   3) 구글 서버에 「주보연결.gs」가 있으면 방금 고친 내용까지 조용히 맞춥니다.
+ * 예물 명단은 비밀번호를 넣을 때만 구글 서버에서 받고, 폰이나 저장본에 남기지 않습니다.
+ * ───────────────────────────────────────────────────────────── */
+(function () {
+'use strict';
+var DATA = '../jubo-data/';
+var EXEC = 'https://script.google.com/macros/s/AKfycbzqjjmJ00nQb9GB6emuSM27sxfW-lOm7ha5alIiXjnawtlR9prv9PWx5FwcDv-kAUQ/exec';
+var GYOIN = 'https://jangyu-church.github.io/gyoin/';
+var TABS = { worship: '예배', word: '말씀', news: '소식', serve: '섬김', info: '안내' };
+
+var $ = function (s) { return document.querySelector(s); };
+var root = document.documentElement, main = $('#main');
+var D = null;               // 지금 보고 있는 주보
+var latest = null;          // 이번 주(가장 최근) 주보
+var svc = '';               // 고른 예배 am1·am2·pm·wed
+var tab = 'worship';
+var gift = null;            // { date, state:'wait'|'ok'|'bad'|'off', data }
+var q = new URLSearchParams(location.search);
+
+/* ── 작은 도구 ── */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function ic(n) { return '<svg class="i" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+function txt(v) { return String(v == null ? '' : v).replace(/[ \t]+/g, ' ').trim(); }
+function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function set(k, v) { try { v == null || v === '' ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function getJ(k) { try { return JSON.parse(get(k)); } catch (e) { return null; } }
+function ymd(s) { var a = s.split('-'); return { y: +a[0], m: +a[1], d: +a[2] }; }
+function md(s) { var a = ymd(s); return a.m + '월 ' + a.d + '일'; }
+function addDays(s, n) { var a = ymd(s); return new Date(Date.UTC(a.y, a.m - 1, a.d + n)).toISOString().slice(0, 10); }
+function now() { var t = new Date(Date.now() + 9 * 36e5); return { day: t.toISOString().slice(0, 10), min: t.getUTCHours() * 60 + t.getUTCMinutes() }; }   // 한국 시각
+function lines(v) { return String(v || '').split('\n').map(txt).filter(Boolean); }
+function hymn(v) { v = txt(v).replace(/^찬송(가)?\s*/, ''); return /^\d+$/.test(v) ? v + '장' : v; }
+function page(v) { var m = txt(v).match(/^(구|신)\s*p\.?\s*(\d+)$/i); return m ? (m[1] === '구' ? '구약 ' : '신약 ') + m[2] + '쪽' : txt(v); }
+function safeUrl(u) { u = txt(u); return /^https?:\/\//i.test(u) ? u : ''; }
+function yt(u) { u = txt(u); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; var m = u.match(/^https?:\/\/([^\/?#:@]+)/i), h = m ? m[1].toLowerCase() : ''; return h === 'youtu.be' || h === 'youtube.com' || /\.youtube\.com$/.test(h) ? u : ''; }
+function clock(v) { var m = txt(v).match(/(오전|오후|저녁|낮|밤)?\s*(\d{1,2})\s*(?:시|:)\s*(\d{1,2})?/); if (!m) return null; var h = +m[2]; if (m[1] && m[1] !== '오전' && h < 12) h += 12; return h * 60 + (+m[3] || 0); }
+var tT; function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tT); tT = setTimeout(function () { t.hidden = true; }, 2600); }
+function copy(t, msg) {
+  var old = function () { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); toast(ok ? msg : '길게 눌러 복사해 주세요'); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast(msg); }, old); else old();
+}
+
+/* ── 그 주에 드리는 예배들 ── */
+function services(d) {
+  var w = d.week, c = d.cfg, off = c.off || {}, L = c.labels || {}, T = c.svcTime || {}, A = w.am || {}, P = w.pm || {}, E = w.wed || {}, live = w.live || {};
+  var joint = !off.am2 && A.joint === '연합예배 (1부 없음, 2부 시간)', split = !off.am2 && !joint && A.split === '1부와 2부가 다름';
+  var second = split ? { read: A.read2, page: A.page2, stitle: A.stitle2, preacher: A.preacher2 } : A;
+  var choirIn = A.choirIn || '1·2부', bene = L.bene || '축도', out = [];
+  var tail = function (S, choir) {
+    return [choir && txt(A.choir) ? ['찬양', A.choir, '찬양대'] : 0, ['헌금', A.off, '다 같이'], ['교회소식', '', '인도자'],
+      { read: S.read, page: S.page, by: '인도자', title: S.stitle, who: S.preacher }, ['결단찬송', '', '다 같이', 1], [bene, '', A.preacher, 1]];
+  };
+  var verse = function (r, t) { return txt(r) || txt(t) ? [{ r: txt(r), t: txt(t) }] : []; };
+  var v1 = verse(A.vref, A.vtext), v2 = split ? verse(A.vref2, A.vtext2) : v1;
+  if (!joint) out.push({ id: 'am1', tab: off.am2 ? '주일' : '1부', name: off.am2 ? '주일예배' : '주일 1부예배', time: T.am1, day: 0, lead: w.lead, live: live.am1, stand: 1, verse: v1,
+    list: [['묵도', '', '다 같이'], ['예배에 부름', '', '인도자'], ['영광송', '', '다 같이'], ['참회기도', '', '다 같이'], ['용서의 선언', '', '인도자'], ['신앙고백', '사도신경', '다 같이'], ['찬송', hymn(A.h1), '다 같이'], ['대표기도', '', A.p1]].concat(tail(A, choirIn !== '2부')) });
+  if (!off.am2) out.push({ id: 'am2', tab: joint ? '연합예배' : '2부', name: joint ? txt(A.jointName) || L.joint || '연합예배' : '주일 2부예배', time: T.am2, day: 0, lead: w.lead, live: joint ? live.am2 || live.am1 : live.am2, stand: 1, verse: v2,
+    list: [['신앙고백', '사도신경', '다 같이'], ['경배와 찬양', A.h2, '다 같이'], ['대표기도', '', A.p2]].concat(tail(second, joint || choirIn !== '1부')) });
+  if (!off.pm) { var x = txt(P.extra);
+    out.push({ id: 'pm', tab: '오후', name: '주일 오후예배', time: T.pm, day: 0, lead: P.lead || w.lead, live: live.pm, verse: verse(P.vref, P.vtext),
+      list: [['찬양', P.praise, '다 같이'], ['기도', '', P.prayer], ['교회소식', '', '인도자'], { read: P.read, page: P.page, by: '인도자', title: P.stitle, who: P.preacher },
+        x ? (x.length <= 8 ? [x, '', '다 같이'] : ['특별순서', x, '다 같이']) : ['축도', '', P.preacher, 1]] }); }
+  if (!off.wed) out.push({ id: 'wed', tab: '수요', name: '수요예배', time: T.wed, day: 3, lead: E.lead || w.lead, live: live.wed, verse: [],
+    list: [['찬송', hymn(E.hymn), '다 같이'], ['기도', '', E.prayer], ['교회소식', '', '인도자'], { read: E.read, page: E.page, by: '다 같이', title: E.stitle, sub: E.sub, who: E.preacher }, ['축도', '', E.preacher, 1]] });
+  return out;
+}
+/* 지금 시각에 맞는 예배: 시작하고 80분이 지나지 않은 첫 예배 */
+function ended(s, date) { var n = now(), day = addDays(date, s.day), t = clock(s.time); return n.day > day || (n.day === day && t != null && n.min >= t + 80); }
+function nearest(list, date) { return list.find(function (s) { return !ended(s, date); }) || list[0]; }
+
+/* ── 화면 그리기 ── */
+function cover(list) {
+  var w = D.week, c = D.cfg, a = ymd(w.date), t = txt(w.title).split(/\s*[\/,]\s*/).filter(Boolean);
+  var cur = nearest(list, w.date);
+  // 지금 예배의 실시간 주소가 없으면 2부(없으면 다른 예배) 영상으로
+  var has = yt(cur.live) && !ended(cur, w.date) ? cur : list.find(function (s) { return s.id === 'am2' && yt(s.live); }) || list.find(function (s) { return yt(s.live); });
+  var h = '<button class="wk" type="button" data-open="weekM" aria-label="다른 주 주보 고르기">' + a.y + '년 ' + md(w.date) + (txt(w.no) ? ' · ' + esc(String(w.no).replace(/^\d{4}-/, '')) + '호' : '') + ic('down') + '</button>' +
+    '<h1>' + esc(t[0] || md(w.date) + ' 주보') + (t.length > 1 ? '<small>' + t.slice(1).map(esc).join(' · ') + '</small>' : '') + '</h1>' +
+    (c.motto || c.mottoTop ? '<p class="motto">' + esc(c.mottoTop) + '<br><b>' + esc(c.motto) + '</b></p>' : '') + '<div class="act">';
+  if (has) h += '<a class="go-live" href="' + esc(yt(has.live)) + '" target="_blank" rel="noopener">' + ic('play') + (/^(1부|2부|오후|수요)$/.test(has.tab) ? has.tab + ' ' : '') + (ended(has, w.date) ? '예배 영상' : '실시간 예배') + '</a>';
+  if (cur.verse.length || list[0].verse.length) h += '<button class="go-word' + (has ? '' : ' only') + '" type="button" data-verse>오늘의 말씀</button>';
+  $('#cv').innerHTML = h + '</div>';
+}
+function row(o) {
+  if (!o) return '';
+  if (Array.isArray(o)) return '<li class="o"><b>' + esc(o[0]) + (o[3] ? '<span class="up" aria-label="일어서서">▲</span>' : '') + '</b>' + (txt(o[1]) ? '<span class="d">' + esc(txt(o[1])) + '</span>' : '') + '<i></i>' +
+    (txt(o[2]) ? '<em' + (/^(다 같이|인도자|찬양대)$/.test(txt(o[2])) ? '' : ' class="who"') + '>' + esc(txt(o[2])) + '</em>' : '') + '</li>';
+  return '<li><dl class="ser"><dt>성경봉독 · ' + o.by + '</dt><dd>' + (esc(txt(o.read)) || '-') + (txt(o.page) ? ' <small>' + esc(page(o.page)) + '</small>' : '') + '</dd>' +
+    '<dt>말씀증언</dt><dd>' + (txt(o.title) ? '<div class="ti">' + esc(txt(o.title)) + '</div>' : '') + (txt(o.sub) ? '<div class="st">' + esc(txt(o.sub)) + '</div>' : '') + (txt(o.who) ? '<div class="by">' + esc(txt(o.who)) + '</div>' : '') + '</dd></dl></li>';
+}
+function verseBox(v, label) { return '<div class="verse"><b>' + (label ? label + ' · ' : '') + esc(v.r) + '</b>' + (v.t ? '<p>' + esc(v.t) + '</p>' : '') + '</div>'; }
+function tile(to, icon, name, desc) { return '<a class="tile" href="#' + to + '"><span class="ic">' + ic(icon) + '</span><span class="tx"><span class="nm">' + esc(name) + '</span><span class="ds">' + esc(desc) + '</span></span>' + ic('go') + '</a>'; }
+function sec(t, body, id) { return body ? '<section class="sec"><h2' + (id ? ' id="' + id + '"' : '') + '>' + esc(t) + '</h2>' + body + '</section>' : ''; }
+
+function vWorship(list) {
+  var w = D.week, c = D.cfg, L = c.labels || {}, off = c.off || {};
+  var s = list.find(function (x) { return x.id === svc; }) || nearest(list, w.date); svc = s.id;
+  var h = '<div class="wrap">';
+  if (D.preview) h += '<div class="band"><span><b>미리보기</b>아직 교인에게 공개하지 않은 주보입니다</span></div>';
+  else if (latest && latest.week.date > w.date) h += '<div class="band"><span><b>' + md(w.date) + ' 주보를 보고 있어요</b></span><button type="button" data-week="' + latest.week.date + '">이번 주로</button></div>';
+  if (list.length > 1) h += '<div class="seg svc-tabs" role="group" aria-label="예배 고르기">' + list.map(function (x) { return '<button type="button" data-svc="' + x.id + '"' + (x === s ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.tab) + '</button>'; }).join('') + '</div>';
+  h += '<div class="svc-h"><div><h2>' + esc(s.name) + '</h2><p>' + (s.day ? md(addDays(w.date, s.day)) + ' ' : '') + esc(s.time) + (txt(s.lead) ? ' · 인도 ' + esc(txt(s.lead)) : '') + '</p></div>' +
+    (yt(s.live) ? '<a class="live" href="' + esc(yt(s.live)) + '" target="_blank" rel="noopener">' + ic('play') + '유튜브</a>' : '') + '</div><ul>' + s.list.map(row).join('') + '</ul>';
+  if (s.stand) h += '<p class="hint"><span aria-hidden="true">▲</span> 표에는 일어나 주세요. 몸이 불편한 분은 그대로 앉아 계셔도 됩니다.</p>';
+  if (s.verse.length) h += sec('오늘의 말씀', s.verse.map(function (v) { return verseBox(v); }).join(''), 'verse');
+  h += '<div id="insSlot">' + installBand() + '</div>';
+  var pr = function (t, v) { var l = lines(v); return l.length ? '<li><b>' + esc(t) + '</b>' + l.map(esc).join('<br>') + '</li>' : ''; };
+  var prs = (off.dawn ? '' : pr(L.dawn || '새벽 기도회', w.dawn)) + (off.gh ? '' : pr(L.gh || '저녁 기도회', w.gh));
+  if (prs) h += sec('기도회', '<ul class="pr">' + prs + '</ul>');
+  var n = (w.ads || []).length, wd = w.word || {};
+  h += '<section class="sec"><div class="tiles">' + (n ? tile('news', 'news', L.ads || '교회 소식', '이번 주 소식 ' + n + '가지') : '') + (!off.word && txt(wd.title) ? tile('word', 'book', L.word || '말씀', txt(wd.title)) : '') + '</div></section>';
+  return h + '</div>';
+}
+
+function vWord() {
+  var c = D.cfg, wd = D.week.word || {}, L = c.labels || {}, cast = lines(c.broadcast);
+  var body = lines(wd.body), key = '담임목사 방송사역', cut = body.findIndex(function (p) { return p.replace(/^[-–\s]+/, '').indexOf(key) === 0; });
+  if (cut >= 0) { if (!cast.length) cast = body.slice(cut); body = body.slice(0, cut); }        // 글 끝에 붙은 방송 안내는 아래 칸에 한 번만
+  if ((c.off || {}).word || !(txt(wd.title) || body.length)) return head(L.word || '말씀') + '<div class="wrap"><p class="empty">이번 주에 실린 글이 없습니다.</p></div>';
+  var h = head(L.word || '말씀') + '<article class="wrap"><div class="art-h"><h2>' + esc(txt(wd.title)) + '</h2>' + (txt(wd.ref) ? '<p>' + esc(txt(wd.ref)) + '</p>' : '') + '</div><div class="body">' + body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+    '<div class="btns"><button class="btn" type="button" data-share="word">' + ic('share') + '이 글 나누기</button></div>';
+  if (cast.length) {
+    var hd = cast[0].replace(/^[-–\s]+|[-–\s]+$/g, '').split(/\s*\/\s*/), it = [];
+    cast.slice(1).forEach(function (l) { if (/^※/.test(l) || !it.length) it.push([l.replace(/^※\s*/, '')]); else it[it.length - 1].push(l); });
+    h += '<aside class="cast"><h3>' + esc(hd[0]) + '</h3>' + (hd[1] ? '<p class="ch">' + esc(hd.slice(1).join(' / ')) + '</p>' : '') + '<ul>' + it.map(function (x) { var p = x[0].split(/\s+\/\s+/); return '<li><b>' + esc(p[0]) + '</b>' + p.slice(1).concat(x.slice(1)).map(esc).join('<br>') + '</li>'; }).join('') + '</ul></aside>';
+  }
+  return h + '</article>';
+}
+
+function news1(t) {
+  var l = lines(t); if (!l.length) return '';
+  var i = l[0].indexOf(':'), h = i > 0 && i < 30 && !/\d$/.test(l[0].slice(0, i)) ? '<b>' + esc(txt(l[0].slice(0, i))) + '</b><span class="w">' + esc(txt(l[0].slice(i + 1))) + '</span>' : '<p class="pl">' + esc(l[0]) + '</p>';
+  return '<li>' + h + (l.length > 1 ? '<ul>' + l.slice(1).join('\n').split(/\n|\s-\s/).map(function (x) { return '<li>' + esc(x.replace(/^[-–·※▸]\s*/, '')) + '</li>'; }).join('') + '</ul>' : '') + '</li>';
+}
+function vNews() {
+  var c = D.cfg, ads = (D.week.ads || []).filter(function (a) { return txt(a.t); }), cats = (c.adCats || []).slice();
+  ads.forEach(function (a) { if (cats.indexOf(a.c) < 0) cats.push(a.c); });
+  var h = cats.map(function (k) { var it = ads.filter(function (a) { return a.c === k; }); return it.length ? sec(k, '<ul class="news">' + it.map(function (a) { return news1(a.t); }).join('') + '</ul>') : ''; }).join('');
+  return head((c.labels || {}).ads || '교회 소식') + '<div class="wrap">' + (txt(c.welcome) ? '<p class="wel">' + esc(txt(c.welcome)) + '</p>' : '') + (h || '<p class="empty">이번 주 소식이 없습니다.</p>') + '</div>';
+}
+
+function kv(a) { var h = a.map(function (x) { return txt(x[1]) && txt(x[1]) !== '-' ? '<li><b>' + esc(x[0]) + '</b><span>' + (x[2] || esc(txt(x[1]))) + '</span></li>' : ''; }).join(''); return h ? '<ul class="kv">' + h + '</ul>' : ''; }
+function vServe() {
+  var w = D.week, c = D.cfg, off = c.off || {}, N = w.next || {}, vol = D.vol || {}, V = vol.data || {}, m = +(vol.ym || '').split('-')[1];
+  var nx = txt(N.note) ? [['주일예배', N.note]] : [[off.am2 ? '주일예배' : '주일 1부', N.am1], ['주일 2부', off.am2 ? '' : N.am2], ['주일 오후', off.pm ? '' : N.pm]];
+  nx.push(['수요예배', off.wed ? '' : N.wed]);
+  var two = function (t, a, b) { a = txt(a); b = off.am2 ? '' : txt(b); return a || b ? '<li><h3>' + t + '</h3>' + (a ? '<p><i>' + (off.am2 ? '' : '1부') + '</i>' + esc(a) + '</p>' : '') + (b ? '<p><i>2부</i>' + esc(b) + '</p>' : '') + '</li>' : ''; };
+  var duo = two('안내', V.guide1, V.guide2) + two('헌금', V.off1, V.off2);
+  var h = head('섬김') + '<div class="wrap">' + sec('다음 주 예배위원 · ' + md(addDays(w.date, 7)), kv(nx)) +
+    sec((m ? m + '월 ' : '') + '봉사위원', (duo ? '<ul class="duo">' + duo + '</ul>' : '') + kv([['교회 청소', V.clean], ['주방 봉사', V.kitchen], ['차량 봉사', vol.car, lines(String(vol.car || '').replace(/,\s*/g, '\n')).map(esc).join('<br>')]]));
+  if (!off.gifts) h += '<section class="sec"><h2>' + esc((c.labels || {}).gifts || '예물') + '</h2><div id="gift">' + vGift() + '</div>' + (txt(c.giftVerse) ? '<p class="hint">' + esc(txt(c.giftVerse)) + '</p>' : '') + '</section>';
+  if (txt(c.account)) { var ac = txt(c.account).split(/\s*\/\s*/); h += '<div class="acct"><div>온라인 헌금' + (ac[1] ? ' · ' + esc(ac[1]) : '') + '<b>' + esc(ac[0]) + '</b></div><button class="btn primary" type="button" data-acct="' + esc(ac[0]) + '">복사</button></div>'; }
+  return h + '</div>';
+}
+function vGift() {
+  var g = gift && gift.date === D.week.date ? gift : null;
+  if (g && g.state === 'ok') {
+    var L = g.data.list || {}, cats = (g.cats || []).filter(function (k) { return L[k]; }); Object.keys(L).forEach(function (k) { if (L[k] && cats.indexOf(k) < 0) cats.push(k); });
+    return (cats.length ? '<ul class="gift">' + cats.map(function (k) { return '<li><b>' + esc(k) + '</b>' + esc(L[k]) + '</li>'; }).join('') + '</ul>' : '') + (txt(g.data.notes) ? '<div class="thx"><b>감사 제목</b>\n' + esc(g.data.notes) + '</div>' : '') || '<p class="muted">이번 주 예물 명단이 아직 없습니다.</p>';
+  }
+  if (!D.giftsLocked && !g) return '<p class="muted">이번 주 예물 명단이 아직 없습니다.</p>';
+  if (g && g.state === 'off' || !g && liveOff()) return '<div class="lock"><p>예물 명단과 감사 제목은 교인용 비밀번호로 볼 수 있습니다.</p><div class="btns"><a class="btn primary" target="_blank" rel="noopener" href="' + EXEC + '?app=1&d=' + D.week.date + '">예물 명단 열기</a></div><p class="hint">예전 주보 화면이 열립니다. 아래쪽 「예물」에서 비밀번호를 넣어 주세요.</p></div>';
+  var wait = g && g.state === 'wait';
+  return '<div class="lock"><p>예물 명단과 감사 제목은 교인용 비밀번호를 넣으면 보입니다. 비밀번호는 교회 사무실이나 목자님께 물어봐 주세요.</p><form id="giftF"><input id="giftP" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="교인용 비밀번호"' + (wait ? ' disabled' : '') + '><button class="btn primary" type="submit"' + (wait ? ' disabled' : '') + '>' + (wait ? '여는 중' : '보기') + '</button></form>' + (g && g.state === 'bad' ? '<p class="err" role="alert">비밀번호가 맞지 않습니다.</p>' : '') + '</div>';
+}
+
+function vInfo() {
+  var c = D.cfg, web = txt(c.web).replace(/^https?:\/\//, ''), tel = String(c.tel || '').replace(/\D/g, ''), map = safeUrl(c.mapUrl);
+  var pair = function (v, f) { return kv(lines(v).map(function (l) { var p = l.split('|').map(txt); return f(p); })); };
+  var h = head('교회 안내') + '<div class="wrap">' +
+    sec('예배 시간', pair(c.times, function (p) { return [p[0], p[1], p[1].split(/\s*·\s*/).map(esc).join('<br>') + (p[2] ? '<small>' + esc(p[2]) + '</small>' : '')]; })) +
+    sec('섬기는 사람들', pair(c.staff, function (p) { return [/^(\S\s)+\S$/.test(p[0]) ? p[0].replace(/\s/g, '') : p[0], p[1]]; })) +
+    sec('우리가 돕는 곳', lines(c.missions).length ? '<p>' + lines(c.missions).map(esc).join('<br>') + '</p>' : '') +
+    sec('오시는 길', '<p>' + esc(txt(c.address)) + '</p><p class="muted">' + (tel ? '전화 ' + esc(txt(c.tel)) : '') + (txt(c.fax) ? '<br>팩스 ' + esc(txt(c.fax)) : '') + '</p><div class="btns">' + (map ? '<a class="btn primary" href="' + esc(map) + '" target="_blank" rel="noopener">지도 보기</a>' : '') + (tel ? '<a class="btn" href="tel:' + tel + '">전화하기</a>' : '') + (web ? '<a class="btn" href="https://' + esc(web) + '" target="_blank" rel="noopener">홈페이지</a>' : '') + '</div>') +
+    '<section class="sec"><h2>주보앱</h2><div class="tiles">' + btnTile('data-open="weekM"', 'cal', '지난 주보 보기', '주일을 골라 볼 수 있어요') + btnTile('data-share="app"', 'share', '주보 보내기', '카카오톡으로 주보 주소를 보내요') + (standalone() ? '' : btnTile('data-install', 'install', '홈 화면에 설치', '다음부터 한 번에 열려요')) +
+    '<a class="tile" href="' + GYOIN + '"><span class="ic"><img src="icons/gyoin.png" alt=""></span><span class="tx"><span class="nm">교인앱 열기</span><span class="ds">QR 출석 · 말씀 자료실</span></span>' + ic('go') + '</a></div></section>' +
+    '<p class="foot">' + esc(txt(c.church)) + ' · ' + esc(txt(c.denom)) + (txt(c.est) ? '<br>설립 ' + esc(txt(c.est)) : '') + '</p></div>';
+  return h;
+}
+function btnTile(attr, icon, name, desc) { return '<button class="tile" type="button" ' + attr + '><span class="ic">' + ic(icon) + '</span><span class="tx"><span class="nm">' + name + '</span><span class="ds">' + desc + '</span></span>' + ic('go') + '</button>'; }
+function head(t) { return '<div class="page-h"><div class="wrap"><h1>' + esc(t) + '</h1></div></div>'; }
+
+function render() {
+  if (!D) return;
+  var list = services(D);
+  cover(list);
+  $('#cover').hidden = tab !== 'worship';
+  main.innerHTML = { worship: vWorship, word: vWord, news: vNews, serve: vServe, info: vInfo }[tab](list);
+  document.title = (tab === 'worship' ? '' : TABS[tab] + ' · ') + txt(D.cfg.church) + ' 주보 ' + md(D.week.date);
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) { var on = a.getAttribute('href') === '#' + tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  bar();
+}
+function bar() { var top = $('#top'), art = tab === 'worship', y = window.scrollY; top.classList.toggle('on-art', art && y < 8); top.classList.toggle('solid', y >= 8 || !art); }
+function paintBar() { var c = getComputedStyle(root).getPropertyValue('--hero').trim(); if (c) $('meta[name=theme-color]').content = c; }
+
+/* ── 메뉴 이동 (뒤로 가기도 됩니다) ── */
+function route(first) {
+  var t = location.hash.slice(1); t = TABS[t] ? t : 'worship';
+  if (t === tab && !first) return;
+  tab = t; render(); if (!first) window.scrollTo(0, 0);
+  if (tab === 'serve') openGifts();
+}
+window.addEventListener('hashchange', function () { route(); });
+window.addEventListener('scroll', bar, { passive: true });
+
+/* ── 자료 받기 ── */
+function liveOff() { var t = +get('jubo3.off') || 0; return t && Date.now() - t < 6 * 36e5; }
+function post(p) {
+  var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 15000);
+  return fetch(EXEC, { method: 'POST', body: JSON.stringify(p), signal: c ? c.signal : undefined }).then(function (r) { return r.text(); }).then(function (x) {
+    clearTimeout(t); if (x[0] !== '{') throw new Error('off');
+    var j = JSON.parse(x); if (!j.ok) throw new Error(j.error || 'fail'); set('jubo3.off', null); j.data.at = j.at || 0; return j.data;
+  }, function (e) { clearTimeout(t); throw e; });
+}
+function file(name) { return fetch(DATA + name, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+function clean(n) { var c = JSON.parse(JSON.stringify(n)); delete c.gifts; delete c.pwOk; return c; }
+function same(a, b) { return a && b && JSON.stringify(a.week) === JSON.stringify(b.week) && JSON.stringify(a.cfg) === JSON.stringify(b.cfg) && JSON.stringify(a.vol) === JSON.stringify(b.vol) && a.giftsLocked === b.giftsLocked; }
+
+function takeLatest(n, fromServer) {
+  if (!n || !n.week || !n.week.date || !n.cfg) return;
+  n = clean(n);
+  // 서버에서 막 받은 것보다 오래된 저장본으로 되돌아가지 않게
+  if (!fromServer && latest && latest.srv && Date.now() - latest.srv < 864e5 && (n.week.date < latest.week.date || n.week.date === latest.week.date && (n.at || 0) < (latest.at || 0))) return;
+  if (fromServer) n.srv = Date.now();
+  var was = latest, showing = !D || (was && D.week.date === was.week.date && !D.preview);
+  latest = n; set('jubo3.latest', JSON.stringify(n)); weeks();
+  if (!showing) { if (!was && tab === 'worship' && !D.preview) render(); return; }
+  if (was && was.week.date !== n.week.date) { svc = ''; gift = null; }
+  var changed = !same(D, n); D = n;
+  if (changed && !(document.activeElement && document.activeElement.id === 'giftP')) { var y = window.scrollY; render(); window.scrollTo(0, y); }
+}
+var lastSync = 0;
+function sync() {
+  lastSync = Date.now();
+  return file('latest.json').then(function (n) { takeLatest(n); }, function () { if (!latest) fail(); }).then(function () {
+    if (liveOff()) return;
+    return post({}).then(function (n) { if (n.week) takeLatest(n, true); }, function (e) { if (navigator.onLine !== false && (e.message === 'off' || e.name === 'TypeError')) set('jubo3.off', Date.now()); });
+  });
+}
+function fail() { main.innerHTML = '<div class="wrap"><div class="empty"><p>주보를 불러오지 못했습니다.<br>인터넷 연결을 확인해 주세요.</p><p style="margin-top:1rem"><button class="btn primary" type="button" data-retry>다시 열기</button></p></div></div>'; $('#cv').innerHTML = '<h1>장유중앙교회 주보</h1>'; }
+
+function openWeek(date) {
+  var show = function (n) { D = clean(n); svc = ''; gift = null; close(); tab = 'worship'; if (location.hash && location.hash !== '#worship') location.hash = 'worship'; render(); weeks(); window.scrollTo(0, 0); };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return Promise.resolve();
+  if (latest && latest.week.date === date) { show(latest); return Promise.resolve(); }
+  return file('w/' + date + '.json').catch(function () { return post({ d: date }).then(function (n) { if (!n.week || n.week.date !== date) throw new Error('none'); return n; }); }).then(show, function () { toast(md(date) + ' 주보를 열지 못했습니다'); });
+}
+function weeks() {
+  var cur = D && D.week.date;
+  $('#weeks').innerHTML = ((latest && latest.weeks) || []).map(function (w) { var on = w.date === cur; return '<li' + (on ? ' class="on"' : '') + '><button type="button" data-week="' + esc(w.date) + '"' + (on ? ' aria-current="true"' : '') + '><b>' + md(w.date) + '</b><span>' + esc(w.title) + '</span>' + (on ? ic('check') : '') + '</button></li>'; }).join('');
+}
+
+/* 예물 명단: 비밀번호가 맞을 때만 서버에서 받음 */
+function openGifts(pw) {
+  var date = D && D.week.date, typed = !!pw; pw = pw || get('jubo.vpw');
+  if (!D || !pw || !D.giftsLocked || (gift && gift.date === date && (gift.state === 'ok' || gift.state === 'wait')) || (!typed && liveOff())) return;
+  var put = function (g) { g.date = date; gift = g; var b = $('#gift'); if (b && D.week.date === date) b.innerHTML = vGift(); };
+  put({ state: 'wait' });
+  post({ d: date, pw: pw }).then(function (n) {
+    if (n.pwOk && n.gifts) { set('jubo.vpw', pw); put({ state: 'ok', data: n.gifts, cats: (n.cfg || {}).giftCats }); }
+    else { set('jubo.vpw', null); put({ state: 'bad' }); }
+  }, function () { if (navigator.onLine === false) { put({ state: 'bad' }); toast('인터넷 연결을 확인해 주세요'); } else put({ state: 'off' }); });
+}
+
+/* ── 설치 · 나누기 · 화면 설정 ── */
+function standalone() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
+function installBand() {
+  var t = +get('jubo3.ins') || 0; if (standalone() || (t && Date.now() - t < 14 * 864e5)) return '';
+  return '<div class="band">' + ic('install') + '<span><b>홈 화면에 설치</b>다음부터 한 번에 열려요</span><button type="button" data-install>설치</button><button class="bx" type="button" data-insx aria-label="닫기">' + ic('x') + '</button></div>';
+}
+function share(kind) {
+  var u = location.origin + location.pathname, old = latest && D.week.date !== latest.week.date; if (old || kind === 'word') u += '?d=' + D.week.date; if (kind === 'word') u += '#word';
+  var t = kind === 'word' ? txt(D.week.word.title) + ' · ' + txt(D.cfg.church) : txt(D.cfg.church) + ' ' + (old ? md(D.week.date) + ' ' : '') + '주보';
+  if (navigator.share) navigator.share({ title: t, text: t, url: u }).catch(function () {}); else copy(u, '주소를 복사했습니다');
+}
+var KEY = { size: 'jjc_size', theme: 'jjc_theme', color: 'jjc_color' };
+function marks() { Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (b) { var v = root.getAttribute('data-' + b.dataset.set) || '', on = v === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+var opener;
+function open(id) { opener = document.activeElement; if (id === 'setM') marks(); $('#' + id).hidden = false; document.body.classList.add('locked'); $('#' + id + ' .x').focus({ preventScroll: true }); }
+function close() { Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) { m.hidden = true; }); document.body.classList.remove('locked'); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; }
+
+document.addEventListener('click', function (e) {
+  if (e.target.classList.contains('modal')) return close();
+  var b = e.target.closest('button,a'); if (!b) return; var d = b.dataset;
+  if (d.open) open(d.open);
+  else if ('close' in d) close();
+  else if (d.svc) { svc = d.svc; var y = window.scrollY; render(); window.scrollTo(0, y); }
+  else if (d.week) openWeek(d.week);
+  else if ('verse' in d) { var list = services(D), s = list.find(function (x) { return x.id === svc; }); if (!s || !s.verse.length) svc = (list.find(function (x) { return x.verse.length; }) || list[0]).id; if (tab !== 'worship') { location.hash = 'worship'; tab = 'worship'; } render(); $('#verse').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  else if (d.acct) copy(d.acct, '계좌번호를 복사했습니다');
+  else if (d.share) share(d.share);
+  else if ('install' in d) { if (window.jjcInstall) window.jjcInstall.open(); }
+  else if ('insx' in d) { set('jubo3.ins', Date.now()); $('#insSlot').innerHTML = ''; }
+  else if ('retry' in d) sync();
+  else if (d.set) { var v = d.v; v ? root.setAttribute('data-' + d.set, v) : root.removeAttribute('data-' + d.set); set(KEY[d.set], v); marks(); paintBar(); }
+});
+document.addEventListener('submit', function (e) { if (e.target.id !== 'giftF') return; e.preventDefault(); var v = $('#giftP').value.trim(); if (v) { gift = null; openGifts(v); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - lastSync > 10 * 6e4) { if (D && latest && D.week.date === latest.week.date) svc = ''; sync(); } });
+
+/* ── 시작 ── */
+paintBar();
+var ask = q.get('d') || '';
+if (ask && q.get('pv')) {                                   // 제작 화면의 [모바일 주보 보기]: 공개 전 미리보기
+  post({ d: ask, pv: q.get('pv') }).then(function (n) { D = clean(n); route(true); }, function () { location.replace(EXEC + '?app=1&d=' + encodeURIComponent(ask) + '&pv=' + encodeURIComponent(q.get('pv'))); });
+} else {
+  latest = getJ('jubo3.latest'); if (latest && !(latest.week && latest.cfg)) latest = null;
+  if (ask) {
+    var h0 = location.hash;
+    openWeek(ask).then(function () { if (!D) { D = latest; } if (TABS[h0.slice(1)]) { history.replaceState(null, '', h0); tab = ''; } route(true); sync(); });
+  } else { D = latest; weeks(); route(true); sync().then(function () { if (tab === 'serve') openGifts(); }); }
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') window.addEventListener('load', function () { 
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+  navigator.serviceWorker.ready.then(function (r) {          // 처음 받은 교회 그림과 글꼴도 저장해 두어, 다음부터는 다시 받지 않게
+    setTimeout(function () { r.active.postMessage({ keep: performance.getEntriesByType('resource').map(function (x) { return x.name; }).filter(function (u) { return /\/shared\/church\/|pretendard/.test(u); }) }); }, 1500);
+  });
+});
+})();
+</script>
+<script src="../shared/install.js" data-name="교회 주보" data-icon="icons/icon-192.png" data-color="#6A0A60" defer></script>
+</body>
+</html>
