@@ -399,6 +399,7 @@ var svc = '';               // 고른 예배 am1·am2·pm·wed
 var tab = 'worship';
 var gift = null;            // { date, state:'wait'|'ok'|'bad'|'off', data }
 var q = new URLSearchParams(location.search);
+var LIVE = q.has('live') && window.parent !== window;
 
 /* ── 작은 도구 ── */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -641,6 +642,7 @@ function weeks() {
 
 /* 예물 명단: 비밀번호가 맞을 때만 서버에서 받음 */
 function openGifts(pw) {
+  if (LIVE) return;
   var date = D && D.week.date, typed = !!pw; pw = pw || get('jubo.vpw');
   if (!D || !pw || !D.giftsLocked || (gift && gift.date === date && (gift.state === 'ok' || gift.state === 'wait')) || (!typed && liveOff())) return;
   var put = function (g) { g.date = date; gift = g; var b = $('#gift'); if (b && D.week.date === date) b.innerHTML = vGift(); };
@@ -654,6 +656,7 @@ function openGifts(pw) {
 /* ── 설치 · 나누기 · 화면 설정 ── */
 function standalone() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
 function installBand() {
+  if (LIVE) return '';
   var t = +get('jubo3.ins') || 0; if (standalone() || (t && Date.now() - t < 14 * 864e5)) return '';
   return '<div class="band">' + ic('install') + '<span><b>홈 화면에 설치</b>다음부터 한 번에 열려요</span><button type="button" data-install>설치</button><button class="bx" type="button" data-insx aria-label="닫기">' + ic('x') + '</button></div>';
 }
@@ -685,12 +688,21 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('submit', function (e) { if (e.target.id !== 'giftF') return; e.preventDefault(); var v = $('#giftP').value.trim(); if (v) { gift = null; openGifts(v); } });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - lastSync > 10 * 6e4) { if (D && latest && D.week.date === latest.week.date) svc = ''; sync(); } });
+document.addEventListener('visibilitychange', function () { if (!LIVE && !document.hidden && Date.now() - lastSync > 10 * 6e4) { if (D && latest && D.week.date === latest.week.date) svc = ''; sync(); } });
 
 /* ── 시작 ── */
 paintBar();
 var ask = q.get('d') || '';
-if (ask && q.get('pv')) {                                   // 제작 화면의 [모바일 주보 보기]: 공개 전 미리보기
+if (LIVE) {                                                 // 주보 제작앱의 미리보기 칸: 제작앱이 건네주는 내용만 그림(서버에 묻지 않음)
+  window.addEventListener('message', function (e) {
+    if (e.source !== window.parent || e.origin !== location.origin || !e.data || !e.data.jubo) return;
+    var same = D && D.week.date === e.data.jubo.week.date && (!e.data.tab || e.data.tab === tab) && (!e.data.svc || e.data.svc === svc), y = window.scrollY;
+    D = latest = e.data.jubo; if (e.data.svc) svc = e.data.svc;
+    if (TABS[e.data.tab] && e.data.tab !== tab) { tab = e.data.tab; history.replaceState(null, '', '#' + tab); }
+    render(); weeks(); window.scrollTo(0, same ? y : 0);
+  });
+  window.parent.postMessage({ juboReady: 1 }, location.origin);
+} else if (ask && q.get('pv')) {                                   // 제작 화면의 [모바일 주보 보기]: 공개 전 미리보기
   post({ d: ask, pv: q.get('pv') }).then(function (n) { D = clean(n); route(true); }, function () { location.replace(EXEC + '?app=1&d=' + encodeURIComponent(ask) + '&pv=' + encodeURIComponent(q.get('pv'))); });
 } else {
   latest = getJ('jubo3.latest'); if (latest && !(latest.week && latest.cfg)) latest = null;
