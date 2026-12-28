@@ -1,5 +1,5 @@
 // 말씀 자료실 겉 앱 — 앱 껍데기만 저장해 두고, 내용은 늘 새로 불러옵니다.
-const CACHE = 'jjc-word-v2';
+const CACHE = 'jjc-word-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', '../shared/install.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

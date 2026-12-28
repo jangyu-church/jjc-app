@@ -7,7 +7,10 @@
 
 var FOLDER_ID = '1J3hEnZgx2rb-ut-E3nO8gB57vxOrHS2w';
 var INDEX_NAME = '자료목록.json';
-var KIND_NAME = { summary: '설교요약본', mokjang: '목장모임교재' };
+var KIND_NAME = { summary: '설교요약본', mokjang: '목장모임교재', ysummary: '청소년설교요약본', ymokjang: '청소년공과' };
+var KINDS = ['summary', 'mokjang', 'ysummary', 'ymokjang'];
+var KIND_LABEL = { summary: '설교 요약본', mokjang: '목장 모임 교재', ysummary: '청소년 설교 요약', ymokjang: '청소년 공과' };
+var PAIR = { summary: 'mokjang', mokjang: 'summary', ysummary: 'ymokjang', ymokjang: 'ysummary' };
 
 /* ---------- 화면 ---------- */
 function doGet(e) {
@@ -30,22 +33,22 @@ function doGet(e) {
 function viewHtml_(id) {
   var found = null;
   readIndex_().weeks.forEach(function (w) {
-    ['summary', 'mokjang'].forEach(function (k) { if (w[k] && w[k].html === id) found = { w: w, k: k }; });
+    KINDS.forEach(function (k) { if (w[k] && w[k].html === id) found = { w: w, k: k }; });
   });
   if (!found) return HtmlService.createHtmlOutput('<p style="font:18px sans-serif;padding:24px">찾는 자료가 없습니다.</p>').setTitle('말씀 자료실');
   var html = DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8');
   var url = ScriptApp.getService().getUrl();
-  var other = found.k === 'summary' ? 'mokjang' : 'summary';
+  var other = PAIR[found.k];
   var lk = 'color:#fff;text-decoration:none;padding:12px 16px;display:block';
   var back = '<div style="position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;' +
     'background:#2f4858;font:600 15px/1.4 sans-serif">' +
     '<a href="' + url + '" target="_top" style="' + lk + '">← 말씀 자료실</a>' +
     (found.w[other] && found.w[other].html
-      ? '<a href="' + url + '?v=' + found.w[other].html + '" target="_top" style="' + lk + ';opacity:.9">' + (other === 'summary' ? '설교 요약본 보기 →' : '목장 교재 보기 →') + '</a>'
+      ? '<a href="' + url + '?v=' + found.w[other].html + '" target="_top" style="' + lk + ';opacity:.9">' + (KIND_LABEL[other] + ' 보기 →') + '</a>'
       : '') + '</div>';
   var m = html.match(/<body[^>]*>/i);
   html = m ? html.replace(m[0], m[0] + back) : back + html;
-  var title = (KIND_NAME[found.k] === '설교요약본' ? '설교 요약본' : '목장 모임 교재') + ' · ' + (found.w.title || '');
+  var title = KIND_LABEL[found.k] + ' · ' + (found.w.title || '');
   return HtmlService.createHtmlOutput(html)
     .setTitle(title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
@@ -61,19 +64,19 @@ function latestWeek_(kind) {
   var ws = readIndex_().weeks;
   for (var i = 0; i < ws.length; i++) {
     var w = ws[i];
-    if (!kind && (w.summary || w.mokjang)) return w;
+    if (!kind && (w.summary || w.mokjang || w.ysummary || w.ymokjang)) return w;
     if (kind && w[kind] && (w[kind].html || w[kind].pdf)) return w;
   }
   return null;
 }
 function latestView_(kind) {
-  if (kind !== 'summary' && kind !== 'mokjang') kind = 'mokjang';
+  if (!KIND_NAME[kind]) kind = 'mokjang';
   var w = latestWeek_(kind);
   if (!w) return HtmlService.createHtmlOutput('<p style="font:18px sans-serif;padding:24px">아직 올라온 자료가 없습니다.</p>').setTitle('말씀 자료실');
   if (w[kind].html) return viewHtml_(w[kind].html);
   var url = ScriptApp.getService().getUrl();
   var pdf = 'https://drive.google.com/file/d/' + w[kind].pdf + '/view';
-  var name = kind === 'summary' ? '설교 요약본' : '목장 모임 교재';
+  var name = KIND_LABEL[kind];
   var page = '<div style="font:17px/1.6 sans-serif;padding:32px 20px;max-width:520px;margin:0 auto;color:#23201c">' +
     '<p style="margin:0 0 4px;color:#9a6a36;font-weight:700">' + esc_(w.date) + ' · ' + name + '</p>' +
     '<h1 style="margin:0 0 16px;font-size:26px">' + esc_(w.title || '') + '</h1>' +
@@ -90,7 +93,7 @@ function latestApi_(callback) {
   var out = { ok: !!w, url: url };
   if (w) {
     out.date = w.date; out.title = w.title || ''; out.ref = w.ref || '';
-    ['summary', 'mokjang'].forEach(function (k) {
+    KINDS.forEach(function (k) {
       var x = w[k];
       out[k] = (x && (x.html || x.pdf)) ? { open: url + '?latest=' + k, pdf: x.pdf ? 'https://drive.google.com/file/d/' + x.pdf + '/view' : '' } : null;
     });
@@ -107,7 +110,7 @@ function esc_(s) { return String(s).replace(/[&<>"']/g, function (c) { return { 
 function getHtml(id) {
   var ok = false;
   readIndex_().weeks.forEach(function (w) {
-    ['summary', 'mokjang'].forEach(function (k) { if (w[k] && w[k].html === id) ok = true; });
+    KINDS.forEach(function (k) { if (w[k] && w[k].html === id) ok = true; });
   });
   if (!ok) throw new Error('찾는 자료가 없습니다.');
   return DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8');
@@ -138,7 +141,7 @@ function writeIndex_(d) {
 function publicWeeks_(weeks) {
   return weeks.map(function (w) {
     var o = { date: w.date, title: w.title || '', ref: w.ref || '' };
-    ['summary', 'mokjang'].forEach(function (k) {
+    KINDS.forEach(function (k) {
       if (!w[k]) return;
       var x = {};
       if (w[k].html) x.html = w[k].html;
@@ -159,7 +162,7 @@ function migrate_() {
     if (props.getProperty('MIGRATED') === '2') return;
     var d = readIndex_(), changed = false;
     d.weeks.forEach(function (w) {
-      ['summary', 'mokjang'].forEach(function (k) {
+      KINDS.forEach(function (k) {
         var x = w[k]; if (!x) return;
         ['html', 'pdf'].forEach(function (fmt) {
           var src = x[fmt + 'Src'];
@@ -176,12 +179,12 @@ function migrate_() {
       });
     });
     d.weeks.forEach(function (w) {
-      ['summary', 'mokjang'].forEach(function (k) {
+      KINDS.forEach(function (k) {
         if (w[k] && w[k].pdf) shareFile_(w[k].pdf);
       });
     });
     if (changed) writeIndex_(d);
-    var left = d.weeks.some(function (w) { return ['summary', 'mokjang'].some(function (k) { return w[k] && (w[k].htmlSrc || w[k].pdfSrc); }); });
+    var left = d.weeks.some(function (w) { return KINDS.some(function (k) { return w[k] && (w[k].htmlSrc || w[k].pdfSrc); }); });
     if (!left) props.setProperty('MIGRATED', '2');
   } finally { lock.releaseLock(); }
 }
@@ -212,7 +215,7 @@ function checkPin(pin) {
 }
 
 /* ---------- 올리기 ---------- */
-/* meta: {date, title, ref}, files: [{kind:'summary'|'mokjang', fmt:'html'|'pdf', name, data(base64)}] */
+/* meta: {date, title, ref}, files: [{kind:'summary'|'mokjang'|'ysummary'|'ymokjang', fmt:'html'|'pdf', name, data(base64)}] */
 function saveWeek(pin, meta, files) {
   checkPin_(pin);
   meta = meta || {};
@@ -230,7 +233,7 @@ function saveWeek(pin, meta, files) {
     w.title = title; w.ref = String(meta.ref || '').trim().slice(0, 80);
     files.forEach(function (f) {
       var k = f.kind, fmt = f.fmt;
-      if ((k !== 'summary' && k !== 'mokjang') || (fmt !== 'html' && fmt !== 'pdf')) return;
+      if (!KIND_NAME[k] || (fmt !== 'html' && fmt !== 'pdf')) return;
       var bytes = Utilities.base64Decode(String(f.data || ''));
       if (!bytes.length) return;
       var name = date + '_' + KIND_NAME[k] + '_' + title + (fmt === 'pdf' ? '.pdf' : '.html');
@@ -253,7 +256,7 @@ function deleteWeek(pin, date) {
     var d = readIndex_();
     d.weeks = d.weeks.filter(function (w) {
       if (w.date !== date) return true;
-      ['summary', 'mokjang'].forEach(function (k) {
+      KINDS.forEach(function (k) {
         ['html', 'pdf'].forEach(function (fmt) {
           if (w[k] && w[k][fmt]) { try { DriveApp.getFileById(w[k][fmt]).setTrashed(true); } catch (err) {} }
         });

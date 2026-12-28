@@ -36,7 +36,7 @@
 (function(){
   var EXEC = 'https://script.google.com/macros/s/AKfycbyHx4unfE1uzOUzl_W2vztrzWnye8OPxsToIOzKjnTGpW0CSI7XYC0kG2qFwCEbmgsr/exec';
   var q = {}; try{ new URLSearchParams(location.search).forEach(function(v,k){ q[k]=v; }); }catch(e){}
-  var url = EXEC + '';
+  var url = EXEC + '?app=1';
   var f = document.getElementById('app'), w = document.getElementById('wait'), direct = document.getElementById('direct');
   direct.href = url;
   f.addEventListener('load', function(){ w.classList.add('gone'); });
