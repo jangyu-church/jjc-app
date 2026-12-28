@@ -354,7 +354,7 @@ main{padding-bottom:calc(var(--bar) + 2rem + env(safe-area-inset-bottom))}
   .pin .cover{position:sticky;top:calc(2.875rem - var(--pic));z-index:10}
   .pin main>.wrap>.svc-tabs{position:sticky;top:calc(2.875rem + var(--box) + .75rem);z-index:9;box-shadow:0 0 0 1.0625rem var(--bg)}
 }
-/* ---------- 폰: 예배 탭을 올리면 전경과 로고 상자는 사라지고, 영상 단추 줄과 1부·2부·오후·수요 탭은 상단바 밑에 붙어 남음 (붙일지는 pin()이 정함. 설정에서 「화면 넓게」를 고르면 예전처럼 모두 올라감) ---------- */
+/* ---------- 폰: 예배 탭을 올리면 전경과 로고 상자는 사라지고, 영상 단추 줄과 1부·2부·오후·수요 탭은 상단바 밑에 붙어 남음 (붙일지는 pin()이 정함. 설정에서 「화면 넓게」를 고르면 영상 단추 줄까지 올라가고 예배 탭만 남음) ---------- */
 @media (max-width:959px){
   .slide{--tp:calc(3.5rem + env(safe-area-inset-top));--tt:calc(var(--tp) + var(--show) + .75rem - var(--lap))}
   .slide .cover{position:sticky;top:calc(var(--tp) - var(--cut) - 1px);z-index:10}
@@ -431,7 +431,7 @@ main{padding-bottom:calc(var(--bar) + 2rem + env(safe-area-inset-bottom))}
   <div class="seg"><button type="button" data-set="theme" data-v=""><svg class="i"><use href="#i-auto"/></svg>기기 따라</button><button type="button" data-set="theme" data-v="light"><svg class="i"><use href="#i-sun"/></svg>밝게</button><button type="button" data-set="theme" data-v="dark"><svg class="i"><use href="#i-moon"/></svg>어둡게</button></div>
   <div id="wideBox" hidden>      <!-- 폰에서만 보임 -->
     <div class="sub-h">위로 올릴 때</div>
-    <div class="seg"><button type="button" data-set="wide" data-v="">예배 탭 남기기</button><button type="button" data-set="wide" data-v="on">화면 넓게</button></div>
+    <div class="seg"><button type="button" data-set="wide" data-v="">영상 줄 남기기</button><button type="button" data-set="wide" data-v="on">화면 넓게</button></div>
   </div>
   <div class="sub-h">색</div>
   <div class="swatches">
@@ -660,16 +660,16 @@ function pin() {
   slide(c, g, pic, box);
   root.classList.toggle('pin', box > 0 && $('#top').offsetHeight + box + (g ? g.offsetHeight : 0) + 72 <= window.innerHeight * .66);
 }
-/* 폰: 영상 단추 줄(--show)과 예배 탭을 상단바 밑에 붙임. 화면이 작거나 글자가 커서 내용 자리가 모자라면 예배 탭만, 그래도 모자라면(눕힌 폰) 붙이지 않음 */
+/* 폰: 영상 단추 줄(--show)과 예배 탭을 상단바 밑에 붙임. 「화면 넓게」를 골랐거나 내용 자리가 모자라면(작은 화면 · 큰 글자) 예배 탭만, 그래도 모자라면(눕힌 폰) 붙이지 않음 */
 var mouse = matchMedia('(hover:hover) and (pointer:fine)'), pinW = 0, pinH = 0;
 function slide(c, g, pic, box) {
   var phone = !mouse.matches && window.innerWidth < 960, keep = phone && root.getAttribute('data-wide') !== 'on', on = false;
   $('#wideBox').hidden = !phone; root.classList.toggle('keep', keep);
   if (window.innerWidth !== pinW || Math.abs(window.innerHeight - pinH) > pinH * .25) { pinW = window.innerWidth; pinH = window.innerHeight; }      // 주소창이 접히고 펴질 때마다 바뀌지 않게 처음 높이로 정함
-  if (keep && tab === 'worship' && g && box > 0) {
+  if (phone && tab === 'worship' && g && box > 0) {
     var rem = parseFloat(getComputedStyle(root).fontSize), a = $('#cv .act'), H = c.offsetHeight, show = a && a.offsetHeight ? H - (a.getBoundingClientRect().top - c.getBoundingClientRect().top) + rem * .625 : 0;
     var left = pinH - $('#top').offsetHeight - g.offsetHeight - $('.tabbar').offsetHeight - rem * 1.5, lap = show ? rem * .625 : 0;
-    if (left - show + lap >= pinH * .42) on = true; else if (left >= pinH * .5) { on = true; show = lap = 0; }
+    if (keep && left - show + lap >= pinH * .42) on = true; else if (left >= pinH * .5) { on = true; show = lap = 0; }
     if (on) [['--cut', H - show], ['--show', show], ['--lap', lap], ['--tabs', g.offsetHeight], ['--box', H - pic]].forEach(function (x) { root.style.setProperty(x[0], Math.round(x[1]) + 'px'); });
   }
   root.classList.toggle('slide', on);
