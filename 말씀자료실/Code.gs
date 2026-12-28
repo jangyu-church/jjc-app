@@ -3,11 +3,17 @@
  * 주일 설교 요약본과 목장 모임 교재(휴대폰 화면 HTML + 인쇄용 PDF)를 주마다 모아 두는 앱.
  * 파일은 구글 드라이브 「말씀 자료실」 폴더에, 목록은 그 폴더의 「자료목록.json」에 저장합니다.
  * 보기는 누구나, 올리기·지우기는 편집 비밀번호를 아는 사람만 할 수 있습니다.
+ *
+ * 화면은 깃허브 페이지(jjc-app/word/)가 직접 그리고, 이 코드는 자료만 넘깁니다(버전 5부터).
+ *   GET  ?api=weeks        → 자료 목록
+ *   GET  ?api=html&id=…    → 휴대폰 화면 자료 한 편
+ *   POST {fn, args}        → 비밀번호 확인 · 올리기 · 지우기
  */
 
 var FOLDER_ID = '1J3hEnZgx2rb-ut-E3nO8gB57vxOrHS2w';
 var INDEX_NAME = '자료목록.json';
 var KIND_NAME = { summary: '설교요약본', mokjang: '목장모임교재', ysummary: '청소년설교요약본', ymokjang: '청소년공과' };
+var WORD_URL = 'https://jangyu-church.github.io/jjc-app/word/';
 var KINDS = ['summary', 'mokjang', 'ysummary', 'ymokjang'];
 var KIND_LABEL = { summary: '설교 요약본', mokjang: '목장 모임 교재', ysummary: '청소년 설교 요약', ymokjang: '청소년 공과' };
 var PAIR = { summary: 'mokjang', mokjang: 'summary', ysummary: 'ymokjang', ymokjang: 'ysummary' };
@@ -15,6 +21,8 @@ var PAIR = { summary: 'mokjang', mokjang: 'summary', ysummary: 'ymokjang', ymokj
 /* ---------- 화면 ---------- */
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.api === 'weeks') return weeksApi_();
+  if (p.api === 'html') return json_(function () { return { html: getHtml(String(p.id || '')) }; });
   migrate_();
   if (p.api === 'latest') return latestApi_(String(p.callback || ''));
   if (p.latest) return latestView_(String(p.latest));
@@ -27,6 +35,37 @@ function doGet(e) {
     .setTitle('말씀 자료실')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* ---------- 깃허브 화면과 자료 주고받기 ---------- */
+function json_(fn) {
+  var out;
+  try { out = fn(); out.ok = true; } catch (err) { out = { ok: false, error: String((err && err.message) || err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+/* 목록은 10분 동안 기억해 두어 드라이브를 매번 뒤지지 않습니다. 올리거나 지우면 바로 새로 만듭니다. */
+function weeksApi_() {
+  return json_(function () {
+    var cache = CacheService.getScriptCache(), hit = cache.get('weeks');
+    if (hit) return JSON.parse(hit);
+    migrate_();
+    var f = indexFile_();
+    if (!f) throw new Error('자료목록을 찾지 못했습니다.');
+    var d = JSON.parse(f.getBlob().getDataAsString('UTF-8'));   // 못 읽으면 빈 목록 대신 오류로 알림
+    if (!d || !Array.isArray(d.weeks)) throw new Error('자료목록을 읽지 못했습니다.');
+    var out = { weeks: publicWeeks_(d.weeks), hasPin: !!PropertiesService.getScriptProperties().getProperty('PIN_HASH') };
+    try { cache.put('weeks', JSON.stringify(out), 600); } catch (err) {}
+    return out;
+  });
+}
+function doPost(e) {
+  return json_(function () {
+    var q = JSON.parse((e && e.postData && e.postData.contents) || '{}'), a = q.args || [];
+    if (q.fn === 'checkPin') return { data: checkPin(a[0]) };
+    if (q.fn === 'saveWeek') return { data: saveWeek(a[0], a[1], a[2]) };
+    if (q.fn === 'deleteWeek') return { data: deleteWeek(a[0], a[1]) };
+    throw new Error('모르는 요청입니다.');
+  });
 }
 
 /* 휴대폰 화면(HTML) 자료를 한 페이지로 보여 줍니다. 자료목록에 있는 파일만 엽니다. */
@@ -42,7 +81,7 @@ function viewHtml_(id) {
   var lk = 'color:#fff;text-decoration:none;padding:12px 16px;display:block';
   var back = '<div style="position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;' +
     'background:#2f4858;font:600 15px/1.4 sans-serif">' +
-    '<a href="' + url + '" target="_top" style="' + lk + '">← 말씀 자료실</a>' +
+    '<a href="' + WORD_URL + '" target="_top" style="' + lk + '">← 말씀 자료실</a>' +
     (found.w[other] && found.w[other].html
       ? '<a href="' + url + '?v=' + found.w[other].html + '" target="_top" style="' + lk + ';opacity:.9">' + (KIND_LABEL[other] + ' 보기 →') + '</a>'
       : '') + '</div>';
@@ -74,7 +113,6 @@ function latestView_(kind) {
   var w = latestWeek_(kind);
   if (!w) return HtmlService.createHtmlOutput('<p style="font:18px sans-serif;padding:24px">아직 올라온 자료가 없습니다.</p>').setTitle('말씀 자료실');
   if (w[kind].html) return viewHtml_(w[kind].html);
-  var url = ScriptApp.getService().getUrl();
   var pdf = 'https://drive.google.com/file/d/' + w[kind].pdf + '/view';
   var name = KIND_LABEL[kind];
   var page = '<div style="font:17px/1.6 sans-serif;padding:32px 20px;max-width:520px;margin:0 auto;color:#23201c">' +
@@ -82,7 +120,7 @@ function latestView_(kind) {
     '<h1 style="margin:0 0 16px;font-size:26px">' + esc_(w.title || '') + '</h1>' +
     '<p>이 주 자료는 PDF로만 올라와 있습니다.</p>' +
     '<p><a href="' + pdf + '" target="_blank" style="display:inline-block;background:#2f4858;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700">PDF 열기</a></p>' +
-    '<p><a href="' + url + '" target="_top" style="color:#2f4858">말씀 자료실 목록 보기</a></p></div>';
+    '<p><a href="' + WORD_URL + '" target="_top" style="color:#2f4858">말씀 자료실 목록 보기</a></p></div>';
   return HtmlService.createHtmlOutput(page).setTitle(name + ' · ' + (w.title || ''))
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -136,6 +174,7 @@ function writeIndex_(d) {
   var s = JSON.stringify(d, null, 1);
   var f = indexFile_();
   if (f) f.setContent(s); else folder_().createFile(INDEX_NAME, s, 'application/json');
+  CacheService.getScriptCache().remove('weeks');
 }
 /* 화면에 넘길 때는 PDF 보기 주소를 붙여 줍니다. */
 function publicWeeks_(weeks) {
@@ -208,6 +247,7 @@ function checkPin(pin) {
   if (!h) {
     if (pin.length < 4) throw new Error('비밀번호는 4자 이상으로 정해 주세요.');
     props.setProperty('PIN_HASH', hash_(pin));
+    CacheService.getScriptCache().remove('weeks');
     return 'set';
   }
   checkPin_(pin);
