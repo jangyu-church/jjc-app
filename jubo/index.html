@@ -29,7 +29,8 @@ get:function(){var c=s.getItem('jjc_color')||cur;return/^(season|plum|lamp|sky|f
 paint:function(c){if(c)cur=c;var v=C.get();if(v==='season'){v='s-'+C.season().now.hue;try{if(s.getItem('jjc_tone')!==v)s.setItem('jjc_tone',v)}catch(e){}}if(v==='plum')d.removeAttribute('data-color');else if(d.getAttribute('data-color')!==v)d.setAttribute('data-color',v)}};
 C.paint();var t=s.getItem('jjc_theme'),z=s.getItem('jjc_size');
 if(t==='light'||t==='dark')d.setAttribute('data-theme',t);
-if(z==='l'||z==='xl')d.setAttribute('data-size',z);})(window,document.documentElement);
+if(z==='l'||z==='xl')d.setAttribute('data-size',z);
+if(s.getItem('jubo3.wide')==='on')d.setAttribute('data-wide','on');})(window,document.documentElement);
 </script>
 <link rel="preload" href="../jubo-data/latest.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin media="print" onload="this.media='all'">
@@ -353,6 +354,24 @@ main{padding-bottom:calc(var(--bar) + 2rem + env(safe-area-inset-bottom))}
   .pin .cover{position:sticky;top:calc(2.875rem - var(--pic));z-index:10}
   .pin main>.wrap>.svc-tabs{position:sticky;top:calc(2.875rem + var(--box) + .75rem);z-index:9;box-shadow:0 0 0 1.0625rem var(--bg)}
 }
+/* ---------- 폰: 예배 탭을 올리면 전경과 로고 상자는 사라지고, 영상 단추 줄과 1부·2부·오후·수요 탭은 상단바 밑에 붙어 남음 (붙일지는 pin()이 정함. 설정에서 「화면 넓게」를 고르면 예전처럼 모두 올라감) ---------- */
+@media (max-width:959px){
+  .slide{--tp:calc(3.5rem + env(safe-area-inset-top));--tt:calc(var(--tp) + var(--show) + .75rem - var(--lap))}
+  .slide .cover{position:sticky;top:calc(var(--tp) - var(--cut) - 1px);z-index:10}
+  .slide .top.solid{background:var(--hero) var(--banner,none) 0 calc(var(--tp) + var(--pic) - var(--cut))/100% var(--box) no-repeat}      /* 상단바와 단추 줄의 색이 한 장처럼 이어지게 */
+  .slide main{min-height:100vh}
+  .slide main>.wrap>.svc-tabs{position:sticky;top:var(--tt);z-index:11;background:none}
+  .slide main>.wrap>.svc-tabs::before{content:"";position:absolute;z-index:-2;inset:-.75rem -1.25rem;background:var(--bg)}
+  .slide main>.wrap>.svc-tabs::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--soft)}
+  .slide main>.wrap>:not(.svc-tabs) :is(h2,a,button,input){scroll-margin-top:calc(var(--tt) + var(--tabs) + 1.25rem)}
+}
+@media (min-width:360px) and (max-width:959px){      /* 글자가 아주 커도 단추 줄은 한 줄로: 붙어 남는 자리를 줄임 */
+  :root.keep[data-size=xl] .act{flex-wrap:nowrap;gap:.5rem}:root.keep[data-size=xl] .act>*{flex:0 1 auto;padding:0 .625rem;font-size:1rem}:root.keep[data-size=xl] .act>:first-child{flex:1 1 auto}
+}
+/* 좁은 폰에서 글자를 크게 했을 때 「2부 실시간 예배」가 단추 밖으로 나가지 않게 */
+@media (max-width:374px){:root[data-size=l] .act{gap:.375rem}:root[data-size=l] .act>*{padding:0 .5rem;gap:.25rem;font-size:1rem}:root[data-size=l] .go-live .i{width:1.25rem;height:1.25rem}}
+@media (max-width:343px){:root[data-size=l] .act>*{font-size:.9rem}}
+@media (min-width:360px) and (max-width:374px){:root.keep[data-size=xl] .act{gap:.375rem}:root.keep[data-size=xl] .act>*{padding:0 .5rem;gap:.25rem;font-size:.9rem}:root.keep[data-size=xl] .go-live .i{width:1.25rem;height:1.25rem}}
 @media print{.top,.tabbar,.daybar,.act,.live,.band,.svc-tabs{display:none!important}}
 </style>
 </head>
@@ -410,6 +429,10 @@ main{padding-bottom:calc(var(--bar) + 2rem + env(safe-area-inset-bottom))}
   <div class="seg sizes"><button type="button" data-set="size" data-v="">보통</button><button type="button" data-set="size" data-v="l">크게</button><button type="button" data-set="size" data-v="xl">아주 크게</button></div>
   <div class="sub-h">화면 밝기</div>
   <div class="seg"><button type="button" data-set="theme" data-v=""><svg class="i"><use href="#i-auto"/></svg>기기 따라</button><button type="button" data-set="theme" data-v="light"><svg class="i"><use href="#i-sun"/></svg>밝게</button><button type="button" data-set="theme" data-v="dark"><svg class="i"><use href="#i-moon"/></svg>어둡게</button></div>
+  <div id="wideBox" hidden>      <!-- 폰에서만 보임 -->
+    <div class="sub-h">위로 올릴 때</div>
+    <div class="seg"><button type="button" data-set="wide" data-v="">예배 탭 남기기</button><button type="button" data-set="wide" data-v="on">화면 넓게</button></div>
+  </div>
   <div class="sub-h">색</div>
   <div class="swatches">
     <button type="button" class="szn" data-set="color" data-v="season"><i></i><span><b>절기 따라</b><small id="sznNow"></small><small id="sznNext"></small></span></button>
@@ -634,7 +657,27 @@ function render() {
 function pin() {
   var c = $('#cover'), g = $('main>.wrap>.svc-tabs'), pic = $('#cover .art').offsetHeight, box = c.offsetHeight - pic;
   if (box > 0) { root.style.setProperty('--pic', pic + 'px'); root.style.setProperty('--box', box + 'px'); }
+  slide(c, g, pic, box);
   root.classList.toggle('pin', box > 0 && $('#top').offsetHeight + box + (g ? g.offsetHeight : 0) + 72 <= window.innerHeight * .66);
+}
+/* 폰: 영상 단추 줄(--show)과 예배 탭을 상단바 밑에 붙임. 화면이 작거나 글자가 커서 내용 자리가 모자라면 예배 탭만, 그래도 모자라면(눕힌 폰) 붙이지 않음 */
+var mouse = matchMedia('(hover:hover) and (pointer:fine)'), pinW = 0, pinH = 0;
+function slide(c, g, pic, box) {
+  var phone = !mouse.matches && window.innerWidth < 960, keep = phone && root.getAttribute('data-wide') !== 'on', on = false;
+  $('#wideBox').hidden = !phone; root.classList.toggle('keep', keep);
+  if (window.innerWidth !== pinW || Math.abs(window.innerHeight - pinH) > pinH * .25) { pinW = window.innerWidth; pinH = window.innerHeight; }      // 주소창이 접히고 펴질 때마다 바뀌지 않게 처음 높이로 정함
+  if (keep && tab === 'worship' && g && box > 0) {
+    var rem = parseFloat(getComputedStyle(root).fontSize), a = $('#cv .act'), H = c.offsetHeight, show = a && a.offsetHeight ? H - (a.getBoundingClientRect().top - c.getBoundingClientRect().top) + rem * .625 : 0;
+    var left = pinH - $('#top').offsetHeight - g.offsetHeight - $('.tabbar').offsetHeight - rem * 1.5, lap = show ? rem * .625 : 0;
+    if (left - show + lap >= pinH * .42) on = true; else if (left >= pinH * .5) { on = true; show = lap = 0; }
+    if (on) [['--cut', H - show], ['--show', show], ['--lap', lap], ['--tabs', g.offsetHeight], ['--box', H - pic]].forEach(function (x) { root.style.setProperty(x[0], Math.round(x[1]) + 'px'); });
+  }
+  root.classList.toggle('slide', on);
+}
+/* 붙은 탭에서 다른 예배를 고르면 그 예배의 첫머리부터 보이게 할 자리 */
+function headY() {
+  var g = $('main>.wrap>.svc-tabs'), h = $('.svc-h'); if (!g || !h || !root.classList.contains('slide')) return Infinity;
+  return Math.max(0, Math.ceil(h.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(h).marginTop) - g.offsetHeight - parseFloat(getComputedStyle(g).top)));
 }
 window.addEventListener('resize', pin); if (window.ResizeObserver) new ResizeObserver(pin).observe($('#cover'));
 function bar() { var top = $('#top'), art = tab === 'worship', y = window.scrollY; top.classList.toggle('on-art', art && y < 8); top.classList.toggle('solid', y >= 8 || !art); }
@@ -723,7 +766,7 @@ function share(kind) {
   var t = kind === 'word' ? txt(D.week.word.title) + ' · ' + txt(D.cfg.church) : txt(D.cfg.church) + ' ' + (old ? md(D.week.date) + ' ' : '') + '주보';
   if (navigator.share) navigator.share({ title: t, text: t, url: u }).catch(function () {}); else copy(u, '주소를 복사했습니다');
 }
-var KEY = { size: 'jjc_size', theme: 'jjc_theme', color: 'jjc_color' };
+var KEY = { size: 'jjc_size', theme: 'jjc_theme', color: 'jjc_color', wide: 'jubo3.wide' };
 function marks() { var z = window.jjcColor.season(); $('#sznNow').textContent = '지금은 ' + z.now.n + ' ' + z.now.hn; $('#sznNext').textContent = +z.next.d.slice(5, 7) + '월 ' + +z.next.d.slice(8) + '일부터 ' + z.next.n;  Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (b) { var v = b.dataset.set === 'color' ? window.jjcColor.get() : root.getAttribute('data-' + b.dataset.set) || '', on = v === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 var opener;
 function open(id) { opener = document.activeElement; if (id === 'setM') marks(); $('#' + id).hidden = false; document.body.classList.add('locked'); $('#' + id + ' .x').focus({ preventScroll: true }); }
@@ -734,7 +777,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest('button,a'); if (!b) return; var d = b.dataset;
   if (d.open) open(d.open);
   else if ('close' in d) close();
-  else if (d.svc) { svc = d.svc; var y = window.scrollY; render(); window.scrollTo(0, y); }
+  else if (d.svc) { svc = d.svc; var y = window.scrollY; render(); window.scrollTo(0, Math.min(y, headY())); }
   else if (d.week) openWeek(d.week);
   else if ('verse' in d) { var list = services(D), s = list.find(function (x) { return x.id === svc; }); if (!s || !s.verse.length) svc = (list.find(function (x) { return x.verse.length; }) || list[0]).id; if (tab !== 'worship') { location.hash = 'worship'; tab = 'worship'; } render(); $('#verse').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
   else if (d.acct) copy(d.acct, '계좌번호를 복사했습니다');
@@ -742,7 +785,7 @@ document.addEventListener('click', function (e) {
   else if ('install' in d) { if (window.jjcInstall) window.jjcInstall.open(); }
   else if ('insx' in d) { set('jubo3.ins', Date.now()); $('#insSlot').innerHTML = ''; }
   else if ('retry' in d) sync();
-  else if (d.set) { var v = d.v; set(KEY[d.set], v); if (d.set === 'color') window.jjcColor.paint(v); else v ? root.setAttribute('data-' + d.set, v) : root.removeAttribute('data-' + d.set); marks(); paintBar(); }
+  else if (d.set) { var v = d.v; set(KEY[d.set], v); if (d.set === 'color') window.jjcColor.paint(v); else v ? root.setAttribute('data-' + d.set, v) : root.removeAttribute('data-' + d.set); if (d.set === 'wide') pin(); marks(); paintBar(); }
 });
 document.addEventListener('submit', function (e) { if (e.target.id !== 'giftF') return; e.preventDefault(); var v = $('#giftP').value.trim(); if (v) { gift = null; openGifts(v); } });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
