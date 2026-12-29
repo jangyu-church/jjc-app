@@ -603,9 +603,12 @@ function vNews() {
 }
 
 function kv(a) { var h = a.map(function (x) { return txt(x[1]) && txt(x[1]) !== '-' ? '<li><b>' + esc(x[0]) + '</b><span>' + (x[2] || esc(txt(x[1]))) + '</span></li>' : ''; }).join(''); return h ? '<ul class="kv">' + h + '</ul>' : ''; }
+/* 다음 주일에 1부가 없는지: 매달 첫 주일(제작앱 설정 「매월 첫째 주일은 1부 없이 연합예배」)이거나, 온세대예배로 드리는 주일 */
+function noFirst(off, date, name) { return !off.am2 && (!!off.jointFirst && +date.slice(8) <= 7 || /^(더드림|온세대)/.test(name)); }
 function vServe() {
   var w = D.week, c = D.cfg, off = c.off || {}, N = w.next || {}, vol = D.vol || {}, V = vol.data || {}, m = +(vol.ym || '').split('-')[1];
-  var nx = txt(N.note) ? [['주일예배', N.note]] : [[off.am2 ? '주일예배' : '주일 1부', N.am1], ['주일 2부', off.am2 ? '' : N.am2], ['주일 오후', off.pm ? '' : N.pm]];
+  var real = function (v) { v = txt(v); return v === '-' ? '' : v; }, n1 = real(N.am1), n2 = real(N.am2), one = noFirst(off, addDays(w.date, 7), n2 || n1);
+  var nx = txt(N.note) ? [['주일예배', N.note]] : one ? [['주일예배', n1 && n2 && n1 !== n2 ? n1 + ' · ' + n2 : n2 || n1], ['주일 오후', off.pm ? '' : N.pm]] : [[off.am2 ? '주일예배' : '주일 1부', N.am1], ['주일 2부', off.am2 ? '' : N.am2], ['주일 오후', off.pm ? '' : N.pm]];
   nx.push(['수요예배', off.wed ? '' : N.wed]);
   var two = function (t, a, b) { a = txt(a); b = off.am2 ? '' : txt(b); return a || b ? '<li><h3>' + t + '</h3>' + (a ? '<p><i>' + (off.am2 ? '' : '1부') + '</i>' + esc(a) + '</p>' : '') + (b ? '<p><i>2부</i>' + esc(b) + '</p>' : '') + '</li>' : ''; };
   var duo = two('안내', V.guide1, V.guide2) + two('헌금', V.off1, V.off2);
@@ -630,8 +633,9 @@ function vGift() {
 function vInfo() {
   var c = D.cfg, web = txt(c.web).replace(/^https?:\/\//, ''), tel = String(c.tel || '').replace(/\D/g, ''), map = safeUrl(c.mapUrl);
   var pair = function (v, f) { return kv(lines(v).map(function (l) { var p = l.split('|').map(txt); return f(p); })); };
+  var first = function (t) { var m = (c.off || {}).jointFirst && !c.off.am2 && /1부/.test(t) && t.match(/2부\s*([^·]+)/); return m ? '<small>매달 첫 주일은 1부 없이 ' + esc(txt(m[1])) + '에 함께 드립니다.</small>' : ''; };
   var h = head('교회 안내') + '<div class="wrap">' +
-    sec('예배 시간', pair(c.times, function (p) { return [p[0], p[1], p[1].split(/\s*·\s*/).map(esc).join('<br>') + (p[2] ? '<small>' + esc(p[2]) + '</small>' : '')]; })) +
+    sec('예배 시간', pair(c.times, function (p) { return [p[0], p[1], p[1].split(/\s*·\s*/).map(esc).join('<br>') + (p[2] ? '<small>' + esc(p[2]) + '</small>' : '') + first(p[1])]; })) +
     sec('섬기는 사람들', pair(c.staff, function (p) { return [/^(\S\s)+\S$/.test(p[0]) ? p[0].replace(/\s/g, '') : p[0], p[1]]; })) +
     sec('우리가 돕는 곳', lines(c.missions).length ? '<p>' + lines(c.missions).map(esc).join('<br>') + '</p>' : '') +
     sec('오시는 길', '<p>' + esc(txt(c.address)) + '</p><p class="muted">' + (tel ? '전화 ' + esc(txt(c.tel)) : '') + (txt(c.fax) ? '<br>팩스 ' + esc(txt(c.fax)) : '') + '</p><div class="btns">' + (map ? '<a class="btn primary" href="' + esc(map) + '" target="_blank" rel="noopener">지도 보기</a>' : '') + (tel ? '<a class="btn" href="tel:' + tel + '">전화하기</a>' : '') + (web ? '<a class="btn" href="https://' + esc(web) + '" target="_blank" rel="noopener">홈페이지</a>' : '') + '</div>') +
