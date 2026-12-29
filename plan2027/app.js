@@ -163,7 +163,7 @@
   const seen = () => { try { return JSON.parse(sessionStorage.getItem('plan_seen') || '[]'); } catch (e) { return []; } };
   let ok = null;
   async function openEnv(card) {
-    if (busy) return; const i = +card.dataset.i, id = P.chapters[i].id;
+    if (busy) return; const i = +card.dataset.i, id = P.chapters[i].id; if (ex) { cancelAnimationFrame(an); an = 0; ex = wh = 0; lean(); }
     if (canScene() && ok === null) ok = Scene.can();
     draw(id, ''); read.scrollTop = 0; history.pushState(null, '', '#' + id);
     if (!canScene() || !ok) { show('read'); sheet.focus({ preventScroll: true }); return; }
@@ -184,32 +184,67 @@
   }
   /* ---- 세로 화면: 봉투가 위쪽에 부딪혀 일어서고, 뒤따르는 봉투가 거기에 기대어 섬 ----
    * S 부딪히는 순간의 스크롤 값, D 다 일어설 때까지 미는 거리, hit 부딪히는 자리, to 다 섰을 때 윗변의 자리 */
-  let rk = null, lt = 0;
+  let rk = null, lt = 0, ex = 0; /* ex: 맨 아래에서 더 당긴 만큼 */
+  const floor = $('#floor'), foot = $('.foot'), low = () => home.scrollHeight - home.clientHeight;
   function rack() {
     const E = [...stack.children], g = getComputedStyle(E[0]), H = parseFloat(g.height), s = H + parseFloat(g.marginBottom), VH = home.clientHeight, wr = stack.parentNode, n = E.length;
-    const T0 = parseFloat(getComputedStyle(wr).paddingTop) - 2, t = 5.5, F = Math.min(46, s * .44), Y = wr.offsetTop + stack.offsetTop, low = VH - (wr.offsetHeight - stack.offsetTop - stack.offsetHeight) - H;
-    const on = innerWidth < 900 && !(window.Scene && Scene.reduce.matches) && low > T0 + n * t + F && s < H;
-    stack.classList.toggle('rack', on); E.forEach(e => { if (!e.classList.contains('sel')) e.style.transform = ''; e.style.top = ''; e.classList.remove('st', 'mv'); e.style.removeProperty('--a'); e.style.removeProperty('--b'); });
-    if (!on) { rk = null; return; }
-    const k = Math.min(1.07, 1 + 26 / E[0].offsetWidth), hit = E.map((e, i) => i ? T0 + (i - 1) * t + F : T0);
-    rk = { E, H, F, hit, to: E.map((e, i) => T0 + i * t), S: hit.map((h, i) => Y + i * s - h), D: hit.map((h, i) => s - (i ? t : F)), q: 1 - 1 / k, P: H / (1 - 1 / k), c: Math.min(VH * .5, 460), u: [] };
+    const T0 = parseFloat(getComputedStyle(wr).paddingTop) - 2, t = 5.5, F = Math.min(46, s * .44), Y = wr.offsetTop + stack.offsetTop, rest = VH - (wr.offsetHeight - stack.offsetTop - stack.offsetHeight) - H;
+    const on = innerWidth < 900 && !(window.Scene && Scene.reduce.matches) && rest > T0 + n * t + F && s < H;
+    stack.classList.toggle('rack', on); home.classList.toggle('rk', on); E.forEach(e => { if (!e.classList.contains('sel')) e.style.transform = ''; e.style.top = ''; e.classList.remove('st', 'mv'); e.style.removeProperty('--a'); e.style.removeProperty('--b'); });
+    if (!on) { rk = null; ex = 0; floor.className = ''; foot.style.translate = ''; return; }
+    const k = Math.min(1.07, 1 + 26 / E[0].offsetWidth), hit = E.map((e, i) => i ? T0 + (i - 1) * t + F : T0), S = hit.map((h, i) => Y + i * s - h), D = hit.map((h, i) => s - (i ? t : F));
+    /* all: 남은 봉투가 다 서는 데 필요한 거리, arm: 그때까지 손가락이 가는 거리 */
+    const max = low(), all = Math.max(0, S[n - 1] + D[n - 1] - max), arm = Math.min(all, Math.max(200, Math.min(VH * .38, 310)));
+    rk = { E, H, F, Y, s, hit, S, D, max, all, arm, to: E.map((e, i) => T0 + i * t), q: 1 - 1 / k, P: H / (1 - 1 / k), c: Math.min(VH * .5, 460), u: [], x: [] };
+    floor.style.top = stack.offsetTop + (n - 1) * s + 'px'; floor.style.height = H + 'px';
     E.forEach((e, i) => { e.style.top = hit[i] + 'px'; }); lean();
   }
   function lean() {
-    lt = 0; if (!rk || busy) return; const y = home.scrollTop, { E, H, F, hit, to, S, D, q, P, c } = rk, U = E.map((e, i) => i === E.length - 1 ? 0 : Math.round(Math.max(0, Math.min(1, (y - S[i]) / D[i])) * 1000) / 1000);
+    lt = 0; if (!rk || busy) return; const { E, H, F, Y, s, hit, to, S, D, q, P, c, max } = rk, y0 = home.scrollTop, y = y0 + ex, U = E.map((e, i) => Math.round(Math.max(0, Math.min(1, (y - S[i]) / D[i])) * 1000) / 1000);
     E.forEach((e, i) => {
-      const u = U[i], b = i ? U[i - 1] * (1 - u) : 0; if (rk.u[i] === u && (!i || rk.u[i - 1] === U[i - 1])) return;
-      e.style.setProperty('--b', b.toFixed(3)); if (rk.u[i] === u) return;
-      e.style.setProperty('--a', u); e.classList.toggle('st', u > .5); e.classList.toggle('mv', u > 0 && u < 1);
-      if (!u) { e.style.transform = ''; return; }
+      const u = U[i], b = i ? U[i - 1] * (1 - u) : 0, x = ex ? Math.max(hit[i], Y + i * s - y) - Math.max(hit[i], Y + i * s - y0) : 0; if (rk.u[i] === u && rk.x[i] === x && (!i || rk.u[i - 1] === U[i - 1])) return;
+      e.style.setProperty('--b', b.toFixed(3)); if (rk.u[i] === u && rk.x[i] === x) return; rk.x[i] = x;
+      e.style.setProperty('--a', u); e.classList.toggle('st', u > .5); e.classList.toggle('mv', u > 0 && u < 1 || !!x);
+      if (!u) { e.style.transform = x ? `translateY(${x.toFixed(2)}px)` : ''; return; }
       /* 아랫변이 고르게 밀려 올라오는 사다리처럼 섬. 윗변은 보는 사람 쪽으로 올라와 조금 넓어짐 */
       const end = Math.max(.03, (F + 3 - (c - to[i]) * q) / H), cos = 1 - u * (1 - end), sin = Math.sqrt(1 - cos * cos), a = hit[i] + (to[i] - hit[i]) * u, base = c + (a - c) * (1 - H * sin / P) + H * cos, d = c - base;
-      e.style.transform = `translateY(${(base - hit[i] - H + d).toFixed(2)}px) perspective(${P.toFixed(1)}px) translateY(${(-d).toFixed(2)}px) rotateX(${(-Math.acos(cos) * 57.29578).toFixed(3)}deg)`;
+      e.style.transform = `translateY(${(base - hit[i] - H + d + x).toFixed(2)}px) perspective(${P.toFixed(1)}px) translateY(${(-d).toFixed(2)}px) rotateX(${(-Math.acos(cos) * 57.29578).toFixed(3)}deg)`;
     });
-    rk.u = U;
+    rk.u = U; floor.className = ex > .5 ? 'on' : ''; if (ex > .5) floor.style.setProperty('--g', Math.min(1, ex / 200).toFixed(3)); const f = ex ? y0 - Math.min(y, max) : 0; floor.style.translate = foot.style.translate = f ? `0 ${f.toFixed(2)}px` : '';
   }
+
+  /* ---- 맨 아래에서 더 당기기: 당기고 있는 동안 남은 봉투가 서고, 놓으면 제자리로 도로 누움 ---- */
+  let py = null, touch = false, pulled = 0, wh = 0, wt = 0, an = 0, hist = [];
+  const end = () => rk && home.scrollTop >= rk.max - 1.5, far = d => d <= 0 ? 0 : d >= rk.arm ? rk.all : d + (rk.all - rk.arm) * (d / rk.arm) ** 2;
+  function run(f) { cancelAnimationFrame(an); let t0 = 0; const go = t => { if (!rk || busy) { ex = 0; an = 0; return; } t0 = t0 || t - 16; const v = f((t - t0) / 1000); ex = v === null ? 0 : v; an = v === null ? 0 : requestAnimationFrame(go); lean(); }; an = requestAnimationFrame(go); }
+  /* 놓기: 스크롤 자리를 맨 아래로 맞춰 놓고(보이는 것은 그대로) 부드럽게 0으로 */
+  function drop2() {
+    wh = 0; py = null; if (!rk || !ex) return; const y = home.scrollTop + ex; home.scrollTop = Math.min(rk.max, y); ex = y - home.scrollTop; const a = ex; if (Math.abs(a) < 1) { ex = 0; lean(); return; }
+    /* 많이 당겼을수록 천천히 내려앉아, 손을 뗀 뒤에도 바닥의 글을 읽을 틈이 있음 */
+    const T = .45 + 1.05 * Math.min(1, Math.abs(a) / 420); run(t => { const x = t / T; return x >= 1 ? null : a * (1 - x * x * x * (x * (6 * x - 15) + 10)); });
+  }
+  home.addEventListener('touchstart', e => { if (e.touches.length > 1) { if (touch) drop2(); touch = false; return; } touch = true; pulled = 0; py = null; hist = []; if (an && rk) { cancelAnimationFrame(an); an = 0; /* 되돌아가는 중에 다시 잡음 */ let d = 0; while (d < rk.arm && far(d) < ex) d += 2; py = e.touches[0].clientY + d; } }, { passive: true });
+  home.addEventListener('touchmove', e => {
+    if (!touch || !rk || busy) return; const y = e.touches[0].clientY; if (py === null) { if (end()) py = y; return; }
+    const d = py - y; if (d > 0) { ex = rk.max + far(d) - home.scrollTop; if (d > 6) { pulled = 1; drop(0); } if (!lt) lt = requestAnimationFrame(lean); } else if (!ex) py = end() ? y : null;
+    else if (home.scrollTop >= rk.max - 1.5) { ex = 0; py = y; lean(); }
+  }, { passive: true });
+  const hold = e => { if (ex > 0 && e.cancelable) e.preventDefault(); };
+  const off = () => { if (!touch) return; touch = false; if (pulled) setTimeout(() => { pulled = 0; }, 350); drop2(); };
+  home.addEventListener('touchend', off, { passive: true }); home.addEventListener('touchcancel', off, { passive: true });
+  home.addEventListener('wheel', e => {
+    if (!rk || busy || e.ctrlKey) return; if (e.deltaY <= 0) { if (wh) { clearTimeout(wt); drop2(); } return; } if (!end()) return;
+    if (!wh) run(() => { const g = far(wh); return ex + (g - ex) * .2; }); wh = Math.min(rk.arm, wh + e.deltaY * (e.deltaMode ? 20 : 1) * .6); clearTimeout(wt); wt = setTimeout(drop2, 420);
+  }, { passive: true });
+  /* 튕겨 내려와 바닥에 닿으면 그 힘만큼만 살짝 들썩임 */
+  function thump() {
+    const t = performance.now(), y = home.scrollTop, h = hist; h.push([t, y]); if (h.length > 4) h.shift(); if (touch || ex || wh || h.length < 3 || !end() || h[h.length - 2][1] >= rk.max - 1.5) return;
+    const a = h[h.length - 3], b = h[h.length - 2], v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]); if (t - a[0] > 90 || v < .5) return; const p = Math.min(2.6, v) * 1000;
+    run(t => { const x = p * t * Math.exp(-9.5 * t); return t > .15 && x < .4 ? null : x; });
+  }
+  let armed = false; const arm = () => { const v = !!end(); if (v !== armed) { armed = v; home[v ? 'addEventListener' : 'removeEventListener']('touchmove', hold, { passive: false }); } };
   const lay = i => home.scrollTo({ top: Math.max(0, rk.S[i] - 12), behavior: 'smooth' });
-  home.addEventListener('scroll', () => { if (rk && !lt) lt = requestAnimationFrame(lean); }, { passive: true });
+  home.addEventListener('scroll', () => { if (!rk) return; if (!lt) lt = requestAnimationFrame(lean); arm(); thump(); }, { passive: true });
   stack.addEventListener('focusin', e => { const i = rk ? rk.E.indexOf(e.target) : -1; if (i >= 0 && rk.u[i] > 0 && e.target.matches(':focus-visible')) lay(i); });
   /* 휴대폰: 손가락을 대고 있는 동안 봉투가 올라옴. 화면을 밀어 넘길 때는 도로 내려감 */
   let upE = null, upT = 0;
@@ -231,7 +266,7 @@
 
   document.addEventListener('click', e => {
     const t = e.target.closest('a,button'); if (!t) return;
-    if (t.classList.contains('env')) { if (e.metaKey || e.ctrlKey || e.button) return; e.preventDefault(); if (e.detail && t.classList.contains('st')) { lay(+t.dataset.i); return; } /* 서 있는 봉투는 먼저 도로 눕힘 */ openEnv(t); return; }
+    if (t.classList.contains('env')) { if (e.metaKey || e.ctrlKey || e.button) return; e.preventDefault(); if (pulled && e.detail) return; if (e.detail && t.classList.contains('st')) { lay(+t.dataset.i); return; } /* 서 있는 봉투는 먼저 도로 눕힘 */ openEnv(t); return; }
     if (t.closest('#slip')) { e.preventDefault(); const h = t.getAttribute('href').slice(1); history.pushState(null, '', '#' + h); route(); return; }
     if ('go' in t.dataset) { e.preventDefault(); history.replaceState(null, '', t.getAttribute('href')); route(); sheet.focus({ preventScroll: true }); return; }
     if (t.dataset.sub) { const role = t.getAttribute('role') === 'tab'; turn(+t.dataset.sub); const b = sheet.querySelector(`[role=tab][data-sub="${t.dataset.sub}"]`); if (b) b.focus({ preventScroll: true }); if (!role) read.scrollTop += b.getBoundingClientRect().top - 80; return; }
