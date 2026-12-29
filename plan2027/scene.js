@@ -62,7 +62,7 @@ window.Scene = (() => {
   /* ================= 표지: 두꺼운 종이를 오려 낸 2027. 앞의 0은 교회 로고 ================= */
   const CV = `in vec2 aP;out vec2 vP;uniform vec2 uR;void main(){vP=vec2(aP.x*.5+.5,.5-aP.y*.5)*uR;gl_Position=vec4(aP,0.,1.);}`;
   /* sM: 빨강 = 자주 종이가 보이는 구멍, 초록 = 하늘 종이가 보이는 구멍. sX: 빨강 = 제목, 초록 = 작은 글(얕게 파임). uG: 로고 한가운데와 반지름 */
-  const CF = `in vec2 vP;out vec4 o;uniform vec2 uR,uL,uW,uF;uniform vec4 uK;uniform vec3 uG,uP,uO,uV,uB,uI;uniform float uT,uZ,uH,uS,uD,uQ,uA;uniform sampler2D sN,sM,sX,sW;
+  const CF = `in vec2 vP;out vec4 o;uniform vec2 uR,uL,uW,uF;uniform vec4 uK;uniform vec3 uG,uP,uO,uV,uB,uI,uLw,uY,uGl;uniform float uT,uZ,uH,uS,uD,uQ,uA;uniform sampler2D sN,sM,sX,sW;
   float big(vec2 p,float l){vec3 m=textureLod(sM,p/uR,l).rgb;return 1.-min(1.,m.r+m.g);}
   float txt(vec2 p,float l){vec3 m=textureLod(sX,p/uR,l).rgb;return 1.-min(1.,m.r+m.g);}
   float pap(vec2 p){return min(big(p,0.),txt(p,0.));}
@@ -88,12 +88,12 @@ window.Scene = (() => {
     vec3 L=normalize(vec3(uL*.62,1.));
     /* 윗종이 */
     float d1=dot(normalize(vec3(n3.xy*.55-bev*.85,1.)),L)/L.z;vec3 pc=mix(uP,uO,smoothstep(uG.z+px,uG.z-px,length(p-uG.xy)));
-    vec3 top=pc*mix(vec3(.855,.83,.875),vec3(1.015,1.01,1.),clamp(sun,0.,1.1))*(.42+.58*d1);
+    vec3 top=pc*mix(uY,vec3(1.015,1.01,1.),clamp(sun,0.,1.1))*(.42+.58*d1);
     /* 아래 색종이 */
-    vec3 fc=cb>=ct?mix(uV,uB,blue):(xm.r>xm.g?uV:uI);
+    vec3 fc=cb>=ct?mix(length(p-uG.xy)<uG.z+1.?uLw:uV,uB,blue):(xm.r>xm.g?uV:uI);
     float d2=dot(normalize(vec3(n3.yx*.42,1.)),L)/L.z;float lit=cb>=ct?.66*mix(1.,.55,smoothstep(.02,.62,ao)):.72;
     vec3 fl=fc*(lit+.52*sun*(1.-sh))*(.55+.45*d2);
-    if(cb>=ct){float g=glow(p)*(1.-.62*sh)*uS*mix(1.,.22,step(length(p-uG.xy),uG.z+1.));fl=fl*(.95+.13*g)+vec3(1.,.80,.92)*(.062*g);}
+    if(cb>=ct){float g=glow(p)*(1.-.62*sh)*uS*mix(1.,.22,step(length(p-uG.xy),uG.z+1.));fl=fl*(.95+.13*g)+uGl*(.062*g);}
     vec3 col=mix(top,fl,cut)*fall;
     float rim=hole*.42*exp(-max(0.,uG.z-r)*uZ/26.),al=1.-hole;
     o=vec4(col*al,al+rim*(1.-al));}`;
@@ -114,7 +114,7 @@ window.Scene = (() => {
       });
       const [d, y] = mk(), ma = root.querySelector('.c-main'), sa = root.querySelector('.c-say'); y.globalCompositeOperation = 'lighter'; y.drawImage(ink(ma, b, k, '#f00'), 0, 0); y.drawImage(ink(sa, b, k, '#0f0'), 0, 0);
       S1.tex(1, 'sM', c); S1.tex(2, 'sX', d);
-      const cs = getComputedStyle(root), v = n => rgb(cs.getPropertyValue(n).trim()); S1.set('uP', ...v('--cp')); S1.set('uO', ...v('--co')); S1.set('uV', ...v('--cv')); S1.set('uB', ...v('--cb')); S1.set('uI', ...v('--ci'));
+      const cs = getComputedStyle(root), v = n => rgb(cs.getPropertyValue(n).trim()); S1.set('uP', ...v('--cp')); S1.set('uO', ...v('--co')); S1.set('uV', ...v('--cv')); S1.set('uB', ...v('--cb')); S1.set('uI', ...v('--ci')); S1.set('uLw', ...v('--cw')); S1.set('uY', ...v('--cs')); S1.set('uGl', ...v('--cg'));
       S1.set('uR', W, H); S1.set('uD', k); S1.set('uG', ...G); S1.set('uK', (K[0] + K[2]) / 2, (K[1] + K[3]) / 2, (K[2] - K[0]) / 2, (K[3] - K[1]) / 2); S1.set('uT', D * .062); S1.set('uF', parseFloat(getComputedStyle(ma).fontSize) * .068, parseFloat(getComputedStyle(sa.firstElementChild).fontSize) * .058); S1.set('uQ', Math.max(W * 1.3, H * .98));
       Z = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(q => Math.hypot(q[0] - G[0], q[1] - G[1]))) / G[2] * 1.1;
     };

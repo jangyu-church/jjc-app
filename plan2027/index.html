@@ -14,12 +14,12 @@
 <meta property="og:title" content="2027년 목회계획서">
 <meta property="og:description" content="주의 영으로 새롭게 하소서. 장유중앙교회">
 <meta property="og:image" content="https://jangyu-church.github.io/jjc-app/plan2027/icon-512.png">
-<script>try{(function(d,s){var t=s.getItem('jjc_theme'),z=s.getItem('jjc_size');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);if(z==='l'||z==='xl')d.setAttribute('data-size',z);if(location.hash.length>1||sessionStorage.getItem('plan_cover'))d.classList.add('nocover')})(document.documentElement,localStorage)}catch(e){}</script>
+<script>try{(function(d,s){var t=s.getItem('jjc_theme'),z=s.getItem('jjc_size'),c=s.getItem('plan_color');if(/^(lamp|sky|forest|sunset)$/.test(c))d.setAttribute('data-color',c);if(t==='light'||t==='dark')d.setAttribute('data-theme',t);if(z==='l'||z==='xl')d.setAttribute('data-size',z);if(location.hash.length>1||sessionStorage.getItem('plan_cover'))d.classList.add('nocover')})(document.documentElement,localStorage)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Hahmlet:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=8">
 </head>
 <body data-v="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -93,6 +93,7 @@
 <dialog id="set" aria-label="화면 설정">
   <form method="dialog" class="shd"><b>화면 설정</b><button class="ic" aria-label="닫기"><svg><use href="#i-x"/></svg></button></form>
   <div class="sbody">
+    <p>테마</p><div class="hue" data-set="color"><button data-x=""><i style="background:linear-gradient(#4E0848 0% 20%,#86307C 20% 40%,#DDBBD8 40% 60%,#B3D6E8 60% 80%,#1B6C9E 80% 100%)"></i>교회색</button><button data-x="lamp"><i style="background:linear-gradient(#143763 0% 20%,#2A69AE 20% 40%,#C2D9F0 40% 60%,#FADD93 60% 80%,#E0A63B 80% 100%)"></i>등불</button><button data-x="sky"><i style="background:linear-gradient(#083756 0% 20%,#176C9F 20% 40%,#BEDDED 40% 60%,#ADDEDA 60% 80%,#55B2B0 80% 100%)"></i>하늘</button><button data-x="forest"><i style="background:linear-gradient(#113B29 0% 20%,#2B6F4F 20% 40%,#C9E0D2 40% 60%,#E0D0A2 60% 80%,#B19352 80% 100%)"></i>숲</button><button data-x="sunset"><i style="background:linear-gradient(#641B11 0% 20%,#AE432D 20% 40%,#F6D4C6 40% 60%,#D0BEDE 60% 80%,#A083BA 80% 100%)"></i>노을</button></div>
     <p>글자 크기</p><div class="seg" data-set="size"><button data-x="">보통</button><button data-x="l">크게</button><button data-x="xl">아주 크게</button></div>
     <p>화면 밝기</p><div class="seg" data-set="theme"><button data-x="">자동</button><button data-x="light">밝게</button><button data-x="dark">어둡게</button></div>
     <p>봉투 여는 장면</p><div class="seg" data-set="scene"><button data-x="">보기</button><button data-x="off">바로 열기</button></div>
@@ -100,8 +101,8 @@
   </div>
 </dialog>
 
-<script src="data.js?v=7"></script>
-<script src="scene.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="scene.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

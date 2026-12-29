@@ -20,10 +20,17 @@
   const CAL = P.CAL.slice().sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
 
   /* ---- 봉투 ---- */
-  const COL = ['#4E0848', '#6B1C62', '#86307C', '#A85C9F', '#C58ABD', '#DDBBD8', '#EDE3F0', '#D5E8F2', '#B3D6E8', '#84BFDD', '#4A97C2', '#1B6C9E'];
-  const look = i => i < 4 ? { lining: '#F3E9F1', thread: '#B98F4B', wax: '#A67C3E' } : i < 9 ? { lining: '#6B1C62', thread: '#DDB6D7', wax: '#6B1C62' } : { lining: '#EFF6FA', thread: '#4A97C2', wax: '#6B1C62' };
-  const cls = i => i < 4 || i > 10 ? '' : i < 7 ? ' lt' : ' bl', front = i => `img/f${i + 1}.webp`;
-  stack.innerHTML = P.chapters.map((c, i) => `<a class="env${cls(i)}" href="#${c.id}" data-i="${i}" style="background-image:url(${front(i)});background-color:${COL[i]}"><span>${esc(c.t)}<small>${esc(c.d)}</small></span></a>`).join('');
+  /* 테마마다 봉투 열두 장의 색. '' = 교회색(기본) */
+  const HUE = { '': ['#4E0848', '#6B1C62', '#86307C', '#A85C9F', '#C58ABD', '#DDBBD8', '#EDE3F0', '#D5E8F2', '#B3D6E8', '#84BFDD', '#4A97C2', '#1B6C9E'],
+    lamp: ['#143763', '#1D4F8B', '#2A69AE', '#3772B4', '#8FB9E3', '#C2D9F0', '#EFF3F5', '#FCEFCB', '#FADD93', '#F3C55B', '#E0A63B', '#8A5A0C'],
+    sky: ['#083756', '#0B5280', '#176C9F', '#2977A5', '#8CC1DF', '#BEDDED', '#EDF5F8', '#D6EFEC', '#ADDEDA', '#7BC6C3', '#55B2B0', '#126866'],
+    forest: ['#113B29', '#1A553B', '#2B6F4F', '#437F60', '#9CC5AE', '#C9E0D2', '#F1F4EC', '#EFE8CF', '#E0D0A2', '#CBB274', '#B19352', '#6B5222'],
+    sunset: ['#641B11', '#8A2B1B', '#AE432D', '#BB533B', '#EDB19B', '#F6D4C6', '#FBF2ED', '#ECE1F0', '#D0BEDE', '#B196C8', '#A083BA', '#523871'] };
+  const hue = () => { const c = root.getAttribute('data-color') || ''; return HUE[c] ? c : ''; }, COL = i => HUE[hue()][i];
+  const LINING = { '': ['#F3E9F1', '#EFF6FA'], lamp: ['#FBF1D8', '#FFF8E6'], sky: ['#E6F3F9', '#ECF8F7'], forest: ['#EDF4E6', '#F8F3E2'], sunset: ['#FBE7DC', '#F5EEF9'] };
+  const look = i => i < 4 ? { lining: LINING[hue()][0], thread: '#B98F4B', wax: '#A67C3E' } : i < 9 ? { lining: COL(1), thread: COL(5), wax: COL(1) } : { lining: LINING[hue()][1], thread: COL(10), wax: COL(1) };
+  const cls = i => i < 4 || i > 10 ? '' : i < 7 ? ' lt' : ' bl', front = i => `img/${hue() ? hue() + '/' : ''}f${i + 1}.webp`;
+  stack.innerHTML = P.chapters.map((c, i) => `<a class="env${cls(i)}" href="#${c.id}" data-i="${i}" style="background-image:url(${front(i)});background-color:${COL(i)}"><span>${esc(c.t)}<small>${esc(c.d)}</small></span></a>`).join('');
 
   /* 다음 일정과 이번 주일 기도 */
   (() => {
@@ -153,7 +160,6 @@
     show('read');
   }
   const canScene = () => st.get('plan_scene') !== 'off' && window.Scene && !Scene.reduce.matches;
-  const dark = () => getComputedStyle(root).colorScheme.includes('dark');
   const seen = () => { try { return JSON.parse(sessionStorage.getItem('plan_seen') || '[]'); } catch (e) { return []; } };
   let ok = null;
   async function openEnv(card) {
@@ -168,7 +174,7 @@
       const f = [Scene.warm(front(i)), Promise.race([document.fonts ? document.fonts.ready : 0, wait(700)])];
       if (pull) card.style.transform = `translateY(${-hid}px)`; await Promise.all([Promise.race([Promise.all(f), wait(2500)]), wait(pull ? 270 : 0)]);
       const old = seen(), again = old.includes(id);
-      const p = Scene.open(gl, card, sheet, { front: front(i), color: COL[i], ...look(i), paper: dark() ? '#221A24' : '#FCFAFB', fast: again, set ctl(v) { ctl = v; }, get ctl() { return ctl; }, tick() { if (!wave) { wave = 1; gl.className = 'on'; card.classList.add('gone'); home.classList.add('away'); } } });
+      const p = Scene.open(gl, card, sheet, { front: front(i), color: COL(i), ...look(i), paper: getComputedStyle(root).getPropertyValue('--paper').trim(), fast: again, set ctl(v) { ctl = v; }, get ctl() { return ctl; }, tick() { if (!wave) { wave = 1; gl.className = 'on'; card.classList.add('gone'); home.classList.add('away'); } } });
       await p; try { sessionStorage.setItem('plan_seen', JSON.stringify([...new Set(old.concat(id))])); } catch (e) { }
     } catch (e) { /* 장면을 못 그리는 기기는 바로 펼침 */ ok = false; }
     busy = false; ctl = null; const h = at();
@@ -220,9 +226,10 @@
   function pop(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   const shut = d => d.close ? d.close() : d.removeAttribute('open');
   for (const d of [find, setD]) d.addEventListener('click', e => { if (e.target === d) shut(d); });
-  const cfg = { size: ['jjc_size', 'data-size'], theme: ['jjc_theme', 'data-theme'], scene: ['plan_scene', ''] };
+  const cfg = { size: ['jjc_size', 'data-size'], theme: ['jjc_theme', 'data-theme'], scene: ['plan_scene', ''], color: ['plan_color', 'data-color'] };
   function mark() { document.querySelectorAll('[data-set]').forEach(g => { const v = st.get(cfg[g.dataset.set][0]); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.x === (v === 'auto' ? '' : v))); }); }
-  function choose(k, v) { const [key, at] = cfg[k]; st.set(key, v); if (at) v ? root.setAttribute(at, v) : root.removeAttribute(at); mark(); bar(); if (cv) cv.redo(); }
+  function dye() { stack.querySelectorAll('.env').forEach((e, i) => { e.style.backgroundColor = COL(i); e.style.backgroundImage = `url(${front(i)})`; }); }
+  function choose(k, v) { const [key, at] = cfg[k]; st.set(key, v); if (at) v ? root.setAttribute(at, v) : root.removeAttribute(at); if (k === 'color') dye(); mark(); bar(); if (cv) cv.redo(); }
 
   /* 찾기: 책자 전체를 [장, 갈피, 자리, 글]로 */
   let IDX;
