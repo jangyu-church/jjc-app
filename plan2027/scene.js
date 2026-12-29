@@ -59,78 +59,6 @@ window.Scene = (() => {
     return c;
   }
 
-  /* ================= 표지 ================= */
-  const CV = `in vec2 aP;out vec2 vP;uniform vec2 uR;void main(){vP=vec2(aP.x*.5+.5,.5-aP.y*.5)*uR;gl_Position=vec4(aP,0.,1.);}`;
-  const CF = `in vec2 vP;out vec4 o;uniform vec2 uR,uL;uniform vec4 uB;uniform float uN,uE,uW,uD;uniform sampler2D sC,sM;uniform highp sampler2D sH;
-  float base(float i){float k=i/(uN-1.);return uB.y+(uB.w-uB.y)*(.5*k+.5*k*k);}
-  vec2 hgt(int i,float x){float u=clamp((x-uB.x)/(uB.z-uB.x),0.,1.)*254.;int a=int(u);float f=u-float(a);float p=texelFetch(sH,ivec2(a,i),0).r,q=texelFetch(sH,ivec2(min(a+1,255),i),0).r;return vec2(mix(p,q,f),(q-p)*254./(uB.z-uB.x));}
-  void main(){
-    vec2 p=vP;vec4 c=texture(sC,p/uD);vec2 n=c.rg*2.-1.;
-    float m=0.,ed=0.;
-    if(p.x>=uB.x&&p.x<=uB.z&&p.y>uB.y-uW*1.35&&p.y<uB.w+4.){
-      float g=clamp((p.y-uB.y)/(uB.w-uB.y),0.,1.),k=(-.5+sqrt(.25+2.*g))*(uN-1.);int s=int(k)-1;
-      for(int j=0;j<16;j++){int i=s+j;if(i<0||float(i)>uN-1.)continue;vec2 h=hgt(i,p.x);float q=float(i)/(uN-1.);
-        float d=(p.y-base(float(i))+h.x)/sqrt(1.+h.y*h.y),w=mix(.48,.86,q);m=max(m,(1.-smoothstep(w-.42,w+.42,abs(d)))*mix(.78,1.,q));}
-    }
-    vec2 e=1./vec2(textureSize(sM,0));vec2 t=p/uR;float b=texture(sM,t).g;vec2 bev=vec2(texture(sM,t+vec2(e.x*2.,0.)).g-texture(sM,t-vec2(e.x*2.,0.)).g,texture(sM,t+vec2(0.,e.y*2.)).g-texture(sM,t-vec2(0.,e.y*2.)).g);
-    float tx=texture(sM,t).r;m=max(m,tx);
-    /* 책등 쪽 접는 홈 */
-    float x=p.x-uE,gr=exp(-x*x/30.),gd=-x/15.*gr;
-    vec3 N=normalize(vec3(n*1.05+vec2(gd*1.5,0.)-bev*.9*(1.-tx),1.));
-    vec3 lp=vec3((.26+uL.x*.30)*uR.x,(.16+uL.y*.22)*uR.y,.62*length(uR)),lv=lp-vec3(p,0.);float D=length(lv);vec3 L=lv/D;
-    float fall=pow(lp.z/D,2.4),df=max(dot(N,L),0.);vec3 H=normalize(L+vec3(0.,0.,1.));
-    vec3 cloth=vec3(.262,.022,.232)*(.20+1.30*df*fall)*(.55+.62*c.b);cloth+=vec3(.75,.42,.72)*pow(max(dot(N,H),0.),14.)*.050*fall;
-    cloth*=1.-.45*gr;cloth*=1.-.28*b*(1.-tx);
-    /* 금박: 빛의 자리에 따라 밝고 어두운 띠가 흐름 */
-    vec3 F=normalize(vec3(n*.17+bev*.5,1.));vec2 s=(p-uR*.5)/length(uR);
-    float a=s.x*2.1+s.y*3.0+F.x*2.2+F.y*2.6-uL.x*1.5-uL.y*1.0;float v=.5+.5*sin(a*2.7+.6),v2=.5+.5*sin(a*7.3+1.9);
-    float z=v*.78+v2*.22;vec3 gold=mix(vec3(.50,.315,.135),vec3(.86,.655,.36),smoothstep(.05,.55,z));gold=mix(gold,vec3(1.,.945,.80),smoothstep(.62,1.,z)*.9);
-    gold*=.80+.26*fall+.10*(c.b-.5);
-    vec3 col=mix(cloth,gold,m);
-    col*=1.-.30*smoothstep(.35,.95,length(s*vec2(1.25,1.)));
-    o=vec4(pow(col,vec3(.93)),1.);}`;
-  function cover(canvas, root, lines) {
-    const N = 46, S = 256; let S1 = null, stop = false, t0 = 0, n0 = 0, prev = 0, lx = 0, ly = 0, tx = 0, ty = 0, moved = 0, data, seed, hT, W, H, raf;
-    const hsh = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s) - .5; };
-    const lay = () => {
-      const b = root.getBoundingClientRect(), l = lines.getBoundingClientRect(); W = b.width; H = b.height; if (!W || !H) return;
-      S1.size(W, H); const k = DPR(), a = ink(root, b, k, '#fff'), x = a.getContext('2d');
-      x.save(); x.setTransform(k, 0, 0, k, 0, 0); root.querySelectorAll('[data-logo]').forEach(e => { const q = e.getBoundingClientRect(); logo(x, q.left - b.left, q.top - b.top, q.width); }); x.restore();
-      const m = document.createElement('canvas'); m.width = a.width; m.height = a.height; const y = m.getContext('2d');
-      y.fillStyle = '#000'; y.fillRect(0, 0, m.width, m.height); y.globalCompositeOperation = 'lighter';
-      const tint = (c, f) => { const z = document.createElement('canvas'); z.width = c.width; z.height = c.height; const q = z.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = f; q.fillRect(0, 0, z.width, z.height); return z; };
-      y.drawImage(tint(a, '#f00'), 0, 0);
-      const small = document.createElement('canvas'), f = 2.4 * k; small.width = Math.max(1, m.width / f); small.height = Math.max(1, m.height / f); const sx = small.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(tint(a, '#0f0'), 0, 0, small.width, small.height); y.imageSmoothingQuality = 'high'; y.drawImage(small, 0, 0, m.width, m.height);
-      S1.tex(1, 'sM', m); S1.set('uR', W, H); S1.set('uB', l.left - b.left, l.top - b.top, l.right - b.left, l.bottom - b.top); S1.set('uN', N); S1.set('uE', Math.min(30, W * .055)); S1.set('uD', 210); S1.set('uW', l.height * .22);
-      seed = new Float32Array(S * N); const Wd = l.width, amp = l.height * .20;
-      for (let i = 0; i < N; i++) { let e = 0; for (let j = 0; j < S; j++) { const u = j / (S - 1), px = u * Wd / 5.2; e = e * .35 + hsh(i, j * 1.7 + 3) * .9; let v = 0; for (let q = 1; q < 6; q++) v += Math.sin(px * .19 * q + i * 1.9 * q + q * q) * hsh(i, q + 90) * 1.5 / q; const env = .30 + .70 * Math.exp(-Math.pow((u - .56 - .10 * Math.sin(i * .5)) / .27, 2)); seed[i * S + j] = amp * env * (Math.abs(v) * .52 + e * .62); } }
-    };
-    const frame = now => {
-      if (stop) return; const still = reduce.matches; if (!still) raf = requestAnimationFrame(frame); if (!t0) t0 = still ? now - 5000 : now; const t = (now - t0) / 1000, g = S1.g;
-      if (t > 5 && !still && now - prev < 30) return; prev = now; if (++n0 === 12 && !still && (now - t0) / 11 > 42) S1.size(W, H, .55);
-      if (!moved || now - moved > 2600) { tx = Math.sin(t * .42 + .4) * .75; ty = Math.sin(t * .31) * .5; }
-      lx += (tx - lx) * .045; ly += (ty - ly) * .045;
-      if (t < 4.6 || !data) {
-        data = data || new Float32Array(S * N); const q = out(cl(t / 4.2));
-        for (let i = 0; i < N; i++) { const k = i / (N - 1), rest = Math.pow(1 - k, 2.6), a = mix(1.05 - .25 * k, rest, sm(cl(q * 1.9 - (1 - k) * .75))); const jit = (1 - q) * .9; for (let j = 0; j < S; j++) { const o = i * S + j; data[o] = seed[o] * a * (1 + jit * Math.sin(t * 9 + j * .33 + i * 2.1)); } }
-        g.activeTexture(g.TEXTURE2); if (!hT) { hT = g.createTexture(); g.bindTexture(g.TEXTURE_2D, hT); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.uniform1i(S1.u('sH'), 2); }
-        g.bindTexture(g.TEXTURE_2D, hT); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.R32F, S, N, 0, g.RED, g.FLOAT, data);
-      }
-      S1.set('uL', lx, ly); g.drawArrays(g.TRIANGLES, 0, 3);
-    };
-    const mv = e => { moved = performance.now(); tx = (e.clientX / innerWidth - .5) * 2.4; ty = (e.clientY / innerHeight - .5) * 2.4; };
-    const tilt = e => { if (e.gamma == null) return; moved = performance.now(); tx = cl(e.gamma / 28, -1.4, 1.4); ty = cl((e.beta - 45) / 28, -1.4, 1.4); };
-    const rs = () => { if (S1 && !stop) { lay(); data = null; t0 = performance.now() - 4300; if (reduce.matches) raf = requestAnimationFrame(frame); } };
-    return pic('img/cloth-n.webp').then(im => {
-      S1 = Gl(canvas, CV, CF, { alpha: false, antialias: false }); if (!S1) throw 0;
-      const g = S1.g, b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-      S1.tex(0, 'sC', im, { rep: true }); lay(); addEventListener('pointermove', mv, { passive: true }); addEventListener('deviceorientation', tilt); addEventListener('resize', rs); raf = requestAnimationFrame(frame);
-      return { end() { stop = true; cancelAnimationFrame(raf); removeEventListener('pointermove', mv); removeEventListener('deviceorientation', tilt); removeEventListener('resize', rs); S1.free(); } };
-    });
-  }
-  const LG = ['M40 259H233L70 454H40z', 'M275 238V270L256 292V470H82z'];
-  function logo(x, l, t, s) { x.save(); x.translate(l, t); x.scale(s / 400, s / 400); x.translate(-56, -56); x.lineWidth = 9; x.strokeStyle = x.fillStyle = '#fff'; x.beginPath(); x.arc(256, 256, 194, 0, 7); x.stroke(); x.beginPath(); x.arc(256, 256, 190, 0, 7); x.clip(); LG.forEach(p => x.fill(new Path2D(p))); x.restore(); }
-
   /* ================= 봉투 ================= */
   const EV = `in vec3 aP;in vec3 aN;in vec3 aT;in vec2 aL;out vec3 vW,vN,vT;out vec2 vL;uniform vec2 uV;uniform float uD;
   void main(){vW=aP;vN=aN;vT=aT;vL=aL;gl_Position=vec4(aP.x*2./uV.x,-aP.y*2./uV.y,-aP.z/uD*.5,1.-aP.z/uD);}`;
@@ -301,5 +229,5 @@ window.Scene = (() => {
     });
   }
   const can = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); const y = !!g; if (g) { const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } return y; } catch (e) { return false; } };
-  return { can, cover, open, warm, reduce, clear(c) { if (S2 && !S2.g.isContextLost()) { S2.g.clearColor(0, 0, 0, 0); S2.g.clear(S2.g.COLOR_BUFFER_BIT); } } };
+  return { can, open, warm, reduce, clear(c) { if (S2 && !S2.g.isContextLost()) { S2.g.clearColor(0, 0, 0, 0); S2.g.clear(S2.g.COLOR_BUFFER_BIT); } } };
 })();
