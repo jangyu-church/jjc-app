@@ -30,7 +30,7 @@
   const LINING = { '': ['#F3E9F1', '#EFF6FA'], lamp: ['#FBF1D8', '#FFF8E6'], sky: ['#E6F3F9', '#ECF8F7'], forest: ['#EDF4E6', '#F8F3E2'], sunset: ['#FBE7DC', '#F5EEF9'] };
   const look = i => i < 4 ? { lining: LINING[hue()][0], thread: '#B98F4B', wax: '#A67C3E' } : i < 9 ? { lining: COL(1), thread: COL(5), wax: COL(1) } : { lining: LINING[hue()][1], thread: COL(10), wax: COL(1) };
   const cls = i => i < 4 || i > 10 ? '' : i < 7 ? ' lt' : ' bl', front = i => `img/${hue() ? hue() + '/' : ''}f${i + 1}.webp`;
-  stack.innerHTML = P.chapters.map((c, i) => `<a class="env${cls(i)}" href="#${c.id}" data-i="${i}" style="background-image:url(${front(i)});background-color:${COL(i)}"><span>${esc(c.t)}<small>${esc(c.d)}</small></span></a>`).join('');
+  stack.innerHTML = P.chapters.map((c, i) => `<a class="env${cls(i)}" href="#${c.id}" data-i="${i}" style="background-image:url(${front(i)});background-color:${COL(i)}"><i></i><span>${esc(c.t)}<small>${esc(c.d)}</small></span></a>`).join('');
 
   /* 다음 일정과 이번 주일 기도 */
   (() => {
@@ -180,8 +180,37 @@
     busy = false; ctl = null; const h = at();
     if (h[0]) { if (h[0] !== cur || h[1] !== sub) draw(h[0], h[1]); show('read'); sheet.focus({ preventScroll: true }); } else show('home');
     gl.className = 'on off'; setTimeout(() => { if (!busy) { gl.className = ''; Scene.clear(); } }, 300);
-    home.classList.remove('pull', 'away'); card.classList.remove('sel', 'gone'); card.style.transform = '';
+    home.classList.remove('pull', 'away'); card.classList.remove('sel', 'gone'); card.style.transform = ''; rack();
   }
+  /* ---- 세로 화면: 봉투가 위쪽에 부딪혀 일어서고, 뒤따르는 봉투가 거기에 기대어 섬 ----
+   * S 부딪히는 순간의 스크롤 값, D 다 일어설 때까지 미는 거리, hit 부딪히는 자리, to 다 섰을 때 윗변의 자리 */
+  let rk = null, lt = 0;
+  function rack() {
+    const E = [...stack.children], g = getComputedStyle(E[0]), H = parseFloat(g.height), s = H + parseFloat(g.marginBottom), VH = home.clientHeight, wr = stack.parentNode, n = E.length;
+    const T0 = parseFloat(getComputedStyle(wr).paddingTop) - 2, t = 5.5, F = Math.min(46, s * .44), Y = wr.offsetTop + stack.offsetTop, low = VH - (wr.offsetHeight - stack.offsetTop - stack.offsetHeight) - H;
+    const on = innerWidth < 900 && !(window.Scene && Scene.reduce.matches) && low > T0 + n * t + F && s < H;
+    stack.classList.toggle('rack', on); E.forEach(e => { if (!e.classList.contains('sel')) e.style.transform = ''; e.style.top = ''; e.classList.remove('st', 'mv'); e.style.removeProperty('--a'); e.style.removeProperty('--b'); });
+    if (!on) { rk = null; return; }
+    const k = Math.min(1.07, 1 + 26 / E[0].offsetWidth), hit = E.map((e, i) => i ? T0 + (i - 1) * t + F : T0);
+    rk = { E, H, F, hit, to: E.map((e, i) => T0 + i * t), S: hit.map((h, i) => Y + i * s - h), D: hit.map((h, i) => s - (i ? t : F)), q: 1 - 1 / k, P: H / (1 - 1 / k), c: Math.min(VH * .5, 460), u: [] };
+    E.forEach((e, i) => { e.style.top = hit[i] + 'px'; }); lean();
+  }
+  function lean() {
+    lt = 0; if (!rk || busy) return; const y = home.scrollTop, { E, H, F, hit, to, S, D, q, P, c } = rk, U = E.map((e, i) => i === E.length - 1 ? 0 : Math.round(Math.max(0, Math.min(1, (y - S[i]) / D[i])) * 1000) / 1000);
+    E.forEach((e, i) => {
+      const u = U[i], b = i ? U[i - 1] * (1 - u) : 0; if (rk.u[i] === u && (!i || rk.u[i - 1] === U[i - 1])) return;
+      e.style.setProperty('--b', b.toFixed(3)); if (rk.u[i] === u) return;
+      e.style.setProperty('--a', u); e.classList.toggle('st', u > .5); e.classList.toggle('mv', u > 0 && u < 1);
+      if (!u) { e.style.transform = ''; return; }
+      /* 아랫변이 고르게 밀려 올라오는 사다리처럼 섬. 윗변은 보는 사람 쪽으로 올라와 조금 넓어짐 */
+      const end = Math.max(.03, (F + 3 - (c - to[i]) * q) / H), cos = 1 - u * (1 - end), sin = Math.sqrt(1 - cos * cos), a = hit[i] + (to[i] - hit[i]) * u, base = c + (a - c) * (1 - H * sin / P) + H * cos, d = c - base;
+      e.style.transform = `translateY(${(base - hit[i] - H + d).toFixed(2)}px) perspective(${P.toFixed(1)}px) translateY(${(-d).toFixed(2)}px) rotateX(${(-Math.acos(cos) * 57.29578).toFixed(3)}deg)`;
+    });
+    rk.u = U;
+  }
+  const lay = i => home.scrollTo({ top: Math.max(0, rk.S[i] - 12), behavior: 'smooth' });
+  home.addEventListener('scroll', () => { if (rk && !lt) lt = requestAnimationFrame(lean); }, { passive: true });
+  stack.addEventListener('focusin', e => { const i = rk ? rk.E.indexOf(e.target) : -1; if (i >= 0 && rk.u[i] > 0 && e.target.matches(':focus-visible')) lay(i); });
   /* 휴대폰: 손가락을 대고 있는 동안 봉투가 올라옴. 화면을 밀어 넘길 때는 도로 내려감 */
   let upE = null, upT = 0;
   const drop = d => { clearTimeout(upT); const e = upE; upE = null; if (e) setTimeout(() => e.classList.remove('up'), d); };
@@ -202,7 +231,7 @@
 
   document.addEventListener('click', e => {
     const t = e.target.closest('a,button'); if (!t) return;
-    if (t.classList.contains('env')) { if (e.metaKey || e.ctrlKey || e.button) return; e.preventDefault(); openEnv(t); return; }
+    if (t.classList.contains('env')) { if (e.metaKey || e.ctrlKey || e.button) return; e.preventDefault(); if (e.detail && t.classList.contains('st')) { lay(+t.dataset.i); return; } /* 서 있는 봉투는 먼저 도로 눕힘 */ openEnv(t); return; }
     if (t.closest('#slip')) { e.preventDefault(); const h = t.getAttribute('href').slice(1); history.pushState(null, '', '#' + h); route(); return; }
     if ('go' in t.dataset) { e.preventDefault(); history.replaceState(null, '', t.getAttribute('href')); route(); sheet.focus({ preventScroll: true }); return; }
     if (t.dataset.sub) { const role = t.getAttribute('role') === 'tab'; turn(+t.dataset.sub); const b = sheet.querySelector(`[role=tab][data-sub="${t.dataset.sub}"]`); if (b) b.focus({ preventScroll: true }); if (!role) read.scrollTop += b.getBoundingClientRect().top - 80; return; }
@@ -301,5 +330,6 @@
 
   matchMedia('(prefers-color-scheme:dark)').addEventListener && matchMedia('(prefers-color-scheme:dark)').addEventListener('change', bar);
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => 0));
+  rack(); if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (!busy) rack(); }); o.observe(home); o.observe(stack.parentNode); } else addEventListener('resize', rack);
   route(); if (!root.classList.contains('nocover')) startCover(); else if (canScene()) setTimeout(() => Scene.warm(front(0)).catch(() => 0), 600);
 })();
