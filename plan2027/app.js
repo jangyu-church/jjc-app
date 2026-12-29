@@ -2,7 +2,7 @@
 'use strict';
 (() => {
   const P = window.PLAN, $ = s => document.querySelector(s), root = document.documentElement;
-  const home = $('#home'), read = $('#read'), sheet = $('#sheet'), stack = $('#stack'), gl = $('#gl'), find = $('#find'), setD = $('#set');
+  const home = $('#home'), read = $('#read'), sheet = $('#sheet'), stack = $('#stack'), gl = $('#gl'), cover = $('#cover'), find = $('#find'), setD = $('#set');
   /* 닫는 따옴표·괄호 바로 뒤 조사와 「오전 9시 ~ 저녁 9시」가 줄 끝에서 갈라지지 않게 함 */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])).replace(/([’”)])(?=[가-힣])/g, '$1\u2060').replace(/(오전|오후|저녁) (?=\d)/g, '$1\u00a0').replace(/ ~ /g, '\u00a0~\u00a0');
   /* 쉼표로 나열한 것은 낱낱이 한 덩어리로 (중간에서 줄이 바뀌지 않게) */
@@ -25,15 +25,14 @@
   const cls = i => i < 4 || i > 10 ? '' : i < 7 ? ' lt' : ' bl', front = i => `img/f${i + 1}.webp`;
   stack.innerHTML = P.chapters.map((c, i) => `<a class="env${cls(i)}" href="#${c.id}" data-i="${i}" style="background-image:url(${front(i)});background-color:${COL[i]}"><span>${esc(c.t)}<small>${esc(c.d)}</small></span></a>`).join('');
 
-  /* 다가오는 일정과 이번 주일 기도 */
+  /* 다음 일정과 이번 주일 기도 */
   (() => {
     if (today === '99-99') return;
-    const n = CAL.find(c => (c[1] || c[0]) >= today), p = P.pray.find(x => x[0] >= today), dn = k => WD[wd(k)] === '일' ? '주일' : WD[wd(k)] + '요일';
-    const row = (h, l, a, b) => `<a class="wk" href="#${h}">${l}<span class="tx"><b class="nm">${esc(a)}</b><span class="ds">${esc(b)}</span></span>${ico('next')}</a>`;
+    const n = CAL.find(c => (c[1] || c[0]) >= today), p = P.pray.find(x => x[0] >= today), row = (h, a, b) => `<a href="#${h}"><span>${a}</span><b>${esc(b)}</b>${ico('next')}</a>`;
     let h = '';
-    if (n) { const same = CAL.filter(c => c[0] === n[0]).length - 1; h += row('calendar/' + +n[0].slice(0, 2), `<span class="wd"><b>${+n[0].slice(3)}</b><i>${+n[0].slice(0, 2)}월</i></span>`, n[2], n[0] < today ? `${md(n[1])}까지` : (n[0] === today ? '오늘' : dn(n[0])) + (same ? ` · 같은 날 ${same}개 더` : n[3] ? ' · ' + n[3] : '')); }
-    if (p) { const j = p[1][0] === '=', w = p[1].slice(1), all = /예배/.test(w), d = p[0] === today ? '오늘' : md(p[0]); h += row('roster/' + +p[0].slice(0, 2), `<span class="wd">${ico('list')}</span>`, all ? '수요 기도 ' + p[4] : j ? '1·2부 기도 ' + w : `1부 ${p[1]} · 2부 ${p[2]}`, all ? `${d} 주일은 더드림예배` : `${d} 주일 기도 · 수요 ${p[4]}`); }
-    if (h) $('#slip').innerHTML = `<h2>다가오는 일정과 기도</h2><div class="wks">${h}</div>`;
+    if (n) { const same = CAL.filter(c => c[0] === n[0]).length - 1; h += row('calendar/' + +n[0].slice(0, 2), md(n[0]) + ` (${WD[wd(n[0])]})`, n[2] + (same ? ` 외 ${same}건` : '')); }
+    if (p) h += row('roster/' + +p[0].slice(0, 2), p[0] === today ? '오늘 예배' : '주일 기도', p[1][0] === '=' ? (/예배/.test(p[1]) ? '더드림예배' : '1·2부 ' + p[1].slice(1)) + ' · 수요 ' + p[4] : `1부 ${p[1]} · 2부 ${p[2]}`);
+    $('#slip').innerHTML = h;
   })();
 
   /* ================= 장마다의 글 ================= */
@@ -146,7 +145,7 @@
     view = v; document.body.dataset.v = v; home.inert = v !== 'home'; read.inert = v !== 'read';
     document.title = (v === 'read' ? P.chapters.find(c => c.id === cur).t + ' | ' : '') + '2027년 목회계획서'; bar();
   }
-  function bar() { $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue(view === 'read' ? '--paper' : '--hero').trim(); }
+  function bar() { const c = !cover.hidden && !root.classList.contains('nocover') ? getComputedStyle(cover).getPropertyValue('--cp').trim() : getComputedStyle(root).getPropertyValue(view === 'read' ? '--paper' : '--desk').trim(); $('meta[name=theme-color]').content = c; }
   function route() {
     const [id, s] = at(); if (busy) return;
     if (!id) { show('home'); return; }
@@ -165,7 +164,7 @@
     busy = true; let wave;
     try {
       const nx = card.nextElementSibling, r = card.getBoundingClientRect(), hid = nx ? Math.max(0, r.bottom - nx.getBoundingClientRect().top) : 0, pull = nx && nx.getBoundingClientRect().left === r.left && hid > 4;
-      card.classList.add('sel'); home.classList.add('pull'); document.body.classList.add('opening');
+      card.classList.add('sel'); home.classList.add('pull');
       const f = [Scene.warm(front(i)), Promise.race([document.fonts ? document.fonts.ready : 0, wait(700)])];
       if (pull) card.style.transform = `translateY(${-hid}px)`; await Promise.all([Promise.race([Promise.all(f), wait(2500)]), wait(pull ? 270 : 0)]);
       const old = seen(), again = old.includes(id);
@@ -175,7 +174,7 @@
     busy = false; ctl = null; const h = at();
     if (h[0]) { if (h[0] !== cur || h[1] !== sub) draw(h[0], h[1]); show('read'); sheet.focus({ preventScroll: true }); } else show('home');
     gl.className = 'on off'; setTimeout(() => { if (!busy) { gl.className = ''; Scene.clear(); } }, 300);
-    home.classList.remove('pull', 'away'); document.body.classList.remove('opening'); card.classList.remove('sel', 'gone'); card.style.transform = '';
+    home.classList.remove('pull', 'away'); card.classList.remove('sel', 'gone'); card.style.transform = '';
   }
   gl.addEventListener('click', () => ctl && ctl.skip());
 
@@ -189,13 +188,14 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('a,button'); if (!t) return;
     if (t.classList.contains('env')) { if (e.metaKey || e.ctrlKey || e.button) return; e.preventDefault(); openEnv(t); return; }
-    if (t.closest('#slip') || 't' in t.dataset) { e.preventDefault(); const h = t.getAttribute('href').slice(1); history.pushState(null, '', '#' + h); route(); return; }
+    if (t.closest('#slip')) { e.preventDefault(); const h = t.getAttribute('href').slice(1); history.pushState(null, '', '#' + h); route(); return; }
     if ('go' in t.dataset) { e.preventDefault(); history.replaceState(null, '', t.getAttribute('href')); route(); sheet.focus({ preventScroll: true }); return; }
     if (t.dataset.sub) { const role = t.getAttribute('role') === 'tab'; turn(+t.dataset.sub); const b = sheet.querySelector(`[role=tab][data-sub="${t.dataset.sub}"]`); if (b) b.focus({ preventScroll: true }); if (!role) read.scrollTop += b.getBoundingClientRect().top - 80; return; }
     if ('kind' in t.dataset) { kind = kind === t.dataset.kind ? '' : t.dataset.kind; const y = read.scrollTop; draw(cur, sub); read.scrollTop = y; return; }
     if (t.dataset.day) { const m = CAL.filter(c => c[0] <= t.dataset.day && (c[1] || c[0]) >= t.dataset.day && (!kind || c[4] === kind)), el = document.getElementById('d' + t.dataset.day) || (m[0] && document.getElementById('d' + m[0][0])); if (el) jump(el); return; }
     const act = t.dataset.act;
-    if (act === 'top') home.scrollTo({ top: 0, behavior: Scene.reduce.matches ? 'auto' : 'smooth' }); else if (act === 'home') { e.preventDefault(); back(); } else if (act === 'find') { pop(find); $('#q').focus(); $('#q').select(); } else if (act === 'set') { mark(); pop(setD); }
+    if (act === 'home') { e.preventDefault(); back(); } else if (act === 'find') { pop(find); $('#q').focus(); $('#q').select(); } else if (act === 'set') { mark(); pop(setD); }
+    else if (act === 'cover') { root.classList.remove('nocover'); cover.classList.remove('open'); cover.hidden = false; startCover(); bar(); }
     else if (act === 'all') { const o = t.textContent === '모두 펼치기'; sheet.querySelectorAll('details').forEach(d => { d.open = o; }); t.textContent = o ? '모두 접기' : '모두 펼치기'; }
     const g = t.closest('[data-set]'); if (g) choose(g.dataset.set, t.dataset.x);
   });
@@ -211,9 +211,9 @@
   function pop(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   const shut = d => d.close ? d.close() : d.removeAttribute('open');
   for (const d of [find, setD]) d.addEventListener('click', e => { if (e.target === d) shut(d); });
-  const cfg = { size: ['jjc_size', 'data-size'], theme: ['jjc_theme', 'data-theme'], scene: ['plan_scene', ''], wide: ['jjc_wide', ''] };
+  const cfg = { size: ['jjc_size', 'data-size'], theme: ['jjc_theme', 'data-theme'], scene: ['plan_scene', ''] };
   function mark() { document.querySelectorAll('[data-set]').forEach(g => { const v = st.get(cfg[g.dataset.set][0]); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.x === (v === 'auto' ? '' : v))); }); }
-  function choose(k, v) { const [key, at] = cfg[k]; st.set(key, v); if (at) v ? root.setAttribute(at, v) : root.removeAttribute(at); mark(); bar(); pin(); fit(); }
+  function choose(k, v) { const [key, at] = cfg[k]; st.set(key, v); if (at) v ? root.setAttribute(at, v) : root.removeAttribute(at); mark(); bar(); if (cv) cv.redo(); }
 
   /* 찾기: 책자 전체를 [장, 갈피, 자리, 글]로 */
   let IDX;
@@ -266,16 +266,24 @@
   });
   look4();
 
-  /* ---- 첫 화면: 폰에서 올리면 교회 그림은 사라지고 로고 상자는 위에 붙어 남음 (교인앱과 같음. 내용 자리가 모자라거나 「화면 넓게」면 함께 올라감) ---- */
-  const top = $('.top'), ha = $('.ha'), phone = matchMedia('(max-width:959px)');
-  function pin() { const H = innerHeight, left = H - top.offsetHeight - ha.offsetHeight - $('.tabbar').offsetHeight; root.classList.toggle('slide', phone.matches && st.get('jjc_wide') !== 'on' && left >= H * .42); root.style.setProperty('--ha', ha.offsetHeight + 'px'); }
-  /* 칸의 글이 두 줄로 밀리거나 잘리지 않게, 넘치면 글자를 조금 줄임 */
-  function fit() { document.querySelectorAll('#home .nm,#home .ds').forEach(e => { e.style.fontSize = ''; if (!e.clientWidth) return; let k = 1; const f = parseFloat(getComputedStyle(e).fontSize), g = document.createRange(); g.selectNodeContents(e); while (g.getBoundingClientRect().width > e.getBoundingClientRect().width - .5 && k > .7) { k -= .03; e.style.fontSize = f * k + 'px'; } }); }
-  const roll = () => top.classList.toggle('solid', home.scrollTop > 8);
-  home.addEventListener('scroll', roll, { passive: true }); let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { pin(); fit(); }); });
-  pin(); fit(); if (document.fonts) document.fonts.ready.then(() => { pin(); fit(); });
+  /* ---- 표지 ---- */
+  let cv = null, opening = false;
+  async function startCover() {
+    opening = false; if (!window.Scene || !Scene.can()) return; ok = true;
+    if (document.fonts) await Promise.race([Promise.all([document.fonts.load('600 40px Hahmlet', '목회계획서'), document.fonts.load('500 40px Hahmlet', '장유중앙교회주의 영으로새롭게 하소서담임목사이경로'), document.fonts.load('italic 500 40px "Cormorant Garamond"', 'Less Noise, Deeper Grace')]).catch(() => 0), wait(2200)]);
+    if (opening) return;
+    try { cv = await Scene.cover($('#cgl'), cover); if (opening) { cv.end(); cv = null; return; } cover.classList.add('gl'); } catch (e) { cv = null; }
+  }
+  /* 누르면 0의 한가운데가 열리고, 그 안으로 들어가면 봉투가 놓여 있음 */
+  function openCover() {
+    if (opening) return; opening = true; try { sessionStorage.setItem('plan_cover', '1'); } catch (e) { }
+    const deep = cv && !Scene.reduce.matches; if (deep) { cv.open(); home.classList.add('come'); }
+    cover.classList.add('open', deep ? 'deep' : 'lift'); home.inert = false;
+    setTimeout(() => { if (cv) cv.end(); cv = null; cover.hidden = true; root.classList.add('nocover'); cover.classList.remove('open', 'deep', 'lift', 'gl'); home.classList.remove('come'); const o = $('#cgl'), n = o.cloneNode(); o.replaceWith(n); bar(); const f = stack.querySelector('.env'); if (document.activeElement === cover) f.focus({ preventScroll: true }); if (window.Scene && canScene()) Scene.warm(front(0)).catch(() => 0); }, Scene.reduce.matches ? 60 : deep ? 1200 : 620);
+  }
+  cover.addEventListener('click', openCover); cover.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCover(); } });
 
   matchMedia('(prefers-color-scheme:dark)').addEventListener && matchMedia('(prefers-color-scheme:dark)').addEventListener('change', bar);
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => 0));
-  route(); if (canScene()) setTimeout(() => Scene.warm(front(0)).catch(() => 0), 900);
+  route(); if (!root.classList.contains('nocover')) startCover(); else if (canScene()) setTimeout(() => Scene.warm(front(0)).catch(() => 0), 600);
 })();

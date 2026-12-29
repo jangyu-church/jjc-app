@@ -1,4 +1,4 @@
-/* 표지(천 + 금박)와 봉투 장면. 화면 카드(WebGL2)로 빛과 그림자를 직접 계산합니다.
+/* 표지(종이를 오려 낸 2027)와 봉투 장면. 화면 카드(WebGL2)로 빛과 그림자를 직접 계산합니다.
  * 기기가 지원하지 않거나 「움직임 줄이기」면 쓰지 않고, 화면은 그대로 열립니다(app.js). */
 'use strict';
 window.Scene = (() => {
@@ -57,6 +57,79 @@ window.Scene = (() => {
       }
     }
     return c;
+  }
+
+  /* ================= 표지: 두꺼운 종이를 오려 낸 2027 ================= */
+  const CV = `in vec2 aP;out vec2 vP;uniform vec2 uR;void main(){vP=vec2(aP.x*.5+.5,.5-aP.y*.5)*uR;gl_Position=vec4(aP,0.,1.);}`;
+  /* sM: 빨강 = 자주 종이가 보이는 구멍, 초록 = 하늘 종이가 보이는 구멍, 파랑 = 번진 구멍(구석 그늘). uC: 0의 한가운데와 안팎 반지름 */
+  const CF = `in vec2 vP;out vec4 o;uniform vec2 uR,uL,uW;uniform vec4 uC;uniform vec4 uG;uniform vec3 uP,uO,uV,uB;uniform float uT,uZ,uH,uS,uD,uQ;uniform sampler2D sN,sM,sX,sW;
+  float pap(vec2 p,float l){vec3 m=textureLod(sM,p/uR,l).rgb;return 1.-min(1.,m.r+m.g);}
+  void main(){
+    vec2 p=uC.xy+(vP-uC.xy)/uZ;float px=1./(uD*uZ),r=length(p-uC.xy);
+    vec4 m=texture(sM,p/uR);float cut=min(1.,m.r+m.g),blue=m.g/max(.001,m.r+m.g);
+    float hole=0.;
+    if(uH>0.){float a=smoothstep(uC.w+px,uC.w-px,r),i=smoothstep(uC.z-px,uC.z+px,r);if(r<uC.w+3.){cut=a*i;blue=0.;}
+      float z=uC.z*(1.-uH);hole=(1.-i)*(1.-smoothstep(z+px,z-px,r)*step(.001,1.-uH));}
+    /* 빛과 그늘: 구멍 바닥에서 빛 쪽으로 더듬어 종이에 막히는지 봄. 멀수록 흐리게 */
+    vec2 l=uL*uT;float sh=0.,j=fract(sin(dot(vP,vec2(12.9898,78.233)))*43758.5453);
+    for(int i=0;i<18;i++){float t=(float(i)+.2+j*.8)/18.;sh=max(sh,pap(p+l*t,t*1.5)*(1.-.16*t));}
+    sh=smoothstep(.10,.84,sh);
+    /* 창으로 든 빛 */
+    vec2 w=(p-uW)/uQ;float win=(w.x>0.&&w.y>0.&&w.x<1.&&w.y<1.)?texture(sW,w).a:0.;float sun=(.30+.78*win)*uS;
+    vec3 n3=texture(sN,p/300.).rgb*2.-1.;vec2 e=vec2(1.1,0.);vec2 bev=vec2(pap(p+e.xy,0.)-pap(p-e.xy,0.),pap(p+e.yx,0.)-pap(p-e.yx,0.));
+    vec3 L=normalize(vec3(uL*.62,1.));
+    /* 윗종이 */
+    float d1=dot(normalize(vec3(n3.xy*.55-bev*.85,1.)),L)/L.z;vec3 pc=mix(uP,uO,smoothstep(uG.z+px,uG.z-px,length(p-uG.xy)));vec3 top=pc*mix(vec3(.855,.83,.875),vec3(1.015,1.01,1.),clamp(sun,0.,1.1))*(.42+.58*d1);
+    vec4 x=texture(sX,p/uR);top=top*(1.-x.a)+x.rgb*(.86+.2*sun)*(.7+.3*d1);
+    /* 아래 색종이 */
+    float d2=dot(normalize(vec3(n3.yx*.42,1.)),L)/L.z;float ao=mix(.62,1.,smoothstep(.35,1.,m.b));
+    vec3 fl=mix(uV,uB,blue)*(.66*ao+.52*sun*(1.-sh))*(.55+.45*d2);
+    vec3 col=mix(top,fl,cut);
+    /* 0의 한가운데가 열리면 그 너머로 봉투가 보임. 둘레에는 종이 두께의 그늘 */
+    float rim=hole*.42*exp(-max(0.,uC.z-r)*uZ/26.);float a=1.-hole;
+    o=vec4(col*a,a+rim*(1.-a));}`;
+  function cover(canvas, root) {
+    let S1 = null, stop = false, t0 = 0, n0 = 0, prev = 0, lx = 0, ly = 0, tx = 0, ty = 0, moved = 0, W, H, raf, go = 0, Z = 1, C;
+    const lay = () => {
+      const b = root.getBoundingClientRect(); W = b.width; H = b.height; if (!W || !H) return;
+      S1.size(W, H); const k = DPR(), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+      let D = 100;
+      let G; root.querySelectorAll('[data-cut]').forEach(e => {
+        const q = e.getBoundingClientRect(), s = q.height / 100, P = (d, f) => { x.fillStyle = f; x.fill(new Path2D(d), 'evenodd'); }; D = q.height;
+        x.save(); x.setTransform(k * s, 0, 0, k * s, (q.left - b.left) * k, (q.top - b.top) * k);
+        if (e.dataset.cut === '7') { G = [q.left - b.left + 50 * s, q.top - b.top + 50 * s, 50 * s, 0]; x.beginPath(); x.arc(50, 50, 50, 0, 7); x.clip(); x.scale(100 / 392, 100 / 392); x.translate(-60, -60); P('M0 0H512V512H0z', '#0f0'); P('M40 238H275V470H40z', '#000'); P('M40 259H233L70 454H40z', '#f00'); P('M275 238V270L256 292V470H82z', '#f00'); }
+        else { P(e.querySelector('path').getAttribute('d'), '#f00'); if (e.dataset.cut === '0') C = [q.left - b.left + 50 * s, q.top - b.top + 50 * s, 24 * s, 50 * s]; }
+        x.restore();
+      });
+      /* 구석 그늘: 구멍을 번지게 해서 파랑에 */
+      const f = Math.max(2, D * k * .045), sm1 = document.createElement('canvas'); sm1.width = Math.max(1, c.width / f); sm1.height = Math.max(1, c.height / f); const y = sm1.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, sm1.width, sm1.height);
+      const im = y.getImageData(0, 0, sm1.width, sm1.height), a = im.data; for (let i = 0; i < a.length; i += 4) { a[i + 2] = Math.min(255, a[i] + a[i + 1]); a[i] = a[i + 1] = 0; } y.putImageData(im, 0, 0);
+      x.globalCompositeOperation = 'lighter'; x.imageSmoothingQuality = 'high'; x.drawImage(sm1, 0, 0, c.width, c.height);
+      S1.tex(1, 'sM', c); S1.tex(2, 'sX', ink(root, b, k), { pre: true });
+      const cs = getComputedStyle(root), v = n => rgb(cs.getPropertyValue(n).trim()); S1.set('uP', ...v('--cp')); S1.set('uO', ...v('--co')); S1.set('uG', ...G); S1.set('uV', ...v('--cv')); S1.set('uB', ...v('--cb'));
+      S1.set('uR', W, H); S1.set('uD', k); S1.set('uC', ...C); S1.set('uT', D * .062); S1.set('uQ', Math.max(W * 1.3, H * .98));
+      Z = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(q => Math.hypot(q[0] - C[0], q[1] - C[1]))) / C[2] * 1.12;
+    };
+    const frame = now => {
+      if (stop) return; const still = reduce.matches; if (!still) raf = requestAnimationFrame(frame); if (!t0) t0 = still ? now - 9000 : now; const t = (now - t0) / 1000, g = S1.g;
+      if (t > 4 && !still && !go && now - prev < 30) return; prev = now; if (++n0 === 12 && !still && (now - t0) / 11 > 42) S1.size(W, H, .6);
+      if (!moved || now - moved > 2600) { tx = Math.sin(t * .34) * .6; ty = Math.sin(t * .27 + 1) * .5; }
+      lx += (tx - lx) * .045; ly += (ty - ly) * .045;
+      /* 처음 열면 창빛이 비스듬히 들어와 자리를 잡음 */
+      const q = out(cl(t / 3)), far = 1 - q, wq = Math.max(W * 1.3, H * .98);
+      S1.set('uS', .25 + .75 * sm(cl(t / 1.8))); S1.set('uL', -.72 - .30 * lx - far * 1.5, -.92 - .22 * ly + far * .35); S1.set('uW', -wq * (.10 + far * .42) + lx * 16, -wq * .035 - far * wq * .08 + ly * 12);
+      const u = go ? (now - go) / 1000 : 0; S1.set('uH', go ? cl(.0001 + sm(cl(u / .34))) : 0); S1.set('uZ', go ? Math.exp(Math.log(Z) * io(cl((u - .10) / 1.05))) : 1);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+    };
+    const mv = e => { moved = performance.now(); tx = (e.clientX / innerWidth - .5) * 2.6; ty = (e.clientY / innerHeight - .5) * 2.6; };
+    const tilt = e => { if (e.gamma == null) return; moved = performance.now(); tx = cl(e.gamma / 28, -1.4, 1.4); ty = cl((e.beta - 45) / 28, -1.4, 1.4); };
+    const rs = () => { if (S1 && !stop && !go) { lay(); if (reduce.matches) raf = requestAnimationFrame(frame); } };
+    return Promise.all([pic('img/paper-n.webp'), pic('img/light.webp')]).then(([pn, wl]) => {
+      S1 = Gl(canvas, CV, CF, { alpha: true, antialias: false }); if (!S1) throw 0;
+      const g = S1.g, b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+      S1.tex(0, 'sN', pn, { rep: true }); S1.tex(3, 'sW', wl); lay(); addEventListener('pointermove', mv, { passive: true }); addEventListener('deviceorientation', tilt); addEventListener('resize', rs); raf = requestAnimationFrame(frame);
+      return { redo: rs, open() { go = performance.now(); }, /* 시험용: 멈춘 시각 */ at(a, u) { cancelAnimationFrame(raf); go = 0; t0 = 1; prev = -1e9; lx = ly = 0; moved = 1e12; tx = ty = 0; if (u != null) go = 1 + a * 1000 - u * 1000; frame(1 + a * 1000); cancelAnimationFrame(raf); }, end() { stop = true; cancelAnimationFrame(raf); removeEventListener('pointermove', mv); removeEventListener('deviceorientation', tilt); removeEventListener('resize', rs); S1.free(); } };
+    });
   }
 
   /* ================= 봉투 ================= */
@@ -229,5 +302,5 @@ window.Scene = (() => {
     });
   }
   const can = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); const y = !!g; if (g) { const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } return y; } catch (e) { return false; } };
-  return { can, open, warm, reduce, clear(c) { if (S2 && !S2.g.isContextLost()) { S2.g.clearColor(0, 0, 0, 0); S2.g.clear(S2.g.COLOR_BUFFER_BIT); } } };
+  return { can, cover, open, warm, reduce, clear(c) { if (S2 && !S2.g.isContextLost()) { S2.g.clearColor(0, 0, 0, 0); S2.g.clear(S2.g.COLOR_BUFFER_BIT); } } };
 })();
