@@ -1,5 +1,5 @@
 /**
- * 주보연결 — 새 주보앱과 새 주보 제작앱이 이 서버와 직접 이야기하는 길 (5판)
+ * 주보연결 — 새 주보앱과 새 주보 제작앱이 이 서버와 직접 이야기하는 길 (6판)
  * ─────────────────────────────────────────
  * 기존 코드(Code.gs)는 고치지 않습니다. 「주보연결」 파일의 내용만 이것으로 모두 바꾸면 됩니다.
  *
@@ -10,6 +10,8 @@
  * 교인용 주보: 누구나 보는 내용. 예물 명단은 교인용 비밀번호가 맞을 때만 나갑니다.
  * 제작앱    : 아래 EDIT_ 에 적힌 일만 할 수 있고, 매번 역할과 비밀번호를 이 서버가 확인합니다.
  * 목회일정  : 목회일정 앱을 읽어(읽기만 합니다) 주일 이름, 오후예배 추가 순서, 연합예배, 다음 주 위원의 특별 순서, 광고를 채웁니다.
+ * 온세대예배: 더드림예배, 이름에 「온세대예배·세대통합예배」가 든 일정, 부활주일·성령강림주일·추수감사주일은 1·2부 연합예배로 채웁니다.
+ *             설과 추석은 해마다 주일이 달라, 목회일정에 「설날 온세대예배」처럼 적어 둔 날을 따릅니다.
  * 광고 이어받기: 문구에 적힌 날짜가 아직 안 지난 광고는 어느 분류든 다음 주보에도 계속 싣습니다.
  *             공개하기 전까지는 목회일정에서 바뀐 것을 따라가고, 주보에서 직접 고친 칸은 그대로 둡니다.
  */
@@ -21,7 +23,7 @@ function doPost(e) {
   var out;
   try {
     var q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    out = q.fn ? JSON.stringify({ ok: true, v: 2, ed: 5, data: juboEdit_(q) }) : juboView_(q);   // v 는 제작앱이 확인하는 번호라 그대로 둠
+    out = q.fn ? JSON.stringify({ ok: true, v: 2, ed: 6, data: juboEdit_(q) }) : juboView_(q);   // v 는 제작앱이 확인하는 번호라 그대로 둠
   } catch (err) {
     out = JSON.stringify({ ok: false, v: 2, error: String((err && err.message) || err).replace(/^Exception:\s*/, '') });
   }
@@ -190,7 +192,16 @@ function juboDay_(v) {
 }
 
 var JOINT_ = '연합예배 (1부 없음, 2부 시간)';
-function juboDream_(p, d) { return p.i.some(function (x) { return x.d === d && /^더드림/.test(x.n) && !x.q; }); }
+// 1·2부가 함께 드리는 예배인지: '더드림예배' · '온세대예배' · ''   (「온세대예배 광고」·「온세대예배 준비」 같은 일은 아님)
+function juboOne_(x) {
+  if (/^더드림/.test(x.n)) return '더드림예배';
+  return x.k !== 'notice' && /(온세대|세대\s*통합)\s*(연합\s*)?예배/.test(x.n) && !/광고|준비|안내|연습/.test(x.n) ? '온세대예배' : '';
+}
+function juboDream_(p, d) {
+  var got = '';
+  p.i.forEach(function (x) { if (x.d === d && !x.q && got !== '더드림예배') got = juboOne_(x) || got; });
+  return got || (/(^|\/)\s*(부활주일|성령강림주일|추수감사주일)\s*(\/|$)/.test((p.w[d] || {}).s || '') ? '온세대예배' : '');
+}
 
 // 광고로 저절로 실을 일정인지: 교인에게 공개한 것 + 당회·제직회·세례교육·광고 부탁·방학. 날짜를 확인해야 하는 것은 싣지 않음
 function juboAuto_(x) { return !x.q && !!((x.o && x.k !== 'launch') || x.r || /^(session|deacons|baptclass|notice)$/.test(x.k) || /방학$/.test(x.n)); }
@@ -209,6 +220,12 @@ function juboAd_(x, w, p) {
   if (last < w || x.d > addDays_(w, 13)) return null;   // 이번 주일부터 두 주 안
   var md = function (d) { return +d.slice(5, 7) + '월 ' + +d.slice(8) + '일(' + ['주일', '월', '화', '수', '목', '금', '토'][juboDow_(d)] + ')'; };
   var day = x.d === w ? '오늘(주일)' : md(x.d);
+  var one = juboOne_(x), when = x.d === w ? '오늘은' : x.d === addDays_(w, 7) ? '다음 주일은' : md(x.d) + '은';
+  if (one === '온세대예배') {                      // 「부활절 온세대예배 · 성만찬」 → 예배 이름과 나머지 순서를 나눔
+    var inn = [], bits = name.replace(/\s*\(([^)]*)\)/g, function (m0, s) { inn.push(s); return ''; }).split(/\s*·\s*/).concat(inn), big = 0;
+    bits.forEach(function (s, n) { if (/온세대|세대\s*통합/.test(s)) big = n; });
+    return { c: '예배', t: when + ' 1·2부가 함께 ' + bits[big].trim() + '로 드립니다.' + bits.filter(function (s, n) { return n !== big && s; }).map(function (s) { return '\n- ' + s; }).join(''), u: x.d };
+  }
   if (x.r) {
     t = name.replace(/\s*(쉼|쉽니다)$/, '');
     t = x.m || (x.u && x.u !== x.d ? t + ': ' + day + '부터 ' + md(x.u) + '까지 쉽니다.' : t + ': ' + day + '은 쉽니다.');
@@ -218,9 +235,9 @@ function juboAd_(x, w, p) {
   var sun = ((p.w[x.d] || {}).s || '').split(/\s*\/\s*/).filter(String);     // 주일 이름은 이미 크게 나오므로 광고에서 뺌
   name = name.replace(/\s*\(([^)]*)\)/g, function (m0, s) { return sun.indexOf(s) >= 0 ? '' : m0; });
   if (sun.indexOf(name.replace(/\s*\([^)]*\)/g, '').trim()) >= 0) return null;
-  if (/^더드림/.test(name)) {
+  if (one) {
     var sub = (name.match(/\(([^)]*)\)/) || [])[1];
-    return { c: '예배', t: (x.d === w ? '오늘은' : x.d === addDays_(w, 7) ? '다음 주일은' : md(x.d) + '은') + ' 온세대 연합 더드림 예배로 드립니다.' + (sub ? '\n- ' + sub : ''), u: x.d };
+    return { c: '예배', t: when + ' 온세대 연합 더드림 예배로 드립니다.' + (sub ? '\n- ' + sub : ''), u: x.d };
   }
   var h = (x.t || '').match(/^(\d{1,2}):(\d{2})/), time = '';
   if (h && juboDow_(x.d) === 0 && +h[1] === 14) time = ' 오후 찬양예배 시';
@@ -231,6 +248,7 @@ function juboAd_(x, w, p) {
 function juboSaid_(ads, x) {
   var bare = function (s) { return String(s).replace(/[\s·ㆍ・.,'"‘’“”「」<>()\-①-⑳]/g, ''); };
   if (/^더드림/.test(x.n)) return ads.some(function (a) { return /더드림\s*예배[^\n:]*드립니다/.test(a.t); });
+  if (juboOne_(x) && ads.some(function (a) { return /(온세대|세대\s*통합)[^\n:]*예배[^\n:]*드립니다/.test(a.t) && !/더드림/.test(a.t); })) return true;
   var key = bare(x.n.replace(/\([^)]*\)/g, '').replace(/\s*(광고|쉼)$/, ''));
   if (!key) return true;
   return ads.some(function (a) {
@@ -302,7 +320,10 @@ function juboShow_(r, a) {
     if (w.pm && !w.pm.extra) w.pm.extra = me.a || '';
     if (w.am && !w.am.joint && dream) w.am.joint = JOINT_;
     if (w.next && !w.next.pm && !off.pm) w.next.pm = nx.a || '';
-    if (w.next && !w.next.am1 && !w.next.am2 && dreamNx) w.next.am2 = '더드림예배';
+    if (w.next && !w.next.am1 && dreamNx) {        // 1부가 없는 주일: 예배 이름과, 순번표에 있으면 기도하실 분
+      if (!w.next.am2) w.next.am2 = dreamNx;
+      else if (dreamNx === '온세대예배') w.next.am2 = dreamNx + ' · ' + w.next.am2;
+    }
     got = juboNewAds_(w.ads || [], d, p, cats);
     w.ads = got.ads;
     var x0 = (w.pm || {}).extra || '', n0 = (w.next || {}).pm || '';
