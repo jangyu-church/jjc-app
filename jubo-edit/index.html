@@ -871,12 +871,15 @@ const chipBtns = L => `<div class="chips">${L.map(b => `<button type="button" da
 function blankBox() { const L = blanks(); return `<details class="blank" id="blank"${L.length ? '' : ' hidden'}><summary><i class="dot"></i><span>아직 빈 칸 ${L.length}곳</span>${ic('down')}</summary>${chipBtns(L)}</details>`; }
 
 /* ── 말씀 · 위원 ── */
+const real = v => { v = String(v || '').trim(); return v === '-' ? '' : v; };
+/* 다음 주일에 1부가 없으면(매달 첫 주일, 온세대예배) 주일 칸을 하나로. 1부 칸에 적어 둔 것이 있으면 지울 수 있게 두 칸 그대로 */
+const nextOne = () => !off('am2') && !real(val('next.am1')) && (off('jointFirst') && +addD(W.date, 7).slice(8) <= 7 || /^(더드림|온세대)/.test(real(val('next.am2'))));
 function vWord() {
   const one = off('am2'), nx = kday(addD(W.date, 7)), m = +VOL.ym.split('-')[1];
   const two = (label, a, b) => fr(label, one ? inp('vol.' + a, { al: label }) : inp('vol.' + a, { pre: '1부', al: label + ' 1부' }) + inp('vol.' + b, { pre: '2부', al: label + ' 2부' }));
   return (off('word') ? '' : box('s-word', LB('word') || '이번 주 말씀', f1('word.title', '제목') + f1('word.ref', '본문', { ph: '데살로니가전서 2:1-8' }) + f1('word.body', '글', { ta: 12, ph: '문단 사이는 한 줄 띄워 주세요.' }), '', 'word')) +
     box('s-next', '다음 주 예배위원', '<p class="hint">순번표에 있으면 저절로 채워집니다.</p>' +
-      (one ? f1('next.am1', '주일예배') : fr('주일예배', inp('next.am1', { pre: '1부', al: '다음 주 1부' }) + inp('next.am2', { pre: '2부', al: '다음 주 2부' }))) + (off('pm') ? '' : f1('next.pm', '주일 오후')) + (off('wed') ? '' : f1('next.wed', '수요예배')) +
+      (one ? f1('next.am1', '주일예배') : nextOne() ? f1('next.am2', '주일예배', { ph: '더드림예배' }) + '<p class="hint">1부 없이 함께 드리는 주일이라 칸이 하나입니다.</p>' : fr('주일예배', inp('next.am1', { pre: '1부', al: '다음 주 1부' }) + inp('next.am2', { pre: '2부', al: '다음 주 2부' }))) + (off('pm') ? '' : f1('next.pm', '주일 오후')) + (off('wed') ? '' : f1('next.wed', '수요예배')) +
       f1('next.note', '특별 표시', { ph: '예: 예수사랑큰잔치' }) + '<p class="hint">특별 표시를 적으면 주일·오후 칸이 이 문구 하나로 나옵니다.</p>', nx, 'serve') +
     box('s-vol', m + '월 봉사위원', `<p class="hint">여기서 고치면 ${m}월 주보 전체에 적용됩니다. 그달 마지막 주보에는 다음 달 위원이 실립니다.</p>` +
       two('안내', 'guide1', 'guide2') + two('헌금', 'off1', 'off2') + f1('vol.clean', '교회 청소') + f1('vol.kitchen', '주방 봉사', { ta: 2 }) + f1('vol.car', '차량 봉사', { ph: (CFG.defaults || {}).car }), '', 'serve');
@@ -941,7 +944,7 @@ function printBlocks() {
   ].concat(PS ? [L('1부 성경봉독', rd(A.read, A.page)), L('1부 말씀증언', qt(A.stitle)), L('1부 설교자', A.preacher), L('2부 성경봉독', rd(A.read2, A.page2)), L('2부 말씀증언', qt(A.stitle2)), L('2부 설교자', A.preacher2)]
     : [L('성경봉독', rd(A.read, A.page)), L('말씀증언', qt(A.stitle)), L('설교자', A.preacher)]).filter(Boolean) });
   B.push({ t: '오늘의 말씀', lines: PS ? [L('1부 구절', A.vref), L('1부 본문', A.vtext), L('2부 구절', A.vref2), L('2부 본문', A.vtext2)] : [L('구절', A.vref), L('본문', A.vtext)] });
-  B.push({ t: '다음주 예배위원', lines: [L('주일예배', N.note || (N.am1 || '') + (!one && N.am2 ? ' / ' + N.am2 : ''))].concat(off('pm') ? [] : [L('오후찬양예배', N.note || N.pm)]).concat(off('wed') ? [] : [L('수요예배', N.wed)]) });
+  B.push({ t: '다음주 예배위원', lines: [L('주일예배', N.note || [N.am1, one ? '' : N.am2].map(real).filter(Boolean).join(' / '))].concat(off('pm') ? [] : [L('오후찬양예배', N.note || N.pm)]).concat(off('wed') ? [] : [L('수요예배', N.wed)]) });
   if (!off('pm')) B.push({ t: '주일 오후예배', lines: [L('인도', P.lead), L('찬양', P.praise), L('기도', P.prayer), L('성경봉독', rd(P.read, P.page)), L('말씀증언', qt(P.stitle)), L('설교자', P.preacher), P.extra ? L('추가 순서', P.extra) : null, L('상자 구절', P.vref), L('상자 본문', P.vtext)].filter(Boolean) });
   if (!off('wed')) B.push({ t: '수요예배', lines: [L('인도', E.lead), L('찬송', hymn(E.hymn)), L('기도', E.prayer), L('성경봉독', rd(E.read, E.page)), L('말씀증언', qt(E.stitle)), L('부제', E.sub), L('설교자', E.preacher)] });
   const g0 = []; if (!off('gh')) g0.push(L(LB('gh'), W.gh)); if (!off('dawn')) g0.push(L(LB('dawn'), W.dawn)); if (g0.length) B.push({ t: '기도회', lines: g0 });
