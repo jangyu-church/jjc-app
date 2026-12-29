@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027년 목회계획서 | 장유중앙교회</title>
+<meta name="description" content="장유중앙교회 2027년 목회계획서. 주의 영으로 새롭게 하소서.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2B0628">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta property="og:title" content="2027년 목회계획서">
+<meta property="og:description" content="주의 영으로 새롭게 하소서. 장유중앙교회">
+<meta property="og:image" content="https://jangyu-church.github.io/jjc-app/plan2027/icon-512.png">
+<script>try{(function(d,s){var t=s.getItem('jjc_theme'),z=s.getItem('jjc_size');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);if(z==='l'||z==='xl')d.setAttribute('data-size',z);if(location.hash.length>1||sessionStorage.getItem('plan_cover'))d.classList.add('nocover')})(document.documentElement,localStorage)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Hahmlet:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body data-v="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="lc"><circle cx="256" cy="256" r="196"/></clipPath>
+  <symbol id="logo" viewBox="60 60 392 392"><circle cx="256" cy="256" r="196" fill="var(--sun,#3BA3DD)"/><g clip-path="url(#lc)"><path d="M40 238H275V470H40z" fill="#fff"/><path d="M40 259H233L70 454H40z" fill="var(--wedge,#8A549E)"/><path d="M275 238V270L256 292V470H82z" fill="var(--wedge,#8A549E)"/></g></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</defs></svg>
+
+<main id="home">
+  <div class="light" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="side">
+      <header class="top">
+        <a class="mark" href="https://jangyu-church.github.io/gyoin/" aria-label="장유중앙교회 교인앱으로 가기"><svg class="logo"><use href="#logo"/></svg><span>장유중앙교회</span></a>
+        <button class="ic" data-act="find" aria-label="찾기"><svg><use href="#i-find"/></svg></button>
+        <button class="ic" data-act="set" aria-label="화면 설정"><svg><use href="#i-set"/></svg></button>
+      </header>
+      <div class="hello">
+        <h1><i>2027</i>목회계획서</h1>
+        <p>주의 영으로 새롭게 하소서</p>
+      </div>
+      <div id="slip"></div>
+      <button class="ask" data-act="find"><svg><use href="#i-find"/></svg><span>이름이나 낱말로 찾기</span></button>
+      <p class="tip">봉투를 누르면 편지가 펼쳐집니다.</p>
+    </div>
+    <nav id="stack" aria-label="차례"></nav>
+    <footer class="foot">
+      <button data-act="cover">표지 다시 보기</button>
+      <a href="https://jangyu-church.github.io/gyoin/">교인앱으로 가기</a>
+    </footer>
+  </div>
+</main>
+
+<div id="read" inert>
+  <header class="bar">
+    <button class="ic" data-act="home" aria-label="봉투 목록으로"><svg><use href="#i-back"/></svg></button>
+    <b id="bt"></b>
+    <button class="ic" data-act="find" aria-label="찾기"><svg><use href="#i-find"/></svg></button>
+    <button class="ic" data-act="set" aria-label="화면 설정"><svg><use href="#i-set"/></svg></button>
+  </header>
+  <article id="sheet" tabindex="-1"></article>
+  <nav id="pn" aria-label="앞뒤 봉투"></nav>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<section id="cover" role="button" tabindex="0" aria-label="2027년 장유중앙교회 목회계획서 표지. 누르면 펼쳐집니다.">
+  <canvas id="cgl" aria-hidden="true"></canvas>
+  <div class="cv">
+    <div class="c-top"><i class="c-logo" data-logo><svg><use href="#logo"/></svg></i><span>장유중앙교회</span></div>
+    <div id="lines" aria-hidden="true"></div>
+    <div class="c-main">
+      <p class="c-year">2027</p>
+      <p class="c-goal"><span>주의 영으로</span> <span>새롭게 하소서</span></p>
+      <p class="c-en">Less Noise, Deeper Grace</p>
+    </div>
+    <div class="c-foot"><span>목회계획서</span><span>담임목사 이경로</span></div>
+  </div>
+  <p class="c-tip" data-noink>화면을 누르면 펼쳐집니다</p>
+</section>
+
+<dialog id="find" aria-label="찾기">
+  <form method="dialog" class="fbar"><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="이름이나 낱말" autocomplete="off" enterkeyhint="search" aria-label="찾을 이름이나 낱말"><button class="ic" aria-label="닫기"><svg><use href="#i-x"/></svg></button></form>
+  <div id="res" aria-live="polite"></div>
+</dialog>
+
+<dialog id="set" aria-label="화면 설정">
+  <form method="dialog" class="shd"><b>화면 설정</b><button class="ic" aria-label="닫기"><svg><use href="#i-x"/></svg></button></form>
+  <div class="sbody">
+    <p>글자 크기</p><div class="seg" data-set="size"><button data-x="">보통</button><button data-x="l">크게</button><button data-x="xl">아주 크게</button></div>
+    <p>화면 밝기</p><div class="seg" data-set="theme"><button data-x="">자동</button><button data-x="light">밝게</button><button data-x="dark">어둡게</button></div>
+    <p>봉투 여는 장면</p><div class="seg" data-set="scene"><button data-x="">보기</button><button data-x="off">바로 열기</button></div>
+    <small>글자 크기와 밝기는 교인앱과 함께 바뀝니다.</small>
+  </div>
+</dialog>
+
+<script src="data.js?v=1"></script>
+<script src="scene.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
