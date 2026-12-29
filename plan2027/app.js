@@ -277,7 +277,7 @@
   /* 누르면 0의 한가운데가 열리고, 그 안으로 들어가면 봉투가 놓여 있음 */
   function openCover() {
     if (opening) return; opening = true; try { sessionStorage.setItem('plan_cover', '1'); } catch (e) { }
-    const deep = cv && !Scene.reduce.matches; if (deep) { cv.open(); home.classList.add('come'); }
+    const deep = cv && !cv.slow && !Scene.reduce.matches; if (deep) { cv.open(); home.classList.add('come'); }
     cover.classList.add('open', deep ? 'deep' : 'lift'); home.inert = false;
     setTimeout(() => { if (cv) cv.end(); cv = null; cover.hidden = true; root.classList.add('nocover'); cover.classList.remove('open', 'deep', 'lift', 'gl'); home.classList.remove('come'); const o = $('#cgl'), n = o.cloneNode(); o.replaceWith(n); bar(); const f = stack.querySelector('.env'); if (document.activeElement === cover) f.focus({ preventScroll: true }); if (window.Scene && canScene()) Scene.warm(front(0)).catch(() => 0); }, Scene.reduce.matches ? 60 : deep ? 1200 : 620);
   }
