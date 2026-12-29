@@ -163,7 +163,7 @@
     if (!canScene() || !ok) { show('read'); sheet.focus({ preventScroll: true }); return; }
     busy = true; let wave;
     try {
-      const nx = card.nextElementSibling, r = card.getBoundingClientRect(), hid = nx ? Math.max(0, r.bottom - nx.getBoundingClientRect().top) : 0, pull = nx && nx.getBoundingClientRect().left === r.left && hid > 4;
+      const nx = card.nextElementSibling, hid = nx ? Math.max(0, card.offsetTop + card.offsetHeight - nx.offsetTop) : 0, pull = nx && nx.offsetLeft === card.offsetLeft && hid > 4; /* 올라와 있던 만큼은 빼고 제자리를 기준으로 잼 */
       card.classList.add('sel'); home.classList.add('pull');
       const f = [Scene.warm(front(i)), Promise.race([document.fonts ? document.fonts.ready : 0, wait(700)])];
       if (pull) card.style.transform = `translateY(${-hid}px)`; await Promise.all([Promise.race([Promise.all(f), wait(2500)]), wait(pull ? 270 : 0)]);
@@ -176,6 +176,15 @@
     gl.className = 'on off'; setTimeout(() => { if (!busy) { gl.className = ''; Scene.clear(); } }, 300);
     home.classList.remove('pull', 'away'); card.classList.remove('sel', 'gone'); card.style.transform = '';
   }
+  /* 휴대폰: 손가락을 대고 있는 동안 봉투가 올라옴. 화면을 밀어 넘길 때는 도로 내려감 */
+  let upE = null, upT = 0;
+  const drop = d => { clearTimeout(upT); const e = upE; upE = null; if (e) setTimeout(() => e.classList.remove('up'), d); };
+  document.addEventListener('pointerdown', e => {
+    const c = e.pointerType !== 'mouse' && !busy && e.target.closest ? e.target.closest('.env') : null; if (!c) return;
+    drop(0); upE = c; upT = setTimeout(() => c.classList.add('up'), 60);
+  }, { passive: true });
+  document.addEventListener('pointerup', () => drop(200), { passive: true });
+  document.addEventListener('pointercancel', () => drop(0), { passive: true });
   gl.addEventListener('click', () => ctl && ctl.skip());
 
   /* 갈피(달·부서)를 바꿀 때는 뒤로 가기가 늘 봉투 목록이 되도록 주소만 바꿈 */
@@ -270,11 +279,11 @@
   let cv = null, opening = false;
   async function startCover() {
     opening = false; if (!window.Scene || !Scene.can()) return; ok = true;
-    if (document.fonts) await Promise.race([Promise.all([document.fonts.load('600 40px Hahmlet', '목회계획서'), document.fonts.load('500 40px Hahmlet', '장유중앙교회주의 영으로새롭게 하소서담임목사이경로'), document.fonts.load('italic 500 40px "Cormorant Garamond"', 'Less Noise, Deeper Grace')]).catch(() => 0), wait(2200)]);
+    if (document.fonts) await Promise.race([Promise.all([document.fonts.load('600 40px Hahmlet', '목회계획서'), document.fonts.load('500 40px Hahmlet', '주의 영으로 새롭게 하소서'), document.fonts.load('italic 500 40px "Cormorant Garamond"', 'Less Noise, Deeper Grace')]).catch(() => 0), wait(2200)]);
     if (opening) return;
     try { cv = await Scene.cover($('#cgl'), cover); if (opening) { cv.end(); cv = null; return; } cover.classList.add('gl'); } catch (e) { cv = null; }
   }
-  /* 누르면 0의 한가운데가 열리고, 그 안으로 들어가면 봉투가 놓여 있음 */
+  /* 누르면 0 자리의 로고가 뒤로 물러나 구멍이 되고, 그 안으로 들어가면 봉투가 놓여 있음 */
   function openCover() {
     if (opening) return; opening = true; try { sessionStorage.setItem('plan_cover', '1'); } catch (e) { }
     const deep = cv && !cv.slow && !Scene.reduce.matches; if (deep) { cv.open(); home.classList.add('come'); }
