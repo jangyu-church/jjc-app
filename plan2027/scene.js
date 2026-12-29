@@ -62,44 +62,38 @@ window.Scene = (() => {
   /* ================= 표지: 두꺼운 종이를 오려 낸 2027. 앞의 0은 교회 로고 ================= */
   const CV = `in vec2 aP;out vec2 vP;uniform vec2 uR;void main(){vP=vec2(aP.x*.5+.5,.5-aP.y*.5)*uR;gl_Position=vec4(aP,0.,1.);}`;
   /* sM: 빨강 = 자주 종이가 보이는 구멍, 초록 = 하늘 종이가 보이는 구멍. sX: 빨강 = 제목, 초록 = 작은 글(얕게 파임). uG: 로고 한가운데와 반지름 */
-  const CF = `in vec2 vP;out vec4 o;uniform vec2 uR,uL,uW,uF;uniform vec3 uG,uP,uO,uV,uB,uI;uniform float uT,uZ,uH,uS,uD,uQ,uA,uN,uM;uniform sampler2D sN,sM,sX,sW;
+  const CF = `in vec2 vP;out vec4 o;uniform vec2 uR,uL,uW,uF;uniform vec4 uK;uniform vec3 uG,uP,uO,uV,uB,uI;uniform float uT,uZ,uH,uS,uD,uQ,uA;uniform sampler2D sN,sM,sX,sW;
   float big(vec2 p,float l){vec3 m=textureLod(sM,p/uR,l).rgb;return 1.-min(1.,m.r+m.g);}
   float txt(vec2 p,float l){vec3 m=textureLod(sX,p/uR,l).rgb;return 1.-min(1.,m.r+m.g);}
   float pap(vec2 p){return min(big(p,0.),txt(p,0.));}
-  /* 숫자 바닥의 물결선: 은은하고 느리게. 아래로 갈수록 더 고요함 */
-  float wave(vec2 q,float k){float a=mix(.95,.35,clamp(q.y/2.1,0.,1.));
-    return a*(sin(q.x*1.9+uA*.34+k*.21)*.72+sin(q.x*3.3-uA*.22+k*.37)*.24);}
+  /* 숫자에 감도는 빛: 넓고 부드러운 빛 두 점이 아주 천천히 돎. uK = 숫자 자리의 한가운데와 반쪽 크기 */
+  float glow(vec2 p){vec2 a=(p-uK.xy-uK.zw*vec2(sin(uA*.36)*.85,sin(uA*.25+.9)*.72))/uG.z,b=(p-uK.xy+uK.zw*vec2(sin(uA*.27+.5)*.80,cos(uA*.21)*.78))/uG.z;
+    return exp(-dot(a,a)*.62)+.62*exp(-dot(b,b)*.80);}
   void main(){
     vec2 p=uG.xy+(vP-uG.xy)/uZ;float px=1./(uD*uZ),r=length(p-uG.xy),hole=0.,fall=1.;
     /* 열릴 때: 로고가 뒤로 물러나며 구멍이 됨 */
     if(uH>0.){float k=max(.001,1.-uH);hole=smoothstep(uG.z+px*.5,uG.z-px*.5,r);if(r<uG.z){float e=uG.z*k;hole*=smoothstep(e-px,e+px,r)+step(k,.002);hole=min(1.,hole);if(r<e+px){p=uG.xy+(p-uG.xy)/k;fall=mix(.45,1.,k);}}}
     vec4 m=texture(sM,p/uR);vec3 xm=texture(sX,p/uR).rgb;float cb=min(1.,m.r+m.g),ct=min(1.,xm.r+xm.g),cut=max(cb,ct),blue=m.g/max(.001,m.r+m.g);
-    /* 종이가 눌려 파이는 깊이: 처음에 왼쪽 위부터 차례로 깊어짐 */
-    float dq=smoothstep(0.,1.,uM*1.9-(p.x/uR.x*.35+p.y/uR.y*.65)*.9);
-    float dep=(cb>=ct?uT:(xm.r>xm.g?uF.x:uF.y))*dq;vec2 l=uL*dep;float sh=0.,ao=0.,j=fract(sin(dot(vP,vec2(12.9898,78.233)))*43758.5453);
+    float dep=(cb>=ct?uT:(xm.r>xm.g?uF.x:uF.y));vec2 l=uL*dep;float sh=0.,ao=0.,j=fract(sin(dot(vP,vec2(12.9898,78.233)))*43758.5453);
     if(cut>0.){
       if(cb>=ct){for(int i=0;i<16;i++){float t=(float(i)+.2+j*.8)/16.;sh=max(sh,big(p+l*t,t*1.3)*(1.-.16*t));}
         for(int i=0;i<8;i++){float a=float(i)*.7854+j*.7;ao+=big(p+vec2(cos(a),sin(a))*uT*(i%2==0?.45:.95),2.);}ao*=.125;}
       else for(int i=0;i<8;i++){float t=(float(i)+.2+j*.8)/8.;sh=max(sh,txt(p+l*t,t)*(1.-.12*t));}
-      sh=smoothstep(.10,.84,sh)*smoothstep(0.,.25,dq);ao*=dq;}
+      sh=smoothstep(.10,.84,sh);}
     /* 창으로 든 빛: 바람에 잎이 흔들리듯 일렁임 */
     vec2 w=(p-uW)/uQ;w+=vec2(sin(uA*.34+w.y*6.),cos(uA*.27+w.x*5.))*.006;
     float win=(w.x>0.&&w.y>0.&&w.x<1.&&w.y<1.)?texture(sW,w).a:0.;vec2 w2=w*1.25+vec2(.06*sin(uA*.17)-.12,.04*cos(uA*.13)-.10);
     win*=mix(.66,1.12,textureLod(sW,clamp(w2,0.,1.),3.).a);float sun=(.30+.80*win)*uS;
-    vec3 n3=texture(sN,p/300.).rgb*2.-1.;float b=1.1;vec2 bev=vec2(pap(p+vec2(b,0.))-pap(p-vec2(b,0.)),pap(p+vec2(0.,b))-pap(p-vec2(0.,b)))*dq;
+    vec3 n3=texture(sN,p/300.).rgb*2.-1.;float b=1.1;vec2 bev=vec2(pap(p+vec2(b,0.))-pap(p-vec2(b,0.)),pap(p+vec2(0.,b))-pap(p-vec2(0.,b)));
     vec3 L=normalize(vec3(uL*.62,1.));
     /* 윗종이 */
     float d1=dot(normalize(vec3(n3.xy*.55-bev*.85,1.)),L)/L.z;vec3 pc=mix(uP,uO,smoothstep(uG.z+px,uG.z-px,length(p-uG.xy)));
     vec3 top=pc*mix(vec3(.855,.83,.875),vec3(1.015,1.01,1.),clamp(sun,0.,1.1))*(.42+.58*d1);
     /* 아래 색종이 */
     vec3 fc=cb>=ct?mix(uV,uB,blue):(xm.r>xm.g?uV:uI);
-    if(cb>=ct&&length(p-uG.xy)>uG.z+1.){
-      vec2 q=(p-vec2(0.,uN))/uG.z*.5;float s=uG.z*.165,f=(p.y-uN)/s,g=0.;
-      for(int i=-3;i<4;i++){float k=floor(f)+float(i);float d=abs((f-k-.5)-wave(q,k)*.62)*s,th=mix(.42,.72,clamp(q.y/2.1,0.,1.));g=max(g,1.-smoothstep(th,th+max(.7,px*1.2),d));}
-      float a=(q.x*1.5+q.y*2.)+uL.x*.9+uL.y*.6-uA*.16;float z=.5+.5*sin(a*2.1);vec3 gold=mix(vec3(.70,.47,.36),vec3(1.,.86,.60),smoothstep(.15,.95,z));
-      fc=mix(fc,gold,g*(.16+.30*z));}
     float d2=dot(normalize(vec3(n3.yx*.42,1.)),L)/L.z;float lit=cb>=ct?.66*mix(1.,.55,smoothstep(.02,.62,ao)):.72;
-    vec3 fl=fc*mix(vec3(.80+.30*sun),vec3(lit+.52*sun*(1.-sh)),dq)*(.55+.45*d2);
+    vec3 fl=fc*(lit+.52*sun*(1.-sh))*(.55+.45*d2);
+    if(cb>=ct){float g=glow(p)*(1.-.62*sh)*uS*mix(1.,.22,step(length(p-uG.xy),uG.z+1.));fl=fl*(.95+.13*g)+vec3(1.,.80,.92)*(.062*g);}
     vec3 col=mix(top,fl,cut)*fall;
     float rim=hole*.42*exp(-max(0.,uG.z-r)*uZ/26.),al=1.-hole;
     o=vec4(col*al,al+rim*(1.-al));}`;
@@ -110,18 +104,18 @@ window.Scene = (() => {
     const lay = () => {
       const b = root.getBoundingClientRect(); W = b.width; H = b.height; if (!W || !H) return;
       fitS(); const k = SS(), mk = () => { const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); return [c, x]; };
-      const [c, x] = mk(); let D = 100, top = 0;
+      const [c, x] = mk(); let D = 100, K = [1e9, 1e9, 0, 0];
       root.querySelectorAll('[data-cut]').forEach(e => {
-        const q = e.getBoundingClientRect(), s = q.height / 100, P = (d, f) => { x.fillStyle = f; x.fill(new Path2D(d)); }; D = q.height;
+        const q = e.getBoundingClientRect(), s = q.height / 100, P = (d, f) => { x.fillStyle = f; x.fill(new Path2D(d)); }; D = q.height; K = [Math.min(K[0], q.left - b.left), Math.min(K[1], q.top - b.top), Math.max(K[2], q.right - b.left), Math.max(K[3], q.bottom - b.top)];
         x.save(); x.setTransform(k * s, 0, 0, k * s, (q.left - b.left) * k, (q.top - b.top) * k);
-        if (e.dataset.cut === 'logo') { G = [q.left - b.left + 50 * s, q.top - b.top + 50 * s, 50 * s]; top = q.top - b.top; x.beginPath(); x.arc(50, 50, 50, 0, 7); x.clip(); x.scale(100 / 392, 100 / 392); x.translate(-60, -60); P('M0 0H512V512H0z', '#0f0'); P('M40 238H275V470H40z', '#000'); P('M40 259H233L70 454H40z', '#f00'); P('M275 238V270L256 292V470H82z', '#f00'); }
+        if (e.dataset.cut === 'logo') { G = [q.left - b.left + 50 * s, q.top - b.top + 50 * s, 50 * s]; x.beginPath(); x.arc(50, 50, 50, 0, 7); x.clip(); x.scale(100 / 392, 100 / 392); x.translate(-60, -60); P('M0 0H512V512H0z', '#0f0'); P('M40 238H275V470H40z', '#000'); P('M40 259H233L70 454H40z', '#f00'); P('M275 238V270L256 292V470H82z', '#f00'); }
         else P(e.querySelector('path').getAttribute('d'), '#f00');
         x.restore();
       });
       const [d, y] = mk(), ma = root.querySelector('.c-main'), sa = root.querySelector('.c-say'); y.globalCompositeOperation = 'lighter'; y.drawImage(ink(ma, b, k, '#f00'), 0, 0); y.drawImage(ink(sa, b, k, '#0f0'), 0, 0);
       S1.tex(1, 'sM', c); S1.tex(2, 'sX', d);
       const cs = getComputedStyle(root), v = n => rgb(cs.getPropertyValue(n).trim()); S1.set('uP', ...v('--cp')); S1.set('uO', ...v('--co')); S1.set('uV', ...v('--cv')); S1.set('uB', ...v('--cb')); S1.set('uI', ...v('--ci'));
-      S1.set('uR', W, H); S1.set('uD', k); S1.set('uG', ...G); S1.set('uN', top); S1.set('uT', D * .062); S1.set('uF', parseFloat(getComputedStyle(ma).fontSize) * .068, parseFloat(getComputedStyle(sa.firstElementChild).fontSize) * .058); S1.set('uQ', Math.max(W * 1.3, H * .98));
+      S1.set('uR', W, H); S1.set('uD', k); S1.set('uG', ...G); S1.set('uK', (K[0] + K[2]) / 2, (K[1] + K[3]) / 2, (K[2] - K[0]) / 2, (K[3] - K[1]) / 2); S1.set('uT', D * .062); S1.set('uF', parseFloat(getComputedStyle(ma).fontSize) * .068, parseFloat(getComputedStyle(sa.firstElementChild).fontSize) * .058); S1.set('uQ', Math.max(W * 1.3, H * .98));
       Z = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(q => Math.hypot(q[0] - G[0], q[1] - G[1]))) / G[2] * 1.1;
     };
     const frame = now => {
@@ -134,10 +128,10 @@ window.Scene = (() => {
       }
       if (!moved || now - moved > 2600) { tx = Math.sin(t * .22) * .7; ty = Math.sin(t * .17 + 1) * .5; }
       lx += (tx - lx) * .03; ly += (ty - ly) * .03;
-      /* 처음 열면 창빛이 들어오면서 글자가 차례로 파임 */
+      /* 처음 열면 창빛이 살며시 들어옴 */
       const far = 1 - out(cl(t / 3)), wq = Math.max(W * 1.3, H * .98);
-      S1.set('uA', t); S1.set('uM', sm(cl((t - .15) / 2.3)));
-      S1.set('uS', .45 + .55 * sm(cl(t / 1.8))); S1.set('uL', -.74 - .42 * lx - far * .5, -.92 - .30 * ly + far * .15); S1.set('uW', -wq * (.10 + far * .16) + lx * 18, -wq * .035 - far * wq * .03 + ly * 12);
+      S1.set('uA', t);
+      S1.set('uS', .45 + .55 * sm(cl(t / 1.8))); S1.set('uL', -.74 - .24 * lx - far * .25, -.92 - .18 * ly + far * .08); S1.set('uW', -wq * (.10 + far * .16) + lx * 18, -wq * .035 - far * wq * .03 + ly * 12);
       const u = go ? (now - go) / 1000 : 0; S1.set('uH', go ? cl(.0001 + sm(cl(u / .42))) : 0); S1.set('uZ', go ? Math.exp(Math.log(Z) * io(cl((u - .14) / 1))) : 1);
       g.drawArrays(g.TRIANGLES, 0, 3);
     };
