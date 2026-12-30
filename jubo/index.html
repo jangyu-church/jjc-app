@@ -169,8 +169,6 @@ ul,ol{list-style:none}
 .svc-h>div{flex:1;min-width:0}
 .svc-h h2{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;line-height:1.25}
 .svc-h p{margin-top:.125rem;color:var(--muted);font-size:1rem}
-.live{flex:none;display:flex;align-items:center;gap:.375rem;min-height:2.75rem;padding:0 1rem 0 .75rem;border-radius:99px;background:var(--tint);color:var(--brand-deep);font-weight:700;font-size:1rem;text-decoration:none;white-space:nowrap}
-.live .i{width:1.25rem;height:1.25rem}
 /* 종이 주보처럼 세 칸: 순서(왼쪽) · 내용(정확히 가운데) · 맡은 분(오른쪽) */
 .nb{white-space:nowrap}
 .ord{--sd:5.75rem;margin-top:1rem}
@@ -372,7 +370,7 @@ main{padding-bottom:calc(var(--bar) + 2rem + env(safe-area-inset-bottom))}
 @media (max-width:374px){:root[data-size=l] .act{gap:.375rem}:root[data-size=l] .act>*{padding:0 .5rem;gap:.25rem;font-size:1rem}:root[data-size=l] .go-live .i{width:1.25rem;height:1.25rem}}
 @media (max-width:343px){:root[data-size=l] .act>*{font-size:.9rem}}
 @media (min-width:360px) and (max-width:374px){:root.keep[data-size=xl] .act{gap:.375rem}:root.keep[data-size=xl] .act>*{padding:0 .5rem;gap:.25rem;font-size:.9rem}:root.keep[data-size=xl] .go-live .i{width:1.25rem;height:1.25rem}}
-@media print{.top,.tabbar,.daybar,.act,.live,.band,.svc-tabs{display:none!important}}
+@media print{.top,.tabbar,.daybar,.act,.band,.svc-tabs{display:none!important}}
 </style>
 </head>
 <body>
@@ -562,8 +560,7 @@ function vWorship(list) {
   if (D.preview) h += '<div class="band"><span><b>미리보기</b>아직 교인에게 공개하지 않은 주보입니다</span></div>';
   else if (latest && latest.week.date > w.date) h += '<div class="band"><span><b>' + md(w.date) + ' 주보를 보고 있어요</b></span><button type="button" data-week="' + latest.week.date + '">이번 주로</button></div>';
   h += seg;
-  h += '<div class="svc-h"><div><h2>' + esc(s.name) + '</h2><p>' + (s.day ? md(addDays(w.date, s.day)) + ' ' : '') + esc(s.time) + (txt(s.lead) ? ' · <span class="nb">인도 ' + esc(txt(s.lead)) + '</span>' : '') + '</p></div>' +
-    (yt(s.live) ? '<a class="live" href="' + esc(yt(s.live)) + '" target="_blank" rel="noopener">' + ic('play') + '유튜브</a>' : '') + '</div><ul class="ord">' + s.list.map(row).join('') + '</ul>';
+  h += '<div class="svc-h"><div><h2>' + esc(s.name) + '</h2><p>' + (s.day ? md(addDays(w.date, s.day)) + ' ' : '') + esc(s.time) + (txt(s.lead) ? ' · <span class="nb">인도 ' + esc(txt(s.lead)) + '</span>' : '') + '</p></div></div><ul class="ord">' + s.list.map(row).join('') + '</ul>';
   if (s.stand) h += '<p class="hint"><span aria-hidden="true">▲</span> 표에는 일어나 주세요. 몸이 불편한 분은 그대로 앉아 계셔도 됩니다.</p>';
   if (s.verse.length) h += sec('오늘의 말씀', s.verse.map(function (v) { return verseBox(v); }).join(''), 'verse');
   h += '<div id="insSlot">' + installBand() + '</div>';
