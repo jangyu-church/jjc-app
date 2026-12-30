@@ -63,7 +63,7 @@ html[data-theme=dark] .light{opacity:.05}@media(prefers-color-scheme:dark){html:
 /* 책상 바닥에 새긴 글: 맨 아래에서 더 당기고 있는 동안만 드러남 */
 #floor{display:none}#floor.on{position:absolute;left:0;right:0;display:grid;align-content:end;justify-items:center;padding-bottom:min(38px,9.5vw);text-align:center;color:var(--ac);font:500 min(1.6rem,6.9vw)/1.48 var(--serif);letter-spacing:-.025em;white-space:nowrap;text-shadow:0 -1px 0 rgba(30,5,30,.28),0 1.5px 0 rgba(255,255,255,.85)}
 #floor b{font-weight:600;font-size:min(3.5rem,15vw);line-height:1.12;letter-spacing:-.02em;margin-bottom:.24em}#floor b,#floor span{position:relative}
-#floor::before{content:"";position:absolute;left:-16px;right:-16px;bottom:-98px;top:-120%;background:url(img/light.webp) 50% 30%/auto 128% no-repeat;opacity:calc(var(--g,0)*.95)}
+#floor::before{content:"";position:absolute;left:-16px;right:-16px;bottom:-98px;top:-120%;background:url(img/light.webp) 50% 30%/auto 128% no-repeat;opacity:calc(var(--g,0)*.95);-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
 html[data-theme=dark] #floor{text-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}html[data-theme=dark] #floor::before{opacity:calc(var(--g,0)*.06)}
 @media(prefers-color-scheme:dark){html:not([data-theme=light]) #floor{text-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}html:not([data-theme=light]) #floor::before{opacity:calc(var(--g,0)*.06)}}
 #home.rk{overscroll-behavior:none}.rk .foot{position:relative}

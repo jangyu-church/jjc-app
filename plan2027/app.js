@@ -194,15 +194,16 @@
     if (!on) { rk = null; ex = 0; floor.className = ''; foot.style.translate = ''; return; }
     const k = Math.min(1.07, 1 + 26 / E[0].offsetWidth), hit = E.map((e, i) => i ? T0 + (i - 1) * t + F : T0), S = hit.map((h, i) => Y + i * s - h), D = hit.map((h, i) => s - (i ? t : F));
     /* all: 남은 봉투가 다 서는 데 필요한 거리, arm: 그때까지 손가락이 가는 거리 */
-    const max = low(), all = Math.max(0, S[n - 1] + D[n - 1] - max), arm = Math.min(all, Math.max(200, Math.min(VH * .38, 310)));
+    const max = low(), all = Math.max(0, S[n - 1] + D[n - 1] - max), arm = Math.max(200, Math.min(VH * .54, 460));
     rk = { E, H, F, Y, s, hit, S, D, max, all, arm, to: E.map((e, i) => T0 + i * t), q: 1 - 1 / k, P: H / (1 - 1 / k), c: Math.min(VH * .5, 460), u: [], x: [] };
     floor.style.top = stack.offsetTop + (n - 1) * s + 'px'; floor.style.height = H + 'px';
     E.forEach((e, i) => { e.style.top = hit[i] + 'px'; }); lean();
   }
   function lean() {
-    lt = 0; if (!rk || busy) return; const { E, H, F, Y, s, hit, to, S, D, q, P, c, max } = rk, y0 = home.scrollTop, y = y0 + ex, U = E.map((e, i) => Math.round(Math.max(0, Math.min(1, (y - S[i]) / D[i])) * 1000) / 1000);
+    lt = 0; if (!rk || busy) return; const { E, H, F, Y, s, hit, to, S, D, q, P, c, max } = rk, y0 = home.scrollTop, y = y0 + ex, U = E.map((e, i) => Math.round(Math.max(0, Math.min(1, (y - S[i]) / D[i])) * 1000) / 1000),
+      f0 = U.findIndex(u => u < 1), sq = ex > 0 && f0 >= 0 ? 15 * Math.min(1, ex / 50) * Math.sin(Math.PI * U[f0]) ** 2 : 0; /* 눌려 좁아진 정도 */
     E.forEach((e, i) => {
-      const u = U[i], b = i ? U[i - 1] * (1 - u) : 0, x = ex ? Math.max(hit[i], Y + i * s - y) - Math.max(hit[i], Y + i * s - y0) : 0; if (rk.u[i] === u && rk.x[i] === x && (!i || rk.u[i - 1] === U[i - 1])) return;
+      const u = U[i], b = i ? U[i - 1] * (1 - u) : 0, x = ex ? Math.max(hit[i], Y + i * s - y - (i > f0 && f0 >= 0 ? sq * (i - f0) / (E.length - f0) : 0)) - Math.max(hit[i], Y + i * s - y0) : 0; if (rk.u[i] === u && rk.x[i] === x && (!i || rk.u[i - 1] === U[i - 1])) return;
       e.style.setProperty('--b', b.toFixed(3)); if (rk.u[i] === u && rk.x[i] === x) return; rk.x[i] = x;
       e.style.setProperty('--a', u); e.classList.toggle('st', u > .5); e.classList.toggle('mv', u > 0 && u < 1 || !!x);
       if (!u) { e.style.transform = x ? `translateY(${x.toFixed(2)}px)` : ''; return; }
@@ -214,20 +215,24 @@
   }
 
   /* ---- 맨 아래에서 더 당기기: 당기고 있는 동안 남은 봉투가 서고, 놓으면 제자리로 도로 누움 ---- */
-  let py = null, touch = false, pulled = 0, wh = 0, wt = 0, an = 0, hist = [];
-  const end = () => rk && home.scrollTop >= rk.max - 1.5, far = d => d <= 0 ? 0 : d >= rk.arm ? rk.all : d + (rk.all - rk.arm) * (d / rk.arm) ** 2;
+  let ps = 0, gl2 = 0, py = null, touch = false, pulled = 0, wh = 0, wt = 0, an = 0, hist = [];
+  const end = () => rk && home.scrollTop >= rk.max - 1.5, GRIP = .72, step = x => { const w = 6.28319, g = rk.D[1], p = (rk.max - rk.S[1]) / g; return x - GRIP * g / w * (Math.sin(w * (x / g + p)) - Math.sin(w * p)); },
+    /* 손가락 d만큼 당기면 봉투가 실제로 올라가는 거리: 처음엔 반쯤만 따라오고, 봉투마다 한 번 버티다가 넘어감 */
+    far = d => { const t = Math.max(0, Math.min(1, d / rk.arm)); return step(rk.all * (.5 * t + .5 * t * t)) * rk.all / step(rk.all); };
   function run(f) { cancelAnimationFrame(an); let t0 = 0; const go = t => { if (!rk || busy) { ex = 0; an = 0; return; } t0 = t0 || t - 16; const v = f((t - t0) / 1000); ex = v === null ? 0 : v; an = v === null ? 0 : requestAnimationFrame(go); lean(); }; an = requestAnimationFrame(go); }
+  function tow() { let t0 = 0; const go = t => { if (!rk || busy || !touch) { an = 0; return; } const dt = Math.min(.05, t0 ? (t - t0) / 1000 : .016); t0 = t; ps += (gl2 - ps) * (1 - Math.exp(-15 * dt)); ex = rk.max + ps - home.scrollTop || .01; lean(); an = requestAnimationFrame(go); }; an = requestAnimationFrame(go); }
   /* 놓기: 스크롤 자리를 맨 아래로 맞춰 놓고(보이는 것은 그대로) 부드럽게 0으로 */
   function drop2() {
-    wh = 0; py = null; if (!rk || !ex) return; const y = home.scrollTop + ex; home.scrollTop = Math.min(rk.max, y); ex = y - home.scrollTop; const a = ex; if (Math.abs(a) < 1) { ex = 0; lean(); return; }
+    cancelAnimationFrame(an); an = 0; wh = 0; py = null; if (!rk || !ex) return; const y = home.scrollTop + ex; home.scrollTop = Math.min(rk.max, y); ex = y - home.scrollTop; const a = ex; if (Math.abs(a) < 1) { ex = 0; lean(); return; }
     /* 많이 당겼을수록 천천히 내려앉아, 손을 뗀 뒤에도 바닥의 글을 읽을 틈이 있음 */
-    const T = .45 + 1.05 * Math.min(1, Math.abs(a) / 420); run(t => { const x = t / T; return x >= 1 ? null : a * (1 - x * x * x * (x * (6 * x - 15) + 10)); });
+    const T = .34 + 1.16 * Math.min(1, Math.abs(a) / 420) ** 1.25; run(t => { const x = t / T; return x >= 1 ? null : a * (1 - x * x * x * (x * (6 * x - 15) + 10)); });
   }
-  home.addEventListener('touchstart', e => { if (e.touches.length > 1) { if (touch) drop2(); touch = false; return; } touch = true; pulled = 0; py = null; hist = []; if (an && rk) { cancelAnimationFrame(an); an = 0; /* 되돌아가는 중에 다시 잡음 */ let d = 0; while (d < rk.arm && far(d) < ex) d += 2; py = e.touches[0].clientY + d; } }, { passive: true });
+  home.addEventListener('touchstart', e => { if (e.touches.length > 1) { if (touch) drop2(); touch = false; return; } touch = true; pulled = 0; py = null; hist = []; if (an && rk) { cancelAnimationFrame(an); an = 0; /* 되돌아가는 중에 다시 잡음 */ let d = 0; while (d < rk.arm && far(d) < ex) d += 2; py = e.touches[0].clientY + d; ps = gl2 = ex; tow(); } }, { passive: true });
   home.addEventListener('touchmove', e => {
     if (!touch || !rk || busy) return; const y = e.touches[0].clientY; if (py === null) { if (end()) py = y; return; }
-    const d = py - y; if (d > 0) { ex = rk.max + far(d) - home.scrollTop; if (d > 6) { pulled = 1; drop(0); } if (!lt) lt = requestAnimationFrame(lean); } else if (!ex) py = end() ? y : null;
-    else if (home.scrollTop >= rk.max - 1.5) { ex = 0; py = y; lean(); }
+    const d = py - y; if (d > 0) { gl2 = far(d); if (!ex) { ps = 0; ex = .01; } if (d > 6) { pulled = 1; drop(0); } if (!an) { ps = Math.max(0, home.scrollTop + ex - rk.max); tow(); } } else if (!ex) py = end() ? y : null;
+    else if (home.scrollTop >= rk.max - 1.5) { cancelAnimationFrame(an); an = 0; ex = ps = 0; py = y; lean(); }
+    else { cancelAnimationFrame(an); an = 0; }
   }, { passive: true });
   const hold = e => { if (ex > 0 && e.cancelable) e.preventDefault(); };
   const off = () => { if (!touch) return; touch = false; if (pulled) setTimeout(() => { pulled = 0; }, 350); drop2(); };
@@ -239,7 +244,7 @@
   /* 튕겨 내려와 바닥에 닿으면 그 힘만큼만 살짝 들썩임 */
   function thump() {
     const t = performance.now(), y = home.scrollTop, h = hist; h.push([t, y]); if (h.length > 4) h.shift(); if (touch || ex || wh || h.length < 3 || !end() || h[h.length - 2][1] >= rk.max - 1.5) return;
-    const a = h[h.length - 3], b = h[h.length - 2], v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]); if (t - a[0] > 90 || v < .5) return; const p = Math.min(2.6, v) * 1000;
+    const a = h[h.length - 3], b = h[h.length - 2], v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]); if (t - a[0] > 90 || v < .5) return; const p = Math.min(2.2, v) * 1000;
     run(t => { const x = p * t * Math.exp(-9.5 * t); return t > .15 && x < .4 ? null : x; });
   }
   let armed = false; const arm = () => { const v = !!end(); if (v !== armed) { armed = v; home[v ? 'addEventListener' : 'removeEventListener']('touchmove', hold, { passive: false }); } };
