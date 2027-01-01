@@ -600,8 +600,10 @@ function vNews() {
 }
 
 function kv(a) { var h = a.map(function (x) { return txt(x[1]) && txt(x[1]) !== '-' ? '<li><b>' + esc(x[0]) + '</b><span>' + (x[2] || esc(txt(x[1]))) + '</span></li>' : ''; }).join(''); return h ? '<ul class="kv">' + h + '</ul>' : ''; }
-/* 다음 주일에 1부가 없는지: 매달 첫 주일(제작앱 설정 「매월 첫째 주일은 1부 없이 연합예배」)이거나, 온세대예배로 드리는 주일 */
-function noFirst(off, date, name) { return !off.am2 && (!!off.jointFirst && +date.slice(8) <= 7 || /^(더드림|온세대)/.test(name)); }
+/* 첫 주일이 아니어도 온 세대가 함께 드리는 절기. 해마다 더해 주세요(주보 제작앱 jubo-edit, 교인앱 config.js의 JOINT.dates에도 같은 날짜) */
+var JOINT_DAYS = { '2027-03-28': '부활주일', '2027-05-16': '성령강림주일', '2027-11-21': '추수감사주일' };
+/* 다음 주일에 1부가 없는지: 매달 첫 주일(제작앱 설정 「매월 첫째 주일은 1부 없이 연합예배」)이거나, 위 절기이거나, 온세대예배로 드리는 주일 */
+function noFirst(off, date, name) { return !off.am2 && (!!off.jointFirst && +date.slice(8) <= 7 || !!JOINT_DAYS[date] || /^(더드림|온세대)/.test(name)); }
 function vServe() {
   var w = D.week, c = D.cfg, off = c.off || {}, N = w.next || {}, vol = D.vol || {}, V = vol.data || {}, m = +(vol.ym || '').split('-')[1];
   var real = function (v) { v = txt(v); return v === '-' ? '' : v; }, n1 = real(N.am1), n2 = real(N.am2), one = noFirst(off, addDays(w.date, 7), n2 || n1);

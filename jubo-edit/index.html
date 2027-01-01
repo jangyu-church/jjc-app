@@ -560,6 +560,8 @@ const EXEC = 'https://script.google.com/macros/s/AKfycbzqjjmJ00nQb9GB6emuSM27sxf
 const VIEW = '../jubo/', OLD = EXEC + '?mode=edit&app=1';
 const TABS = { svc: '예배 순서', word: '말씀·위원', ads: '광고', gift: '예물', print: '인쇄 원고', rot: '순번·봉사위원', cfg: '설정' };
 const JOINT = '연합예배 (1부 없음, 2부 시간)', SPLIT = '1부와 2부가 다름';
+/* 첫 주일이 아니어도 온 세대가 함께 드리는 절기. 해마다 더해 주세요(주보앱 jubo, 교인앱 config.js의 JOINT.dates에도 같은 날짜) */
+const JOINT_DAYS = { '2027-03-28': '부활주일', '2027-05-16': '성령강림주일', '2027-11-21': '추수감사주일' };
 
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const root = document.documentElement, main = $('#main'), app = $('#app');
@@ -838,7 +840,7 @@ function vSvc() {
   const { one, joint, split } = kind(), solo = one || joint, n = one ? '1' : '2';
   let h = blankBox() + box('s-head', '주보 머리', f1('title', '주일 이름', { auto: CFG.sync ? '목회계획' : '', ph: '예: 신년주일' }) + fr('호수 · 인도', inp('no', { c: 'm', ph: '2027-1', al: '호수' }) + inp('lead', { al: '인도' })), longDate(W.date), 'worship');
   h += box('s-am', one ? '주일예배' : joint ? '주일 연합예배' : '주일 1부 · 2부 예배',
-    (one ? '' : fr('예배 형태', seg('am.joint', [['평소와 같음 (1부·2부 따로)', '1부 · 2부 따로'], [JOINT, '연합예배']]), { raw: 1, after: joint ? '<p class="hint">1부 없이 2부 시간에 함께 드립니다. 교인 화면에는 예배 하나로 나옵니다.</p>' : '' })) +
+    (one ? '' : fr('예배 형태', seg('am.joint', [['평소와 같음 (1부·2부 따로)', '1부 · 2부 따로'], [JOINT, '연합예배']]), { raw: 1, after: joint ? '<p class="hint">1부 없이 2부 시간에 함께 드립니다. 교인 화면에는 예배 하나로 나옵니다.</p>' : JOINT_DAYS[W.date] ? `<p class="hint">${JOINT_DAYS[W.date]}은 「연합예배」를 눌러 주세요.</p>` : '' })) +
     (joint ? f1('am.jointName', '예배 이름', { ph: LB('joint') || '연합예배' }) : '') +
     (one ? f1('am.h1', '찬송', { ph: '예: 508장' }) : joint ? f1('am.h2', '경배와 찬양') : fr('찬송 · 찬양', inp('am.h1', { pre: '1부', ph: '508장', al: '1부 찬송' }) + inp('am.h2', { pre: '2부', al: '2부 경배와 찬양' }), { tag: tag('am.h1') })) +
     fr('대표기도', solo ? inp('am.p' + n, { al: '대표기도' }) : inp('am.p1', { pre: '1부', al: '1부 대표기도' }) + inp('am.p2', { pre: '2부', al: '2부 대표기도' }), { tag: tag('', '순번표') }) +
@@ -872,8 +874,8 @@ function blankBox() { const L = blanks(); return `<details class="blank" id="bla
 
 /* ── 말씀 · 위원 ── */
 const real = v => { v = String(v || '').trim(); return v === '-' ? '' : v; };
-/* 다음 주일에 1부가 없으면(매달 첫 주일, 온세대예배) 주일 칸을 하나로. 1부 칸에 적어 둔 것이 있으면 지울 수 있게 두 칸 그대로 */
-const nextOne = () => !off('am2') && !real(val('next.am1')) && (off('jointFirst') && +addD(W.date, 7).slice(8) <= 7 || /^(더드림|온세대)/.test(real(val('next.am2'))));
+/* 다음 주일에 1부가 없으면(매달 첫 주일, 절기, 온세대예배) 주일 칸을 하나로. 1부 칸에 적어 둔 것이 있으면 지울 수 있게 두 칸 그대로 */
+const nextOne = () => !off('am2') && !real(val('next.am1')) && (off('jointFirst') && +addD(W.date, 7).slice(8) <= 7 || !!JOINT_DAYS[addD(W.date, 7)] || /^(더드림|온세대)/.test(real(val('next.am2'))));
 function vWord() {
   const one = off('am2'), nx = kday(addD(W.date, 7)), m = +VOL.ym.split('-')[1];
   const two = (label, a, b) => fr(label, one ? inp('vol.' + a, { al: label }) : inp('vol.' + a, { pre: '1부', al: label + ' 1부' }) + inp('vol.' + b, { pre: '2부', al: label + ' 2부' }));
