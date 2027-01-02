@@ -513,7 +513,7 @@ function services(d) {
     list: [['신앙고백', '사도신경', '다 같이'], ['경배와 찬양', A.h2, '다 같이'], ['대표기도', '', A.p2]].concat(tail(second, joint || choirIn !== '1부')) });
   if (!off.pm) { var x = txt(P.extra);
     out.push({ id: 'pm', tab: '오후', name: '주일 오후예배', time: T.pm, day: 0, lead: P.lead || w.lead, live: live.pm, verse: verse(P.vref, P.vtext),
-      list: [['찬양', P.praise, '다 같이'], ['기도', '', P.prayer], ['교회소식', '', '인도자'], { read: P.read, page: P.page, by: '인도자', title: P.stitle, who: P.preacher },
+      list: [txt(P.hymn) ? ['찬송', hymn(P.hymn), '다 같이'] : 0, ['찬양', P.praise, '다 같이'], ['기도', '', P.prayer], ['교회소식', '', '인도자'], { read: P.read, page: P.page, by: '인도자', sp: P.special, title: P.stitle, who: P.preacher },
         x ? (x.length <= 8 ? [x, '', '다 같이'] : ['특별순서', x, '다 같이']) : ['축도', '', P.preacher, 1]] }); }
   if (!off.wed) out.push({ id: 'wed', tab: '수요', name: '수요예배', time: T.wed, day: 3, lead: E.lead || w.lead, live: live.wed, verse: [],
     list: [['찬송', hymn(E.hymn), '다 같이'], ['기도', '', E.prayer], ['교회소식', '', '인도자'], { read: E.read, page: E.page, by: '다 같이', title: E.stitle, sub: E.sub, who: E.preacher }, ['축도', '', E.preacher, 1]] });
@@ -546,6 +546,7 @@ function row(o) {
   if (!o) return '';
   if (Array.isArray(o)) return line(o[0], esc(txt(o[1])), o[2], o[3]);
   return line('성경봉독', esc(txt(o.read)) + (txt(o.page) ? '<small>' + esc(page(o.page)) + '</small>' : ''), o.by) +
+    (txt(o.sp) ? line('특송', esc(txt(o.sp)), '') : '') +
     '<li class="sw"><div class="ser"><p>말씀증언</p>' + (txt(o.title) ? '<strong>' + esc(txt(o.title)) + '</strong>' : '') + (txt(o.sub) ? '<p class="st">' + esc(txt(o.sub)) + '</p>' : '') + (txt(o.who) ? '<p class="by">' + esc(txt(o.who)) + '</p>' : '') + '</div></li>';
 }
 function verseBox(v, label) { return '<div class="verse"><b>' + (label ? label + ' · ' : '') + esc(v.r) + '</b>' + (v.t ? '<p>' + esc(v.t) + '</p>' : '') + '</div>'; }

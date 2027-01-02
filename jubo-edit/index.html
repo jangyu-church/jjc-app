@@ -820,7 +820,7 @@ function route(first) {
 window.addEventListener('hashchange', () => { if (AUTH) route(); });
 
 /* ── 칸 만들기 ── */
-const SYNC = /^(title|(am|pm)\.(read|stitle|preacher|verse)|am\.h1|wed\.(read|stitle|preacher|hymn))$/;
+const SYNC = /^(title|(am|pm)\.(read|stitle|preacher|verse)|am\.h1|pm\.hymn|wed\.(read|stitle|preacher|hymn))$/;
 const tag = (k, t) => (SYNC.test(k || '') && CFG.sync ? '<span class="tag" title="스마트목회·점검판과 함께 바뀝니다">연동</span>' : '') + (t ? `<span class="tag">${t}</span>` : '');
 const inp = (k, o = {}) => `<span class="in ${o.c || ''}">${o.pre ? `<i>${o.pre}</i>` : ''}${o.ta ? `<textarea data-k="${k}" rows="${o.ta}" aria-label="${esc(o.al || o.pre || '')}" placeholder="${esc(o.ph || '')}">${esc(val(k))}</textarea>` : `<input data-k="${k}" value="${esc(val(k))}" aria-label="${esc(o.al || o.pre || '')}" placeholder="${esc(o.ph || '')}"${o.url ? ' inputmode="url" autocapitalize="off" spellcheck="false"' : ''}>`}</span>`;
 const fr = (label, html, o = {}) => `<div class="fr${o.top ? ' top1' : ''}"><div class="l">${esc(label)}${o.tag || ''}</div><div>${o.raw ? html : `<div class="g">${html}</div>`}${o.after || ''}</div></div>`;
@@ -848,7 +848,9 @@ function vSvc() {
     (solo ? '' : fr('설교', seg('am.split', [['1부와 2부가 같음', '두 예배가 같음'], [SPLIT, '1부 · 2부가 다름']]), { raw: 1 })) +
     (split ? `<div class="part"><h3>1부 설교</h3>${sermon('am', '', '1부 ')}${verse('am', '', '오늘의 말씀')}</div><div class="part"><h3>2부 설교</h3>${sermon('am', '2', '2부 ')}${verse('am', '2', '오늘의 말씀')}</div>` : sermon('am', '', '') + verse('am', '', '오늘의 말씀')),
     one ? TM('am1') : joint ? TM('am2') : `1부 ${TM('am1')} · 2부 ${TM('am2')}`, 'am' + (one ? 1 : 2));
-  if (!off('pm')) h += box('s-pm', '주일 오후예배', fr('인도 · 기도', inp('pm.lead', { pre: '인도', al: '오후 인도' }) + inp('pm.prayer', { pre: '기도', al: '오후 기도' }), { tag: tag('', '순번표') }) + f1('pm.praise', '찬양') + sermon('pm', '', '오후 ') +
+  if (!off('pm')) h += box('s-pm', '주일 오후예배', fr('인도 · 기도', inp('pm.lead', { pre: '인도', al: '오후 인도' }) + inp('pm.prayer', { pre: '기도', al: '오후 기도' }), { tag: tag('', '순번표') }) +
+    fr('찬송 · 특송', inp('pm.hymn', { pre: '찬송', ph: '예: 323장', al: '오후 찬송' }) + inp('pm.special', { pre: '특송', ph: '예: 남선교회', al: '오후 특송' }), { tag: tag('pm.hymn'), after: '<p class="hint">헌신예배처럼 필요한 주만 적으세요. 찬송은 예배 맨 앞, 특송은 말씀증언 바로 앞에 나옵니다. 비워 두면 순서에 나오지 않습니다.</p>' }) +
+    f1('pm.praise', '찬양') + sermon('pm', '', '오후 ') +
     f1('pm.extra', '추가 순서', { auto: CFG.sync ? '목회계획' : '', ph: '예: 특별 모임' }) + verse('pm', '', '말씀 상자'), TM('pm'), 'pm');
   if (!off('wed')) h += box('s-wed', '수요예배', fr('인도 · 기도', inp('wed.lead', { pre: '인도', al: '수요 인도' }) + inp('wed.prayer', { pre: '기도', al: '수요 기도' }), { tag: tag('', '순번표') }) + f1('wed.hymn', '찬송', { ph: '449장' }) + sermon('wed', '', '수요 ') +
     f1('wed.sub', '부제', { auto: '회차 +1', ph: '예: 시리즈 이름(33)' }), `${kday(addD(W.date, 3))} ${TM('wed')}`, 'wed');
@@ -947,7 +949,7 @@ function printBlocks() {
     : [L('성경봉독', rd(A.read, A.page)), L('말씀증언', qt(A.stitle)), L('설교자', A.preacher)]).filter(Boolean) });
   B.push({ t: '오늘의 말씀', lines: PS ? [L('1부 구절', A.vref), L('1부 본문', A.vtext), L('2부 구절', A.vref2), L('2부 본문', A.vtext2)] : [L('구절', A.vref), L('본문', A.vtext)] });
   B.push({ t: '다음주 예배위원', lines: [L('주일예배', N.note || [N.am1, one ? '' : N.am2].map(real).filter(Boolean).join(' / '))].concat(off('pm') ? [] : [L('오후찬양예배', N.note || N.pm)]).concat(off('wed') ? [] : [L('수요예배', N.wed)]) });
-  if (!off('pm')) B.push({ t: '주일 오후예배', lines: [L('인도', P.lead), L('찬양', P.praise), L('기도', P.prayer), L('성경봉독', rd(P.read, P.page)), L('말씀증언', qt(P.stitle)), L('설교자', P.preacher), P.extra ? L('추가 순서', P.extra) : null, L('상자 구절', P.vref), L('상자 본문', P.vtext)].filter(Boolean) });
+  if (!off('pm')) B.push({ t: '주일 오후예배', lines: [L('인도', P.lead), P.hymn ? L('찬송', hymn(P.hymn)) : null, L('찬양', P.praise), L('기도', P.prayer), L('성경봉독', rd(P.read, P.page)), P.special ? L('특송', P.special) : null, L('말씀증언', qt(P.stitle)), L('설교자', P.preacher), P.extra ? L('추가 순서', P.extra) : null, L('상자 구절', P.vref), L('상자 본문', P.vtext)].filter(Boolean) });
   if (!off('wed')) B.push({ t: '수요예배', lines: [L('인도', E.lead), L('찬송', hymn(E.hymn)), L('기도', E.prayer), L('성경봉독', rd(E.read, E.page)), L('말씀증언', qt(E.stitle)), L('부제', E.sub), L('설교자', E.preacher)] });
   const g0 = []; if (!off('gh')) g0.push(L(LB('gh'), W.gh)); if (!off('dawn')) g0.push(L(LB('dawn'), W.dawn)); if (g0.length) B.push({ t: '기도회', lines: g0 });
   if (!off('word')) B.push({ t: LB('word'), lines: [L('제목', (W.word.title || '') + (W.word.ref ? ' | ' + W.word.ref : '')), L('글', W.word.body)] });
