@@ -801,7 +801,7 @@ document.addEventListener('submit', function (e) { if (e.target.id !== 'giftF') 
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden) { window.jjcColor.paint(); paintBar(); }                // 켜 둔 채 절기가 바뀌거나 교인앱에서 색을 바꾼 때
-  if (!LIVE && !document.hidden && Date.now() - lastSync > 10 * 6e4) { if (D && latest && D.week.date === latest.week.date) svc = ''; sync(); } });
+  if (!LIVE && !document.hidden && Date.now() - lastSync > 6e4) { if (D && latest && D.week.date === latest.week.date) svc = ''; sync(); } });
 
 /* ── 시작 ── */
 paintBar();
