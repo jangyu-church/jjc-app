@@ -48,7 +48,7 @@
   const MON = [...Array(12)].map((_, i) => i + 1 + '월'), pick = (s, n, d) => s >= 1 && s <= n ? +s : d;
   const ppl = v => v.split(' ').map(n => `<span>${esc(n)}</span>`).join('');
   const isNames = v => !/[,()]|교인|당회서기|당회장$/.test(v);
-  const val = v => v.includes(' / ') ? v.split(' / ').map(x => `<em>${ppl(x.replace(/^(정|부|위원장) /, '$1\u00a0').replace(/ (?=[^()]*\))/g, '\u00a0'))}</em>`).join('') : isNames(v) ? ppl(v.replace(/ (목사|장로)$/, '\u00a0$1').replace(/^정 /, '정\u00a0')) : `<i>${esc(v)}</i>`;
+  const val = v => v.includes('|') ? v.split('|').map(x => `<b class="pr">${ppl(x)}</b>`).join('') : v.includes(' / ') ? v.split(' / ').map(x => `<em>${ppl(x.replace(/^(정|부|위원장) /, '$1\u00a0').replace(/ (?=[^()]*\))/g, '\u00a0'))}</em>`).join('') : isNames(v) ? ppl(v.replace(/ (목사|장로)$/, '\u00a0$1').replace(/^정 /, '정\u00a0')) : `<i>${esc(v)}</i>`;
   const dl = a => `<dl>${a.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${val(v)}</dd>`).join('')}</dl>`;
   const org = (a, c = '') => `<div class="org ${c}">${a.map(([t, r]) => `<section><h4>${esc(t)}</h4>${dl(r)}</section>`).join('')}</div>`;
   const year = m => `<ol class="yr">${m.map((x, i) => `<li${i + 1 === nowM ? ' class="on"' : ''}><b>${i + 1}월</b><div>${list(x)}</div></li>`).join('')}</ol>`;
@@ -312,7 +312,7 @@
     P.ministry.forEach((m, i) => { if (m.p) put('ministry', i + 1, m.t, m.p); m.i.forEach(x => put('ministry', i + 1, x[0] || m.t, x[1])); });
     P.sunday.concat(P.weekday).forEach(x => put('week', '', x[0], x[1] + (x[2] ? ' · ' + x[2] : ''))); P.days.forEach(x => put('week', '', x[0] + '요일', [x[1], x[2]].filter(Boolean).join(', ')));
     CAL.forEach(c => put('calendar', +c[0].slice(0, 2), mdw(c[0]) + (c[1] ? ` ~ ${mdw(c[1])}` : ''), c[2] + (c[3] ? ' · ' + c[3] : ''))); for (const k in P.sundays) put('calendar', +k.slice(0, 2), mdw(k), P.sundays[k]); for (const k in P.notes) put('calendar', +k.slice(0, 2), mdw(k), P.notes[k]);
-    P.staff.forEach(([t, r]) => r.forEach(([k, x]) => put('people', 1, t + (k ? ' · ' + k : ''), x.replace(/\+/g, '')))); P.boards.concat(P.committees).forEach(([t, r]) => r.forEach(([k, x]) => put('people', 2, t + ' · ' + k, x))); P.music.forEach(([t, r]) => r.forEach(([k, x]) => put('people', 3, t + ' · ' + k, x))); P.bodies.forEach(([t, r]) => r.forEach(([k, x]) => put('people', 4, t + ' · ' + k, x)));
+    P.staff.forEach(([t, r]) => r.forEach(([k, x]) => put('people', 1, t + (k ? ' · ' + k : ''), x.replace(/\+/g, '')))); P.boards.concat(P.committees).forEach(([t, r]) => r.forEach(([k, x]) => put('people', 2, t + ' · ' + k, x.replace(/\|/g, ' ')))); P.music.forEach(([t, r]) => r.forEach(([k, x]) => put('people', 3, t + ' · ' + k, x))); P.bodies.forEach(([t, r]) => r.forEach(([k, x]) => put('people', 4, t + ' · ' + k, x)));
     P.pray.forEach(p => { const m = +p[0].slice(0, 2), d = mdw(p[0]), j = p[1][0] === '='; put('roster', m, d + (j ? ' 1·2부' : ' 1부 기도'), p[1].replace('=', '')); if (!j) put('roster', m, d + ' 2부 기도', p[2]); put('roster', m, d + ' 주일 오후', p[3]); put('roster', m, mdw(add(p[0], 3)) + ' 수요 기도', p[4]); });
     for (const m in P.friday) put('roster', +m, m + '월 금요기도회', P.friday[m]);
     P.serve.forEach((s, i) => { put('roster', i + 1, i + 1 + '월 안내', s[0]); put('roster', i + 1, i + 1 + '월 헌금', s[1]); put('roster', i + 1, i + 1 + '월 교회 청소', s[2]); put('roster', i + 1, `${i + 1}월 주방 ${s[3]}`, s[4]); });
