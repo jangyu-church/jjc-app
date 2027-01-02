@@ -704,8 +704,8 @@ window.addEventListener('hashchange', function () { route(); });
 window.addEventListener('scroll', bar, { passive: true });
 
 /* ── 자료 받기 ── */
-/* 서버가 잠깐 답하지 못하면 10분 동안은 저장본만 쓰고, 그 뒤에 다시 물어봅니다 */
-function liveOff() { var t = +get('jubo3.off') || 0; return t && Date.now() - t < 6e5; }
+/* 서버가 잠깐 답하지 못하면 2분 동안은 저장본만 쓰고, 그 뒤에 다시 물어봅니다 */
+function liveOff() { var t = +get('jubo3.off') || 0; return t && Date.now() - t < 12e4; }
 function post(p) {
   var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 15000);
   return fetch(EXEC, { method: 'POST', body: JSON.stringify(p), signal: c ? c.signal : undefined }).then(function (r) { return r.text(); }).then(function (x) {
