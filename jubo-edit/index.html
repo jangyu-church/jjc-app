@@ -849,8 +849,9 @@ function vSvc() {
     (split ? `<div class="part"><h3>1부 설교</h3>${sermon('am', '', '1부 ')}${verse('am', '', '오늘의 말씀')}</div><div class="part"><h3>2부 설교</h3>${sermon('am', '2', '2부 ')}${verse('am', '2', '오늘의 말씀')}</div>` : sermon('am', '', '') + verse('am', '', '오늘의 말씀')),
     one ? TM('am1') : joint ? TM('am2') : `1부 ${TM('am1')} · 2부 ${TM('am2')}`, 'am' + (one ? 1 : 2));
   if (!off('pm')) h += box('s-pm', '주일 오후예배', fr('인도 · 기도', inp('pm.lead', { pre: '인도', al: '오후 인도' }) + inp('pm.prayer', { pre: '기도', al: '오후 기도' }), { tag: tag('', '순번표') }) +
+    f1('pm.praise', '찬양') +
     fr('찬송 · 특송', inp('pm.hymn', { pre: '찬송', ph: '예: 323장', al: '오후 찬송' }) + inp('pm.special', { pre: '특송', ph: '예: 남선교회', al: '오후 특송' }), { tag: tag('pm.hymn'), after: '<p class="hint">헌신예배처럼 필요한 주만 적으세요. 찬송은 예배 맨 앞, 특송은 말씀증언 바로 앞에 나옵니다. 비워 두면 순서에 나오지 않습니다.</p>' }) +
-    f1('pm.praise', '찬양') + sermon('pm', '', '오후 ') +
+    sermon('pm', '', '오후 ') +
     f1('pm.extra', '추가 순서', { auto: CFG.sync ? '목회계획' : '', ph: '예: 특별 모임' }) + verse('pm', '', '말씀 상자'), TM('pm'), 'pm');
   if (!off('wed')) h += box('s-wed', '수요예배', fr('인도 · 기도', inp('wed.lead', { pre: '인도', al: '수요 인도' }) + inp('wed.prayer', { pre: '기도', al: '수요 기도' }), { tag: tag('', '순번표') }) + f1('wed.hymn', '찬송', { ph: '449장' }) + sermon('wed', '', '수요 ') +
     f1('wed.sub', '부제', { auto: '회차 +1', ph: '예: 시리즈 이름(33)' }), `${kday(addD(W.date, 3))} ${TM('wed')}`, 'wed');
