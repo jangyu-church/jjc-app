@@ -846,6 +846,7 @@ function vSvc() {
     fr('대표기도', solo ? inp('am.p' + n, { al: '대표기도' }) : inp('am.p1', { pre: '1부', al: '1부 대표기도' }) + inp('am.p2', { pre: '2부', al: '2부 대표기도' }), { tag: tag('', '순번표') }) +
     fr('찬양대', inp('am.choir', { ph: '없으면 비워 두세요', al: '찬양대', c: 'w2' }) + (solo ? '' : seg('am.choirIn', [['1·2부', '1·2부'], ['1부', '1부'], ['2부', '2부']], 't'))) + f1('am.off', '헌금') +
     (solo ? '' : fr('설교', seg('am.split', [['1부와 2부가 같음', '두 예배가 같음'], [SPLIT, '1부 · 2부가 다름']]), { raw: 1 })) +
+    fr('시리즈', inp('am.series', { ph: '시리즈 설교일 때만 · 예: 로마서 강해 (12)', al: '주일 시리즈' }), { after: '<p class="hint">적으면 교인 화면에서 설교 제목 위에 작은 띠로 나옵니다. 비워 두면 나오지 않습니다.</p>' }) +
     (split ? `<div class="part"><h3>1부 설교</h3>${sermon('am', '', '1부 ')}${verse('am', '', '오늘의 말씀')}</div><div class="part"><h3>2부 설교</h3>${sermon('am', '2', '2부 ')}${verse('am', '2', '오늘의 말씀')}</div>` : sermon('am', '', '') + verse('am', '', '오늘의 말씀')),
     one ? TM('am1') : joint ? TM('am2') : `1부 ${TM('am1')} · 2부 ${TM('am2')}`, 'am' + (one ? 1 : 2));
   if (!off('pm')) h += box('s-pm', '주일 오후예배', fr('인도 · 기도', inp('pm.lead', { pre: '인도', al: '오후 인도' }) + inp('pm.prayer', { pre: '기도', al: '오후 기도' }), { tag: tag('', '순번표') }) +
@@ -947,7 +948,7 @@ function printBlocks() {
     one ? L('대표기도', A.p1) : PJ ? L('대표기도', A.p2) : L('대표기도', '1부 ' + (A.p1 || '') + '    2부 ' + (A.p2 || '')),
     A.choir ? L('찬양', A.choir) : null, L('헌금', A.off)
   ].concat(PS ? [L('1부 성경봉독', rd(A.read, A.page)), L('1부 말씀증언', qt(A.stitle)), L('1부 설교자', A.preacher), L('2부 성경봉독', rd(A.read2, A.page2)), L('2부 말씀증언', qt(A.stitle2)), L('2부 설교자', A.preacher2)]
-    : [L('성경봉독', rd(A.read, A.page)), L('말씀증언', qt(A.stitle)), L('설교자', A.preacher)]).filter(Boolean) });
+    : [L('성경봉독', rd(A.read, A.page)), L('말씀증언', qt(A.stitle)), L('설교자', A.preacher)]).concat(A.series ? [L('시리즈', A.series)] : []).filter(Boolean) });
   B.push({ t: '오늘의 말씀', lines: PS ? [L('1부 구절', A.vref), L('1부 본문', A.vtext), L('2부 구절', A.vref2), L('2부 본문', A.vtext2)] : [L('구절', A.vref), L('본문', A.vtext)] });
   B.push({ t: '다음주 예배위원', lines: [L('주일예배', N.note || [N.am1, one ? '' : N.am2].map(real).filter(Boolean).join(' / '))].concat(off('pm') ? [] : [L('오후찬양예배', N.note || N.pm)]).concat(off('wed') ? [] : [L('수요예배', N.wed)]) });
   if (!off('pm')) B.push({ t: '주일 오후예배', lines: [L('인도', P.lead), P.hymn ? L('찬송', hymn(P.hymn)) : null, L('찬양', P.praise), L('기도', P.prayer), L('성경봉독', rd(P.read, P.page)), P.special ? L('특송', P.special) : null, L('말씀증언', qt(P.stitle)), L('설교자', P.preacher), P.extra ? L('추가 순서', P.extra) : null, L('상자 구절', P.vref), L('상자 본문', P.vtext)].filter(Boolean) });

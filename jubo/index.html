@@ -183,6 +183,7 @@ ul,ol{list-style:none}
 .ser p{font-size:1rem;font-weight:700;color:var(--muted)}
 .ser strong{display:block;margin:.375rem 0 .5rem;font-size:1.625rem;font-weight:800;line-height:1.35;letter-spacing:-.035em;color:var(--brand-deep);text-wrap:balance}
 .ser .st{margin:-.25rem 0 .5rem;font-weight:600}
+.ser p.sr{display:inline-block;margin:.375rem auto 0;padding:.125rem .75rem;border-radius:999px;background:rgba(0,0,0,.07);background:color-mix(in srgb,var(--brand-deep) 13%,transparent);color:var(--brand-deep);font-size:.875rem;font-weight:700;word-break:keep-all}
 .ser .by{font-size:1.0625rem;color:var(--ink)}
 .o+.sw{border-top:1px solid var(--line);padding-top:.75rem}.sw{padding-bottom:.75rem}
 @media (max-width:599px){:root[data-size=xl] .ord{--sd:5.25rem}:root[data-size=xl] .o b,:root[data-size=xl] .o .d{font-size:1rem}:root[data-size=xl] .o em{font-size:.9375rem}}
@@ -503,7 +504,7 @@ function services(d) {
   var choirIn = A.choirIn || '1·2부', bene = L.bene || '축도', out = [];
   var tail = function (S, choir) {
     return [choir && txt(A.choir) ? ['찬양', A.choir, '찬양대'] : 0, ['헌금', A.off, '다 같이'], ['교회소식', '', '인도자'],
-      { read: S.read, page: S.page, by: '인도자', title: S.stitle, who: S.preacher }, ['결단찬송', '', '다 같이', 1], [bene, '', A.preacher, 1]];
+      { read: S.read, page: S.page, by: '인도자', title: S.stitle, ser: A.series, who: S.preacher }, ['결단찬송', '', '다 같이', 1], [bene, '', A.preacher, 1]];
   };
   var verse = function (r, t) { return txt(r) || txt(t) ? [{ r: txt(r), t: txt(t) }] : []; };
   var v1 = verse(A.vref, A.vtext), v2 = split ? verse(A.vref2, A.vtext2) : v1;
@@ -547,7 +548,7 @@ function row(o) {
   if (Array.isArray(o)) return line(o[0], esc(txt(o[1])), o[2], o[3]);
   return line('성경봉독', esc(txt(o.read)) + (txt(o.page) ? '<small>' + esc(page(o.page)) + '</small>' : ''), o.by) +
     (txt(o.sp) ? line('특송', esc(txt(o.sp)), '') : '') +
-    '<li class="sw"><div class="ser"><p>말씀증언</p>' + (txt(o.title) ? '<strong>' + esc(txt(o.title)) + '</strong>' : '') + (txt(o.sub) ? '<p class="st">' + esc(txt(o.sub)) + '</p>' : '') + (txt(o.who) ? '<p class="by">' + esc(txt(o.who)) + '</p>' : '') + '</div></li>';
+    '<li class="sw"><div class="ser"><p>말씀증언</p>' + (txt(o.ser) ? '<p class="sr">' + esc(txt(o.ser)) + '</p>' : '') + (txt(o.title) ? '<strong>' + esc(txt(o.title)) + '</strong>' : '') + (txt(o.sub) ? '<p class="st">' + esc(txt(o.sub)) + '</p>' : '') + (txt(o.who) ? '<p class="by">' + esc(txt(o.who)) + '</p>' : '') + '</div></li>';
 }
 function verseBox(v, label) { return '<div class="verse"><b>' + (label ? label + ' · ' : '') + esc(v.r) + '</b>' + (v.t ? '<p>' + esc(v.t) + '</p>' : '') + '</div>'; }
 function tile(to, icon, name, desc) { return '<a class="tile" href="#' + to + '"><span class="ic">' + ic(icon) + '</span><span class="tx"><span class="nm">' + esc(name) + '</span><span class="ds">' + esc(desc) + '</span></span>' + ic('go') + '</a>'; }
